@@ -37,6 +37,8 @@ import {
 import { AuthProvider, useAuth } from "./auth";
 import { useCloudSync } from "./useCloudSync";
 import { useConsoleCommands } from "./useConsoleCommands";
+import { useOnlineStatus } from "./useOnlineStatus";
+import { applyAppUpdate, useAppUpdateReady } from "./pwa";
 import {
   removeDeletedDateOverride,
   upsertDeletedCycle,
@@ -55,6 +57,7 @@ import { CycleHistory } from "./components/CycleHistory";
 import { LoginPage } from "./components/LoginPage";
 import { AccountPage } from "./components/AccountPage";
 import { BottomTabs } from "./components/BottomTabs";
+import { AppStatusBar } from "./components/AppStatusBar";
 import { ExerciseLibrary } from "./components/ExerciseLibrary";
 import { FreeTrainingPage } from "./components/FreeTrainingPage";
 import { localDateString } from "./trainingDate";
@@ -239,8 +242,15 @@ function AuthenticatedApp() {
     }
   }, [appData]);
 
-  const { cloudError, dismissCloudError, cloudSyncing, forceCloudSync } =
-    useCloudSync({ user, appData, appDataRef, saveAndApplyAppData });
+  const {
+    cloudError,
+    dismissCloudError,
+    cloudSyncing,
+    cloudPending,
+    forceCloudSync,
+  } = useCloudSync({ user, appData, appDataRef, saveAndApplyAppData });
+  const online = useOnlineStatus();
+  const updateReady = useAppUpdateReady();
 
   useConsoleCommands({ appDataRef, saveAndApplyAppData });
 
@@ -966,6 +976,15 @@ function AuthenticatedApp() {
           </button>
         </div>
       )}
+
+      <AppStatusBar
+        offline={!online}
+        cloudPending={cloudPending}
+        cloudSyncing={cloudSyncing}
+        updateReady={updateReady}
+        onApplyUpdate={applyAppUpdate}
+        aboveTabs={showBottomTabs}
+      />
 
       {showBottomTabs && <BottomTabs hasProgram={activeCycle != null} />}
     </>

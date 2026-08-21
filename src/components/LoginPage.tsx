@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { FirebaseError } from "firebase/app";
-import { Dumbbell } from "lucide-react";
+import { CloudOff, Dumbbell } from "lucide-react";
 import { useAuth } from "../auth";
+import { useOnlineStatus } from "../useOnlineStatus";
 
 export function LoginPage() {
   const { signIn } = useAuth();
+  const online = useOnlineStatus();
   const [error, setError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
 
@@ -45,12 +47,19 @@ export function LoginPage() {
 
         <button
           onClick={handleSignIn}
-          disabled={signingIn}
+          disabled={signingIn || !online}
           className="flex items-center gap-3 rounded-lg border border-border bg-card px-6 py-3 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:opacity-50"
         >
           <GoogleIcon />
           {signingIn ? "Signing in..." : "Sign in with Google"}
         </button>
+
+        {!online && (
+          <p className="flex max-w-xs items-center gap-2 text-center text-sm text-muted-foreground">
+            <CloudOff className="h-4 w-4 shrink-0 text-amber-400" />
+            You're offline — signing in needs a connection.
+          </p>
+        )}
 
         {error != null && (
           <p className="max-w-xs text-center text-sm text-destructive">
