@@ -81,17 +81,20 @@ function App() {
 }
 
 function AuthGate() {
-  const { user, loading } = useAuth();
+  const { user, loading, signedInBefore } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="min-h-dvh flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
-  if (user == null) {
+  // Training is read from localStorage, so a device that has signed in before
+  // goes straight into the app and lets Firebase catch up in the background.
+  // Blocking on the auth handshake meant a gym with no signal got a spinner
+  // (or a sign-in wall) with a full training log sitting right there on disk.
+  if (user == null && !signedInBefore) {
+    if (loading) {
+      return (
+        <div className="min-h-dvh flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      );
+    }
     return <LoginPage />;
   }
 

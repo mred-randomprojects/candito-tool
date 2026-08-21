@@ -34,6 +34,9 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
         navigateFallback: `${BASE}index.html`,
         cleanupOutdatedCaches: true,
+        // Take control on the first install so the very next load is served
+        // from cache. Updates still wait for the prompt (skipWaiting is off).
+        clientsClaim: true,
       },
     }),
   ],

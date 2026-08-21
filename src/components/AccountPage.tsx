@@ -10,7 +10,34 @@ interface AccountPageProps {
 
 export function AccountPage({ cloudSyncing, onForceSync }: AccountPageProps) {
   const { user, signOut } = useAuth();
-  if (user == null) return null;
+
+  // Reachable offline: the app opens from local data before Firebase has
+  // restored the session, so there is no account to show yet.
+  if (user == null) {
+    return (
+      <div className="min-h-dvh pb-24">
+        <div className="sticky top-0 z-10 border-b bg-background/90 px-4 py-4 backdrop-blur-sm">
+          <div className="mx-auto max-w-lg">
+            <h1 className="text-xl font-bold">Account</h1>
+          </div>
+        </div>
+        <div className="mx-auto mt-4 max-w-lg px-4">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Not connected</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Your training is saved on this device and syncs to your account
+                as soon as there's a connection. Nothing is lost in the
+                meantime.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   const accountName = user.displayName ?? "Google account";
   const accountEmail = user.email ?? "Signed in";
