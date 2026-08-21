@@ -22,6 +22,7 @@ import {
   linearIncrementForWeek,
 } from "../linearProgram";
 import { formatLoggedSets } from "../setLogs";
+import { countLaterUnfinishedDays } from "../schedule";
 import {
   signWorkoutLogPrescription,
   snapshotFromInputs,
@@ -133,7 +134,13 @@ export function WorkoutRoute({
   profile: UserProfile;
   isReadOnly: boolean;
   updateLog: (cycleId: string, weekIndex: number, dayIndex: number, log: WorkoutLog) => void;
-  updateDateOverride: (cycleId: string, weekIndex: number, dayIndex: number, override: DateOverride | null) => void;
+  updateDateOverride: (
+    cycleId: string,
+    weekIndex: number,
+    dayIndex: number,
+    override: DateOverride | null,
+    cascade?: boolean,
+  ) => void;
   updateLinearIncrement: (cycleId: string, lift: MainLift, weekNumber: number, increment: number) => void;
   navigate: ReturnType<typeof useNavigate>;
 }) {
@@ -211,9 +218,21 @@ export function WorkoutRoute({
           ...signWorkoutLogPrescription(newLog, nextCalculatedFrom),
         });
       } : undefined}
-      onUpdateDateOverride={!isReadOnly ? (override) => {
-        updateDateOverride(activeCycle.id, weekIndex, dayIndex, override);
+      onUpdateDateOverride={!isReadOnly ? (override, options) => {
+        updateDateOverride(
+          activeCycle.id,
+          weekIndex,
+          dayIndex,
+          override,
+          options?.cascade === true,
+        );
       } : undefined}
+      laterUnfinishedDayCount={countLaterUnfinishedDays(
+        program,
+        activeCycle,
+        weekIndex,
+        dayIndex,
+      )}
     />
   );
 }

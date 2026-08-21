@@ -24,6 +24,7 @@ import type { Sex } from "../types";
 import { getWarmUpSetsForExercise } from "../warmUp";
 import { progressionWarningForExercise } from "../progressionInsights";
 import { emptySetLog, formatLoggedSets } from "../setLogs";
+import { daysBetween } from "../schedule";
 import {
   parseFlexibleFloat,
   parseNullableFloat,
@@ -97,7 +98,12 @@ interface WorkoutViewProps {
   onBack: () => void;
   onMarkComplete?: (log: WorkoutLog) => void;
   onUpdateLog?: (log: WorkoutLog) => void;
-  onUpdateDateOverride?: (override: DateOverride | null) => void;
+  onUpdateDateOverride?: (
+    override: DateOverride | null,
+    options?: { cascade: boolean },
+  ) => void;
+  /** How many later days a cascading reschedule would move. */
+  laterUnfinishedDayCount?: number;
 }
 
 function emptyLog(day: WorkoutDay): WorkoutLog {
@@ -467,6 +473,7 @@ export const WorkoutView = memo(function WorkoutView({
   onMarkComplete,
   onUpdateLog,
   onUpdateDateOverride,
+  laterUnfinishedDayCount = 0,
 }: WorkoutViewProps) {
   const done = log?.completed === true;
   const logHasStarted = log?.startedAt != null || done;
@@ -480,6 +487,9 @@ export const WorkoutView = memo(function WorkoutView({
   const [datePopoverOpen, setDatePopoverOpen] = useState(false);
   const [editDate, setEditDate] = useState<Date | undefined>();
   const [editReason, setEditReason] = useState("");
+  // Moving one session normally means moving the rest of the plan with it, so
+  // the cascade is the default; the toggle is there for a one-off fix.
+  const [shiftLaterDays, setShiftLaterDays] = useState(true);
   const [confirmingReset, setConfirmingReset] = useState(false);
 
   // Undo-complete is two taps (hover doesn't exist on touch screens).
@@ -560,16 +570,30 @@ export const WorkoutView = memo(function WorkoutView({
           };
         })();
 
+  const shiftDays =
+    editDate != null
+      ? daysBetween(
+          format(displayDate, "yyyy-MM-dd"),
+          format(editDate, "yyyy-MM-dd"),
+        )
+      : 0;
+  const canCascade = onUpdateDateOverride != null && laterUnfinishedDayCount > 0;
+
   function handleSaveDateOverride() {
     if (editDate == null || editReason.trim().length === 0 || onUpdateDateOverride == null) return;
-    onUpdateDateOverride({
-      date: format(editDate, "yyyy-MM-dd"),
-      reason: editReason.trim(),
-    });
+    onUpdateDateOverride(
+      {
+        date: format(editDate, "yyyy-MM-dd"),
+        reason: editReason.trim(),
+      },
+      { cascade: shiftLaterDays },
+    );
     setDatePopoverOpen(false);
   }
 
   function handleRemoveDateOverride() {
+    // Clearing one day's reschedule is always a single-day fix — cascading an
+    // undo would drag days the lifter never asked to move.
     onUpdateDateOverride?.(null);
     setDatePopoverOpen(false);
   }
@@ -690,6 +714,7 @@ export const WorkoutView = memo(function WorkoutView({
                         ? parse(dateOverride.date, "yyyy-MM-dd", new Date())
                         : originalDate);
                       setEditReason(dateOverride?.reason ?? "");
+                      setShiftLaterDays(true);
                     }
                     setDatePopoverOpen(open);
                   }}
@@ -735,6 +760,32 @@ export const WorkoutView = memo(function WorkoutView({
                           placeholder="Reason for rescheduling..."
                           className="text-sm h-8"
                         />
+                        {canCascade && (
+                          <label className="flex cursor-pointer items-start gap-2 rounded-lg border bg-secondary/40 p-2.5">
+                            <input
+                              type="checkbox"
+                              checked={shiftLaterDays}
+                              onChange={(e) => setShiftLaterDays(e.target.checked)}
+                              className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                            />
+                            <span className="min-w-0">
+                              <span className="block text-xs font-medium">
+                                Shift the rest of the plan
+                              </span>
+                              <span className="block text-[10px] text-muted-foreground">
+                                {shiftDays === 0
+                                  ? `Keeps the ${laterUnfinishedDayCount} later workout${
+                                      laterUnfinishedDayCount === 1 ? "" : "s"
+                                    } in step with this one.`
+                                  : `Moves ${laterUnfinishedDayCount} later workout${
+                                      laterUnfinishedDayCount === 1 ? "" : "s"
+                                    } by ${shiftDays > 0 ? "+" : ""}${shiftDays} day${
+                                      Math.abs(shiftDays) === 1 ? "" : "s"
+                                    }. Completed days stay put.`}
+                              </span>
+                            </span>
+                          </label>
+                        )}
                         <div className="flex gap-2">
                           <Button
                             size="sm"

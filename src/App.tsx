@@ -39,6 +39,7 @@ import { useCloudSync } from "./useCloudSync";
 import { useConsoleCommands } from "./useConsoleCommands";
 import { useOnlineStatus } from "./useOnlineStatus";
 import { applyAppUpdate, useAppUpdateReady } from "./pwa";
+import { logKeyFor, planReschedule } from "./schedule";
 import {
   removeDeletedDateOverride,
   upsertDeletedCycle,
@@ -568,39 +569,68 @@ function AuthenticatedApp() {
     });
   }, [cycleData, withQuotaGuard, startTransition]);
 
+  /**
+   * Reschedules a workout. With `cascade`, every later unfinished day moves by
+   * the same number of days, so pushing Monday to Wednesday pushes the rest of
+   * the plan with it instead of stranding one session out of sequence.
+   */
   const handleUpdateDateOverride = useCallback(
-    (cycleId: string, weekIndex: number, dayIndex: number, override: DateOverride | null) => {
+    (
+      cycleId: string,
+      weekIndex: number,
+      dayIndex: number,
+      override: DateOverride | null,
+      cascade = false,
+    ) => {
       withQuotaGuard(() => {
-        const key = `w${weekIndex}-d${dayIndex}`;
         const updatedAt = new Date().toISOString();
-        if (override != null) {
-          setDeletedDateOverrides((prevOverrides) =>
-            removeDeletedDateOverride(prevOverrides, cycleId, key),
-          );
-        } else {
-          setDeletedDateOverrides((prevOverrides) =>
-            upsertDeletedDateOverride(prevOverrides, {
-              cycleId,
-              overrideKey: key,
-              deletedAt: updatedAt,
-            }),
-          );
-        }
+        const targetCycle =
+          cycleData != null && cycleData.id === cycleId ? cycleData : null;
+        const plan: Record<string, DateOverride | null> =
+          cascade && override != null && targetCycle != null
+            ? planReschedule(
+                generateProgram(targetCycle.inputs),
+                targetCycle,
+                weekIndex,
+                dayIndex,
+                override.date,
+                override.reason,
+                true,
+              )
+            : { [logKeyFor(weekIndex, dayIndex)]: override };
+        const keys = Object.keys(plan);
+
+        setDeletedDateOverrides((prevOverrides) =>
+          keys.reduce(
+            (next, key) =>
+              plan[key] != null
+                ? removeDeletedDateOverride(next, cycleId, key)
+                : upsertDeletedDateOverride(next, {
+                    cycleId,
+                    overrideKey: key,
+                    deletedAt: updatedAt,
+                  }),
+            prevOverrides,
+          ),
+        );
         startTransition(() => {
           setCycleData((prev) => {
             if (prev == null || prev.id !== cycleId) return prev;
             const overrides = { ...(prev.dateOverrides ?? {}) };
-            if (override != null) {
-              overrides[key] = { ...override, updatedAt };
-            } else {
-              delete overrides[key];
-            }
+            keys.forEach((key) => {
+              const next = plan[key];
+              if (next != null) {
+                overrides[key] = { ...next, updatedAt };
+              } else {
+                delete overrides[key];
+              }
+            });
             return { ...prev, dateOverrides: overrides };
           });
         });
       });
     },
-    [withQuotaGuard, startTransition],
+    [withQuotaGuard, startTransition, cycleData],
   );
 
   const handleEditCycle = useCallback(
