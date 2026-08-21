@@ -789,10 +789,14 @@ function AuthenticatedApp() {
     );
   }
 
+  // Opening the app should land on the cycle being trained, not on the list of
+  // cycles — the list is one tap away on the tab bar.
+  const homePath = cycleData != null ? "/overview" : "/history";
+
   return (
     <>
       <Routes>
-        <Route path="/" element={<Navigate to="/history" replace />} />
+        <Route path="/" element={<Navigate to={homePath} replace />} />
 
         <Route
           path="/setup"
@@ -962,7 +966,7 @@ function AuthenticatedApp() {
         />
 
         {/* Catch-all: redirect unknown routes */}
-        <Route path="*" element={<Navigate to="/history" replace />} />
+        <Route path="*" element={<Navigate to={homePath} replace />} />
       </Routes>
 
       {cloudError != null && (

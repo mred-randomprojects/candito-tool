@@ -1,4 +1,4 @@
-import { useState, memo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, memo } from "react";
 import type {
   ExerciseDefinition,
   ExerciseMaxEntry,
@@ -16,10 +16,13 @@ import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
-import { ArrowLeft, Check, Clipboard, Pencil, Plus, RefreshCw } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, Clipboard, Pencil, Plus, RefreshCw } from "lucide-react";
 import { StrengthCategory } from "./StrengthCategory";
 import { buildCycleClipboardText } from "../cycleClipboard";
 import { parseFlexibleFloat } from "../numberInput";
+import { baseDateForDay, buildSchedule, findTodayTarget, logKeyFor } from "../schedule";
+import { localDateString } from "../trainingDate";
+import { cn } from "@/lib/utils";
 import {
   exercisesForSelect,
   latestMaxForExercise,
@@ -64,20 +67,19 @@ interface ProgramOverviewProps {
   ) => void;
 }
 
-function formatDate(startDate: string, dayOffset: number, overrideDate?: string): string {
-  const d = overrideDate != null
-    ? new Date(overrideDate + "T00:00:00")
-    : (() => {
-        const dt = new Date(startDate + "T00:00:00");
-        dt.setDate(dt.getDate() + dayOffset);
-        return dt;
-      })();
-  return d.toLocaleDateString("en-US", {
+function formatDayDate(date: string): string {
+  return new Date(date + "T00:00:00").toLocaleDateString("en-US", {
     weekday: "short",
     month: "short",
     day: "numeric",
   });
 }
+
+const TARGET_LABELS = {
+  today: "Today",
+  next: "Next",
+  last: "End",
+} as const;
 
 function getWorkoutLog(
   cycleData: CycleData,
@@ -211,6 +213,53 @@ export const ProgramOverview = memo(function ProgramOverview({
   const [editDeadliftExerciseId, setEditDeadliftExerciseId] = useState("");
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">("idle");
   const [recalcStatus, setRecalcStatus] = useState<"idle" | "latest" | "current">("idle");
+
+  // Jumping to the session being trained: a long cycle is a lot of scrolling
+  // to reach the current week, so the overview goes there on its own and the
+  // header keeps a button to come back to it.
+  const todayString = localDateString();
+  const todayTarget = useMemo(
+    () => findTodayTarget(buildSchedule(program, cycleData), todayString),
+    [program, cycleData, todayString],
+  );
+  const dayRefs = useRef(new Map<string, HTMLButtonElement | null>());
+  const [flashKey, setFlashKey] = useState<string | null>(null);
+  const flashTimeoutRef = useRef<number | null>(null);
+  const autoScrolled = useRef(false);
+
+  const scrollToTarget = useCallback(
+    (behavior: ScrollBehavior) => {
+      if (todayTarget == null) return;
+      const element = dayRefs.current.get(todayTarget.key);
+      if (element == null) return;
+      element.scrollIntoView({ behavior, block: "center" });
+      setFlashKey(todayTarget.key);
+      if (flashTimeoutRef.current != null) {
+        window.clearTimeout(flashTimeoutRef.current);
+      }
+      flashTimeoutRef.current = window.setTimeout(() => setFlashKey(null), 1800);
+    },
+    [todayTarget],
+  );
+
+  useEffect(
+    () => () => {
+      if (flashTimeoutRef.current != null) {
+        window.clearTimeout(flashTimeoutRef.current);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (autoScrolled.current || todayTarget == null) return;
+    // One frame so the weeks have laid out and the jump lands where it should.
+    const frame = requestAnimationFrame(() => {
+      autoScrolled.current = true;
+      scrollToTarget("auto");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [todayTarget, scrollToTarget]);
   const latestBenchMax = latestMaxForExercise(
     exerciseMaxes,
     mainLiftExerciseIds.bench,
@@ -408,17 +457,17 @@ export const ProgramOverview = memo(function ProgramOverview({
       {/* Header */}
       <div className="sticky top-0 z-10 bg-background/90 backdrop-blur-sm border-b px-4 py-4">
         <div className="max-w-lg mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8"
+              className="h-8 w-8 shrink-0"
               onClick={onBack}
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
-            <div>
-              <h1 className="text-xl font-bold">
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-bold">
                 {cycleData.name}
                 {isReadOnly && (
                   <span className="text-xs font-normal text-muted-foreground ml-2">
@@ -426,7 +475,7 @@ export const ProgramOverview = memo(function ProgramOverview({
                   </span>
                 )}
               </h1>
-              <p className="text-xs text-muted-foreground">
+              <p className="truncate text-xs text-muted-foreground">
                 Started{" "}
                 {new Date(inputs.startDate + "T00:00:00").toLocaleDateString(
                   "en-US",
@@ -435,13 +484,28 @@ export const ProgramOverview = memo(function ProgramOverview({
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          {/* The header lives in a phone-width column, so the secondary
+              actions are icon-only: the jump-to-today button is the one that
+              matters mid-session and it keeps its label. */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {todayTarget != null && (
+              <Button
+                size="sm"
+                onClick={() => scrollToTarget("smooth")}
+                className="gap-1.5"
+                title={`Jump to ${TARGET_LABELS[todayTarget.kind].toLowerCase()}'s workout`}
+              >
+                <CalendarDays className="h-3.5 w-3.5" />
+                <span>{TARGET_LABELS[todayTarget.kind]}</span>
+              </Button>
+            )}
             {editable && (
               <Button
                 variant="outline"
                 size="sm"
                 onClick={recalculateRemaining}
-                className="gap-1.5"
+                className="w-9 px-0"
+                aria-label="Recalculate remaining workouts"
                 title={
                   latestDiffers
                     ? "Recalculate remaining workouts from latest saved 1RMs"
@@ -449,14 +513,14 @@ export const ProgramOverview = memo(function ProgramOverview({
                 }
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                <span>Recalc</span>
               </Button>
             )}
             <Button
               variant="outline"
               size="sm"
               onClick={copyCycleToClipboard}
-              className="gap-1.5"
+              className="w-9 px-0"
+              aria-label="Copy cycle details"
               title="Copy cycle details"
             >
               {copyStatus === "copied" ? (
@@ -464,11 +528,17 @@ export const ProgramOverview = memo(function ProgramOverview({
               ) : (
                 <Clipboard className="h-3.5 w-3.5" />
               )}
-              <span>{copyStatus === "copied" ? "Copied" : "Copy Cycle"}</span>
             </Button>
             {!isReadOnly && (
-              <Button variant="outline" size="sm" onClick={onNewCycle}>
-                New Cycle
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onNewCycle}
+                className="w-9 px-0"
+                aria-label="Start a new cycle"
+                title="Start a new cycle"
+              >
+                <Plus className="h-3.5 w-3.5" />
               </Button>
             )}
           </div>
@@ -686,18 +756,15 @@ export const ProgramOverview = memo(function ProgramOverview({
                     const log = getWorkoutLog(cycleData, weekIndex, dayIndex);
                     const done = log?.completed === true;
                     const started = log?.startedAt != null;
-                    const logKey = `w${weekIndex}-d${dayIndex}`;
+                    const logKey = logKeyFor(weekIndex, dayIndex);
                     const dateOvr = cycleData.dateOverrides?.[logKey];
-                    const workoutDate = dateOvr != null
-                      ? new Date(dateOvr.date + "T00:00:00")
-                      : (() => {
-                          const dt = new Date(inputs.startDate + "T00:00:00");
-                          dt.setDate(dt.getDate() + day.dayOffset);
-                          return dt;
-                        })();
-                    const today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    const isPast = workoutDate < today && !done;
+                    // yyyy-MM-dd sorts chronologically, so plain string
+                    // comparison is enough to place a day against today.
+                    const workoutDate =
+                      dateOvr?.date ??
+                      baseDateForDay(inputs.startDate, day.dayOffset);
+                    const isToday = workoutDate === todayString;
+                    const isPast = workoutDate < todayString && !done;
                     const isNext =
                       nextWorkout != null &&
                       nextWorkout.weekIndex === weekIndex &&
@@ -706,8 +773,12 @@ export const ProgramOverview = memo(function ProgramOverview({
                     return (
                       <button
                         key={dayIndex}
+                        ref={(element) => {
+                          dayRefs.current.set(logKey, element);
+                        }}
                         onClick={() => onSelectWorkout(weekIndex, dayIndex)}
-                        className={`rounded-xl p-3 text-left transition-all border ${
+                        className={cn(
+                          "rounded-xl p-3 text-left transition-all border",
                           done
                             ? "bg-emerald-950/30 border-emerald-800/40"
                             : started
@@ -716,13 +787,29 @@ export const ProgramOverview = memo(function ProgramOverview({
                                 ? "bg-primary/10 border-primary/50 ring-1 ring-primary/30"
                                 : isPast
                                   ? "bg-secondary/30 border-border/50 opacity-60 hover:opacity-100 hover:border-foreground/20 hover:bg-secondary"
-                                  : "bg-secondary/50 border-border hover:border-foreground/20 hover:bg-secondary"
-                        }`}
+                                  : "bg-secondary/50 border-border hover:border-foreground/20 hover:bg-secondary",
+                          flashKey === logKey &&
+                            "ring-2 ring-primary ring-offset-2 ring-offset-background",
+                        )}
                       >
-                        <div className={`text-[10px] mb-1 ${dateOvr != null ? "text-amber-400" : "text-muted-foreground"}`}>
-                          {formatDate(inputs.startDate, day.dayOffset, dateOvr?.date)}
+                        <div
+                          className={cn(
+                            "text-[10px] mb-1 flex items-center gap-1",
+                            dateOvr != null
+                              ? "text-amber-400"
+                              : "text-muted-foreground",
+                          )}
+                        >
+                          <span className="truncate">
+                            {formatDayDate(workoutDate)}
+                          </span>
                           {dateOvr != null && (
-                            <span className="ml-1 text-amber-400/60">↻</span>
+                            <span className="text-amber-400/60">↻</span>
+                          )}
+                          {isToday && (
+                            <span className="ml-auto shrink-0 rounded bg-primary/20 px-1 font-semibold text-primary">
+                              Today
+                            </span>
                           )}
                         </div>
                         <div className="text-sm font-semibold mb-0.5">
