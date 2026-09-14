@@ -71,6 +71,8 @@ import {
   snapshotFromInputs,
 } from "./trainingMaxSnapshot";
 import { Loader2 } from "lucide-react";
+import { interceptSave } from "cmd-s";
+import { submitClosestForm } from "./formSubmit";
 
 function App() {
   return (
@@ -257,6 +259,25 @@ function AuthenticatedApp() {
   const updateReady = useAppUpdateReady();
 
   useConsoleCommands({ appDataRef, saveAndApplyAppData });
+
+  // ⌘S / Ctrl+S, instead of the browser's "Save page" dialog. Inside a form it
+  // submits that form. Anywhere else the data is already on this device —
+  // every change writes itself — so it nudges the cloud (the same push as the
+  // sync button) and confirms, or repeats the storage error if the last write
+  // did not land. Top of the screen: the tab bar owns the bottom.
+  const signedIn = user != null;
+  useEffect(
+    () =>
+      interceptSave({
+        position: "top",
+        onSave: () => {
+          if (submitClosestForm(document.activeElement)) return;
+          if (signedIn) forceCloudSync();
+          return storageError ?? "Saved";
+        },
+      }),
+    [signedIn, forceCloudSync, storageError],
+  );
 
   const withQuotaGuard = useCallback(
     (fn: () => void) => {
