@@ -16,6 +16,8 @@ import type {
   WeightUnit,
 } from "../types";
 import { exercisesForSelect } from "../exerciseCatalog";
+import { ROUTINE_TEMPLATES } from "../routineTemplates";
+import type { RoutineTemplate } from "../routineTemplates";
 import { estimate1RM } from "../oneRepMax";
 import { parseNullableFloat, parseNullableInt } from "../numberInput";
 import { formatTrainingDate, localDateString } from "../trainingDate";
@@ -32,6 +34,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Calendar } from "./ui/calendar";
+import { TextDayEditor } from "./TextDayEditor";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import {
   ArrowLeft,
@@ -47,16 +50,18 @@ interface FreeTrainingPageProps {
   exercises: Record<string, ExerciseDefinition>;
   freeTrainingDays: FreeTrainingDay[];
   preferredUnit: WeightUnit;
-  onStartTrainingDay: () => void;
+  onStartTrainingDay: (templateId?: RoutineTemplate["id"]) => void;
   onOpenTrainingDay: (dayId: string) => void;
   onDeleteTrainingDay: (dayId: string) => void;
 }
 
 interface FreeTrainingDayPageProps {
   day: FreeTrainingDay;
+  freeTrainingDays: FreeTrainingDay[];
   exercises: Record<string, ExerciseDefinition>;
   preferredUnit: WeightUnit;
   onUpdateTrainingDay: (day: FreeTrainingDay) => void;
+  onAddExercises: (exercises: ExerciseDefinition[]) => void;
   onDeleteTrainingDay: (dayId: string) => void;
   onBack: () => void;
 }
@@ -238,10 +243,24 @@ export function FreeTrainingPage({
             <h1 className="text-xl font-bold">Free Training</h1>
             <p className="text-xs text-muted-foreground">Outside the cycle</p>
           </div>
-          <Button type="button" onClick={onStartTrainingDay} className="gap-1.5">
-            <CalendarPlus className="h-4 w-4" />
-            Start
-          </Button>
+          <div className="flex items-center gap-2">
+            {ROUTINE_TEMPLATES.map((template) => (
+              <Button
+                key={template.id}
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 px-2 text-xs"
+                onClick={() => onStartTrainingDay(template.id)}
+              >
+                {template.label}
+              </Button>
+            ))}
+            <Button type="button" onClick={() => onStartTrainingDay()} className="gap-1.5">
+              <CalendarPlus className="h-4 w-4" />
+              Start
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -256,7 +275,7 @@ export function FreeTrainingPage({
                   Start a day first, then log work as you go.
                 </p>
               </div>
-              <Button type="button" onClick={onStartTrainingDay}>
+              <Button type="button" onClick={() => onStartTrainingDay()}>
                 Start Training Day
               </Button>
             </CardContent>
@@ -637,9 +656,11 @@ const ExerciseEditor = memo(function ExerciseEditor({
 
 export function FreeTrainingDayPage({
   day,
+  freeTrainingDays,
   exercises,
   preferredUnit,
   onUpdateTrainingDay,
+  onAddExercises,
   onDeleteTrainingDay,
   onBack,
 }: FreeTrainingDayPageProps) {
@@ -743,6 +764,7 @@ export function FreeTrainingDayPage({
   ) => {
     updateDraftDay((current) => ({
       ...current,
+      text: undefined,
       exerciseLogs: current.exerciseLogs.map((exercise, index) =>
         index === exerciseIndex ? { ...exercise, ...updates } : exercise,
       ),
@@ -756,6 +778,7 @@ export function FreeTrainingDayPage({
   ) => {
     updateDraftDay((current) => ({
       ...current,
+      text: undefined,
       exerciseLogs: current.exerciseLogs.map((exercise, index) => {
         if (index !== exerciseIndex) return exercise;
         return {
@@ -772,6 +795,7 @@ export function FreeTrainingDayPage({
     if (defaultExerciseId.length === 0) return;
     updateDraftDay((current) => ({
       ...current,
+      text: undefined,
       exerciseLogs: [...current.exerciseLogs, emptyExerciseLog(defaultExerciseId)],
     }));
   }, [defaultExerciseId, updateDraftDay]);
@@ -780,6 +804,7 @@ export function FreeTrainingDayPage({
     setActiveSetKey(null);
     updateDraftDay((current) => ({
       ...current,
+      text: undefined,
       exerciseLogs: current.exerciseLogs.filter((_, index) => index !== exerciseIndex),
     }));
   }, [updateDraftDay]);
@@ -789,6 +814,7 @@ export function FreeTrainingDayPage({
       draftDayRef.current.exerciseLogs[exerciseIndex]?.setLogs.length ?? 0;
     updateDraftDay((current) => ({
       ...current,
+      text: undefined,
       exerciseLogs: current.exerciseLogs.map((exercise, index) =>
         index === exerciseIndex
           ? { ...exercise, setLogs: [...exercise.setLogs, emptySetLog()] }
@@ -802,6 +828,7 @@ export function FreeTrainingDayPage({
     setActiveSetKey(null);
     updateDraftDay((current) => ({
       ...current,
+      text: undefined,
       exerciseLogs: current.exerciseLogs.map((exercise, index) =>
         index === exerciseIndex
           ? {
@@ -842,6 +869,23 @@ export function FreeTrainingDayPage({
     flushSave();
     setActiveSetKey(null);
   }, [flushSave]);
+
+  const handleTextApply = useCallback(
+    (next: {
+      text: string;
+      exerciseLogs: FreeTrainingExerciseLog[];
+      newExercises: ExerciseDefinition[];
+    }) => {
+      if (next.newExercises.length > 0) onAddExercises(next.newExercises);
+      updateDraftDay((current) => ({
+        ...current,
+        text: next.text,
+        exerciseLogs: next.exerciseLogs,
+      }));
+      flushSave();
+    },
+    [onAddExercises, updateDraftDay, flushSave],
+  );
 
   return (
     <div
@@ -908,6 +952,14 @@ export function FreeTrainingDayPage({
       </div>
 
       <div className="mx-auto mt-4 max-w-lg space-y-4 px-4">
+        <TextDayEditor
+          day={draftDay}
+          freeTrainingDays={freeTrainingDays}
+          exercises={exercises}
+          preferredUnit={preferredUnit}
+          onApply={handleTextApply}
+        />
+
         <Card>
           <CardContent className="flex items-center justify-between gap-3 p-3">
             <div className="text-xs text-muted-foreground">

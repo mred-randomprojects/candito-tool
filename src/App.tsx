@@ -8,6 +8,7 @@ import type {
   DateOverride,
   AppData,
   ExerciseCategory,
+  ExerciseDefinition,
   ExerciseMaxEntry,
   FreeTrainingDay,
   MainLift,
@@ -61,6 +62,8 @@ import { BottomTabs } from "./components/BottomTabs";
 import { AppStatusBar } from "./components/AppStatusBar";
 import { ExerciseLibrary } from "./components/ExerciseLibrary";
 import { FreeTrainingPage } from "./components/FreeTrainingPage";
+import { ROUTINE_TEMPLATES, templateText } from "./routineTemplates";
+import type { RoutineTemplate } from "./routineTemplates";
 import { localDateString } from "./trainingDate";
 import { withLinearIncrement } from "./linearProgram";
 import { emptySetLog } from "./setLogs";
@@ -739,6 +742,22 @@ function AuthenticatedApp() {
     [withQuotaGuard],
   );
 
+  const handleAddExerciseDefinitions = useCallback(
+    (definitions: ExerciseDefinition[]) => {
+      if (definitions.length === 0) return;
+      withQuotaGuard(() => {
+        setExercises((prev) => {
+          const next = { ...prev };
+          definitions.forEach((definition) => {
+            if (next[definition.id] == null) next[definition.id] = definition;
+          });
+          return next;
+        });
+      });
+    },
+    [withQuotaGuard],
+  );
+
   const handleAddExerciseMax = useCallback(
     (
       exerciseId: string,
@@ -768,13 +787,20 @@ function AuthenticatedApp() {
   );
 
   const handleStartFreeTrainingDay = useCallback(
-    () => {
+    (templateId?: RoutineTemplate["id"]) => {
       const now = new Date().toISOString();
+      const template =
+        templateId === undefined
+          ? undefined
+          : ROUTINE_TEMPLATES.find((candidate) => candidate.id === templateId);
       const createdDay: FreeTrainingDay = {
         id: crypto.randomUUID(),
         date: localDateString(),
         exerciseLogs: [],
         notes: "",
+        ...(template !== undefined
+          ? { text: templateText(template, freeTrainingDays, exercises) }
+          : {}),
         createdAt: now,
         updatedAt: now,
       };
@@ -783,7 +809,7 @@ function AuthenticatedApp() {
       });
       navigate(`/free-training/${createdDay.id}`);
     },
-    [withQuotaGuard, navigate],
+    [withQuotaGuard, navigate, freeTrainingDays, exercises],
   );
 
   const handleUpdateFreeTrainingDay = useCallback(
@@ -959,6 +985,7 @@ function AuthenticatedApp() {
               preferredUnit={preferredUnitFromData(appData)}
               updateTrainingDay={handleUpdateFreeTrainingDay}
               deleteTrainingDay={handleDeleteFreeTrainingDay}
+              addExercises={handleAddExerciseDefinitions}
               navigate={navigate}
             />
           }

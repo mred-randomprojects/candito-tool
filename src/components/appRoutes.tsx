@@ -4,6 +4,7 @@ import type {
   CycleData,
   DateOverride,
   ExerciseMaxEntry,
+  ExerciseDefinition,
   FreeTrainingDay,
   MainLift,
   Program,
@@ -301,6 +302,7 @@ export function FreeTrainingDayRoute({
   preferredUnit,
   updateTrainingDay,
   deleteTrainingDay,
+  addExercises,
   navigate,
 }: {
   freeTrainingDays: FreeTrainingDay[];
@@ -308,6 +310,7 @@ export function FreeTrainingDayRoute({
   preferredUnit: WeightUnit;
   updateTrainingDay: (day: FreeTrainingDay) => void;
   deleteTrainingDay: (dayId: string) => void;
+  addExercises: (exercises: ExerciseDefinition[]) => void;
   navigate: ReturnType<typeof useNavigate>;
 }) {
   const { dayId } = useParams();
@@ -317,9 +320,11 @@ export function FreeTrainingDayRoute({
   return (
     <FreeTrainingDayPage
       day={day}
+      freeTrainingDays={freeTrainingDays}
       exercises={exercises}
       preferredUnit={preferredUnit}
       onUpdateTrainingDay={updateTrainingDay}
+      onAddExercises={addExercises}
       onDeleteTrainingDay={deleteTrainingDay}
       onBack={() => navigate("/free-training")}
     />

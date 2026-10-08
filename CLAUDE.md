@@ -42,3 +42,11 @@ browser scopes by origin is a single pool they all share:
 <!-- /mred-randomprojects:shared-origin -->
 
 **In this repo:** Served at `/candito-tool/`. Keys: `candito-cycle`, `candito-deleted-entities`, `candito-exercise-maxes`, `candito-exercises`, `candito-free-training-days`, `candito-history`, `candito-profile`, `candito-signed-in`. Uses Firebase, so its session is one of the records in `firebaseLocalStorageDb`.
+
+## Free training: text is the source of truth
+
+A `FreeTrainingDay` can carry `text` (see `trainingText.ts` for the grammar). When it is
+present, `exerciseLogs` is derived from it by `TextDayEditor`; every structured edit in
+`FreeTrainingDayPage` must set `text: undefined` or the two drift apart. Templates for the
+Mon/Wed/Fri routine live in `routineTemplates.ts`; "last time" weights come from the
+latest day that logged the same exercise id.
