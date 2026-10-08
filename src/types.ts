@@ -212,6 +212,8 @@ export interface FreeTrainingDay {
   id: string;
   date: string;
   exerciseLogs: FreeTrainingExerciseLog[];
+  /** Raw log text, one exercise per line; source of truth for exerciseLogs when present. */
+  text?: string;
   notes: string;
   createdAt: string;
   updatedAt: string;
