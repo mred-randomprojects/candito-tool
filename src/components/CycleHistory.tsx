@@ -12,6 +12,7 @@ import { Badge } from "./ui/badge";
 import { Input } from "./ui/input";
 import { StorageUsage } from "./StorageUsage";
 import { mainLiftNamesFromInputs } from "../exerciseNames";
+import { formatCalendarDate } from "../trainingDate";
 import {
   ArrowRightLeft,
   Pencil,
@@ -49,14 +50,6 @@ function programBadgeLabel(cycle: CycleData): string {
     return `Linear · ${LINEAR_VARIANT_LABELS[linearVariantFromInputs(cycle.inputs)]}`;
   }
   return "6-Week";
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
 }
 
 function CycleCard({
@@ -149,7 +142,7 @@ function CycleCard({
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex items-center gap-4 text-xs text-muted-foreground">
-          <span>Started {formatDate(cycle.inputs.startDate)}</span>
+          <span>Started {formatCalendarDate(cycle.inputs.startDate)}</span>
           <span>{pct}% done</span>
         </div>
 

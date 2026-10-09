@@ -24,6 +24,7 @@ import {
 } from "./ui/select";
 import { Dumbbell, Plus } from "lucide-react";
 import { parseFlexibleFloat } from "../numberInput";
+import { formatCalendarDate, localDateString } from "../trainingDate";
 
 interface ExerciseLibraryProps {
   exercises: Record<string, ExerciseDefinition>;
@@ -45,18 +46,6 @@ const CATEGORY_LABELS: Record<ExerciseCategory, string> = {
   accessory: "Accessory",
 };
 
-function todayString(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function formatDate(date: string): string {
-  return new Date(date + "T00:00:00").toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
 function ExerciseCard({
   exercise,
   maxes,
@@ -72,7 +61,7 @@ function ExerciseCard({
   const history = maxesForExercise(maxes, exercise.id);
   const [value, setValue] = useState("");
   const [unit, setUnit] = useState<WeightUnit>(latest?.unit ?? preferredUnit);
-  const [date, setDate] = useState(todayString());
+  const [date, setDate] = useState(() => localDateString());
   const [notes, setNotes] = useState("");
 
   function submitMax() {
@@ -159,7 +148,7 @@ function ExerciseCard({
                   )}
                 </div>
                 <div className="shrink-0 text-right text-muted-foreground">
-                  <div>{formatDate(entry.date)}</div>
+                  <div>{formatCalendarDate(entry.date)}</div>
                   <div className="capitalize">{entry.source}</div>
                 </div>
               </div>

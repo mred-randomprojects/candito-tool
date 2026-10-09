@@ -11,6 +11,7 @@ import {
   type WeightUnit,
 } from "./types";
 import { mainLiftNamesFromInputs, normalizeMainLiftNames } from "./exerciseNames";
+import { localDateString } from "./trainingDate";
 
 export const DEFAULT_MAIN_LIFT_EXERCISE_IDS: Record<MainLift, string> = {
   bench: "bench-press",
@@ -311,7 +312,7 @@ export function buildManualMaxEntriesForInputs(
       exerciseId: ids[lift],
       value: values[lift],
       unit: inputs.weightUnit,
-      date: new Date(createdAt).toISOString().slice(0, 10),
+      date: localDateString(new Date(createdAt)),
       source: "manual",
       createdAt,
       notes: "Program setting",
