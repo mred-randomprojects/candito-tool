@@ -24,6 +24,7 @@ import type { Sex } from "../types";
 import { getWarmUpSetsForExercise } from "../warmUp";
 import { progressionWarningForExercise } from "../progressionInsights";
 import { emptySetLog, formatLoggedSets } from "../setLogs";
+import { DIFFICULTY_LABELS, DIFFICULTY_OPTIONS } from "../difficulty";
 import { daysBetween } from "../schedule";
 import {
   parseFlexibleFloat,
@@ -138,14 +139,6 @@ function emptyNotStartedLog(day: WorkoutDay, weightUnit: WeightUnit): WorkoutLog
   };
 }
 
-const DIFFICULTY_LABELS: Record<number, string> = {
-  1: "Easy",
-  2: "Moderate",
-  3: "Hard",
-  4: "Very Hard",
-  5: "Maximum",
-};
-
 const DIFFICULTY_COLORS: Record<number, string> = {
   1: "text-emerald-400",
   2: "text-green-400",
@@ -153,14 +146,6 @@ const DIFFICULTY_COLORS: Record<number, string> = {
   4: "text-orange-400",
   5: "text-red-400",
 };
-
-const DIFFICULTY_OPTIONS: { value: Difficulty; label: string; activeClass: string }[] = [
-  { value: 1, label: "Easy", activeClass: "bg-emerald-700 text-emerald-100 border-emerald-600" },
-  { value: 2, label: "Med", activeClass: "bg-green-700 text-green-100 border-green-600" },
-  { value: 3, label: "Hard", activeClass: "bg-yellow-700 text-yellow-100 border-yellow-600" },
-  { value: 4, label: "V.Hard", activeClass: "bg-orange-700 text-orange-100 border-orange-600" },
-  { value: 5, label: "Max", activeClass: "bg-red-700 text-red-100 border-red-600" },
-];
 
 interface SetEditFormProps {
   weightPlaceholder: string;

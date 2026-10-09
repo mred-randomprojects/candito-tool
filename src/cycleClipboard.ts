@@ -15,14 +15,7 @@ import {
 } from "./types";
 import { getWarmUpSetsForExercise } from "./warmUp";
 import { mainLiftNamesFromInputs } from "./exerciseNames";
-
-const DIFFICULTY_LABELS: Record<number, string> = {
-  1: "Easy",
-  2: "Moderate",
-  3: "Hard",
-  4: "Very Hard",
-  5: "Maximum",
-};
+import { DIFFICULTY_LABELS } from "./difficulty";
 
 function formatDate(startDate: string, dayOffset: number, override?: DateOverride): string {
   const d = override != null

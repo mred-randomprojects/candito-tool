@@ -342,13 +342,15 @@ export function preferredUnitFromData(data: AppData): WeightUnit {
   );
 }
 
-function compareMaxEntriesDesc(a: ExerciseMaxEntry, b: ExerciseMaxEntry): number {
+/** Newest max first: by date, then by when it was entered. */
+export function compareMaxEntriesDesc(a: ExerciseMaxEntry, b: ExerciseMaxEntry): number {
   const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
   if (dateDiff !== 0) return dateDiff;
   return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
 }
 
-function compareFreeTrainingDaysDesc(
+/** Newest free-training day first: by date, then by when it was created. */
+export function compareFreeTrainingDaysDesc(
   a: AppData["freeTrainingDays"][number],
   b: AppData["freeTrainingDays"][number],
 ): number {

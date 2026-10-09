@@ -3,7 +3,6 @@ import type {
   WorkoutDay,
   WorkoutLog,
   SetLog,
-  Difficulty,
   MainLift,
   WeightUnit,
   TrainingMaxSnapshot,
@@ -17,6 +16,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronUp, Eye, EyeOff, NotebookPen
 import { estimate1RM, estimateFromPrescription, format1RM } from "../oneRepMax";
 import { getWarmUpSetsForExercise } from "../warmUp";
 import { emptySetLog } from "../setLogs";
+import { DIFFICULTY_OPTIONS } from "../difficulty";
 import { parseNullableFloat, parseNullableInt } from "../numberInput";
 import { formatTrainingMaxSnapshot, trainingMaxSnapshotTitle } from "../trainingMaxSnapshot";
 
@@ -125,14 +125,6 @@ function findResumeIndex(
   }
   return Math.max(sets.length - 1, 0);
 }
-
-const DIFFICULTY_OPTIONS: { value: Difficulty; label: string; activeClass: string }[] = [
-  { value: 1, label: "Easy", activeClass: "bg-emerald-700 text-emerald-100 border-emerald-600" },
-  { value: 2, label: "Med", activeClass: "bg-green-700 text-green-100 border-green-600" },
-  { value: 3, label: "Hard", activeClass: "bg-yellow-700 text-yellow-100 border-yellow-600" },
-  { value: 4, label: "V.Hard", activeClass: "bg-orange-700 text-orange-100 border-orange-600" },
-  { value: 5, label: "Max", activeClass: "bg-red-700 text-red-100 border-red-600" },
-];
 
 export const ActiveWorkout = memo(function ActiveWorkout({
   day,

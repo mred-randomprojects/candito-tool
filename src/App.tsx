@@ -68,6 +68,7 @@ import { localDateString } from "./trainingDate";
 import { withLinearIncrement } from "./linearProgram";
 import { emptySetLog } from "./setLogs";
 import { recalculateIncompleteWorkoutLogs } from "./recalculateCycle";
+import { mergeExerciseMaxes } from "./mergeAppData";
 import { tombstoneCycleDateOverrides } from "./dateOverrideMaintenance";
 import {
   signWorkoutLogPrescription,
@@ -106,18 +107,12 @@ function AuthGate() {
   return <AuthenticatedApp />;
 }
 
+/** Adds new max entries; one with an id already present replaces it. */
 function mergeMaxEntries(
   existing: ExerciseMaxEntry[],
   additions: ExerciseMaxEntry[],
 ): ExerciseMaxEntry[] {
-  const merged = new Map<string, ExerciseMaxEntry>();
-  existing.forEach((entry) => merged.set(entry.id, entry));
-  additions.forEach((entry) => merged.set(entry.id, entry));
-  return [...merged.values()].sort(
-    (a, b) =>
-      new Date(b.date).getTime() - new Date(a.date).getTime() ||
-      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
+  return mergeExerciseMaxes(additions, existing, "local");
 }
 
 function AuthenticatedApp() {

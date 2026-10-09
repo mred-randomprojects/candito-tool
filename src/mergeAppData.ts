@@ -10,7 +10,11 @@ import type {
   UserProfile,
   WorkoutLog,
 } from "./types";
-import { ensureExerciseData } from "./exerciseCatalog";
+import {
+  compareFreeTrainingDaysDesc,
+  compareMaxEntriesDesc,
+  ensureExerciseData,
+} from "./exerciseCatalog";
 import { emptySetLog } from "./setLogs";
 import {
   filterDeletedAppEntitiesFromAppData,
@@ -413,7 +417,8 @@ function mergeExercises(
   return { ...fallback, ...preferred };
 }
 
-function mergeExerciseMaxes(
+/** Every max entry from both sides; on a shared id the `prefer` side wins. Newest first. */
+export function mergeExerciseMaxes(
   local: ExerciseMaxEntry[],
   cloud: ExerciseMaxEntry[],
   prefer: "local" | "cloud",
@@ -423,11 +428,7 @@ function mergeExerciseMaxes(
   const merged = new Map<string, ExerciseMaxEntry>();
   fallback.forEach((entry) => merged.set(entry.id, entry));
   preferred.forEach((entry) => merged.set(entry.id, entry));
-  return [...merged.values()].sort(
-    (a, b) =>
-      new Date(b.date).getTime() - new Date(a.date).getTime() ||
-      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  );
+  return [...merged.values()].sort(compareMaxEntriesDesc);
 }
 
 function mergeFreeTrainingDays(
@@ -500,13 +501,4 @@ function latestNullableDate(
   if (a == null) return b;
   if (b == null) return a;
   return new Date(a).getTime() >= new Date(b).getTime() ? a : b;
-}
-
-function compareFreeTrainingDaysDesc(
-  a: FreeTrainingDay,
-  b: FreeTrainingDay,
-): number {
-  const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
-  if (dateDiff !== 0) return dateDiff;
-  return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
 }
