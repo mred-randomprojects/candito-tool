@@ -6,10 +6,22 @@ import {
   signWorkoutLogPrescription,
 } from "./trainingMaxSnapshot";
 
+/**
+ * Re-prescribes a cycle's unfinished workout logs for `nextInputs`.
+ *
+ * Two things here keep a recalculation on one device from wiping a workout
+ * that another device logged offline (the merge keeps whichever copy of a
+ * log has the newer `updatedAt`, whole):
+ *
+ * - Days with no log are left alone. Nothing is stored for them, and their
+ *   prescription comes live from `generateProgram(nextInputs)`; writing one
+ *   here would only create an empty log that outranks the real one.
+ * - A log's `updatedAt` is not touched. Only prescribed weights and the
+ *   1RM snapshot change, which is not something anyone logged.
+ */
 export function recalculateIncompleteWorkoutLogs(
   cycle: CycleData,
   nextInputs: ProgramInputs,
-  updatedAt = new Date().toISOString(),
 ): Record<string, WorkoutLog> {
   const previousSnapshot = snapshotFromInputs(cycle.inputs);
   const nextSnapshot = snapshotFromInputs(nextInputs);
@@ -22,7 +34,8 @@ export function recalculateIncompleteWorkoutLogs(
       const key = `w${weekIndex}-d${dayIndex}`;
       programLogKeys.add(key);
       const existingLog = cycle.workoutLogs[key];
-      if (existingLog?.completed === true) {
+      if (existingLog == null) return;
+      if (existingLog.completed === true) {
         const calculatedFrom = existingLog.calculatedFrom ?? previousSnapshot;
         recalculatedLogs[key] =
           existingLog.prescriptionSignature == null
@@ -36,17 +49,10 @@ export function recalculateIncompleteWorkoutLogs(
 
       recalculatedLogs[key] = resyncWorkoutLogPrescription(
         day,
-        existingLog ?? {
-          completed: false,
-          startedAt: null,
-          completedAt: null,
-          exerciseLogs: [],
-          notes: "",
-        },
+        existingLog,
         nextInputs.weightUnit,
         nextSnapshot,
       );
-      recalculatedLogs[key].updatedAt = updatedAt;
     });
   });
 
@@ -55,12 +61,10 @@ export function recalculateIncompleteWorkoutLogs(
     const calculatedFrom = log.completed
       ? log.calculatedFrom ?? previousSnapshot
       : nextSnapshot;
-    recalculatedLogs[key] = {
-      ...(log.prescriptionSignature == null
+    recalculatedLogs[key] =
+      log.prescriptionSignature == null
         ? signWorkoutLogPrescription({ ...log, calculatedFrom }, calculatedFrom)
-        : { ...log, calculatedFrom }),
-      updatedAt,
-    };
+        : { ...log, calculatedFrom };
   });
 
   return recalculatedLogs;

@@ -529,7 +529,7 @@ function AuthenticatedApp() {
               ...prev,
               inputs,
               updatedAt,
-              workoutLogs: recalculateIncompleteWorkoutLogs(prev, inputs, updatedAt),
+              workoutLogs: recalculateIncompleteWorkoutLogs(prev, inputs),
             };
           });
         });
@@ -571,7 +571,7 @@ function AuthenticatedApp() {
               ...prev,
               inputs,
               updatedAt,
-              workoutLogs: recalculateIncompleteWorkoutLogs(prev, inputs, updatedAt),
+              workoutLogs: recalculateIncompleteWorkoutLogs(prev, inputs),
             };
           });
         });
@@ -583,13 +583,12 @@ function AuthenticatedApp() {
   const handleRecalculateRemaining = useCallback(() => {
     if (cycleData == null) return;
     withQuotaGuard(() => {
-      const updatedAt = new Date().toISOString();
       startTransition(() => {
         setCycleData((prev) => {
           if (prev == null) return prev;
           return {
             ...prev,
-            workoutLogs: recalculateIncompleteWorkoutLogs(prev, prev.inputs, updatedAt),
+            workoutLogs: recalculateIncompleteWorkoutLogs(prev, prev.inputs),
           };
         });
       });
@@ -697,7 +696,7 @@ function AuthenticatedApp() {
             name: cycleName,
             inputs,
             updatedAt,
-            workoutLogs: recalculateIncompleteWorkoutLogs(cycleData, inputs, updatedAt),
+            workoutLogs: recalculateIncompleteWorkoutLogs(cycleData, inputs),
             ...(rescheduled ? { dateOverrides: undefined } : {}),
           });
         } else {
