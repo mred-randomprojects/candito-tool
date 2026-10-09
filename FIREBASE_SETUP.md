@@ -30,7 +30,7 @@ VITE_FIREBASE_MESSAGING_SENDER_ID=...
 VITE_FIREBASE_APP_ID=...
 ```
 
-Use [.env.example](/Users/maximilianoredigonda/Documents/Programming/candito-tool/.env.example) as the template.
+Use [.env.example](.env.example) as the template.
 
 ## 3. Enable Google Authentication
 
@@ -48,14 +48,14 @@ In **Authentication > Settings > Authorized domains**, make sure these are liste
 
 - `localhost`
 - `127.0.0.1`
-- `maximilianoredigonda.github.io`
+- `mred-randomprojects.github.io`
 
 If you use another production domain later, add only the hostname, not the full URL path.
 
 For the current GitHub Pages setup, the app URL is expected to be:
 
 ```text
-https://maximilianoredigonda.github.io/candito-tool/
+https://mred-randomprojects.github.io/candito-tool/
 ```
 
 ## 5. Create Firestore
@@ -69,7 +69,7 @@ https://maximilianoredigonda.github.io/candito-tool/
 ## 6. Publish Security Rules
 
 1. In **Firestore Database**, open the **Rules** tab.
-2. Replace the rules with the contents of [firestore.rules](/Users/maximilianoredigonda/Documents/Programming/candito-tool/firestore.rules).
+2. Replace the rules with the contents of [firestore.rules](firestore.rules).
 3. Click **Publish**.
 
 The important rule is:
@@ -103,9 +103,16 @@ VITE_FIREBASE_APP_ID
 
 Use the same values from `.env.local`.
 
-The deploy workflow already passes these secrets into `npm run build`.
+The deploy workflow already passes these secrets into `npm run build`, and stops before building if `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_PROJECT_ID` or `VITE_FIREBASE_APP_ID` is empty (the previous deploy stays live).
 
-## 8. Critical Migration Sequence
+## History: moving to Firebase sync (2026-04-25)
+
+Done once, when sync shipped (9c3a4d4), to get the phone's local-only data
+into Firestore before any other device signed in. Kept for reference; it is
+not part of setting the app up today, and the bottom-bar **Sync** button it
+mentions belongs to the UI of that time.
+
+### Critical migration sequence
 
 Your phone currently has the complete localStorage data. Your Windows machine is empty. Do this in this order:
 
@@ -126,13 +133,13 @@ users/{yourFirebaseUid}/data/appData
 10. Sign in with the same Google account on Windows.
 11. The Windows app should merge its empty local data with the cloud document and show the phone cycles.
 
-## 9. Do Not Do This During Migration
+### Do not do this during migration
 
 - Do not delete local browser data on the phone until Firestore visibly contains the cycles.
 - Do not sign in first on Windows if you are unsure whether the phone has uploaded yet. It should still be safe because the merge is additive, but phone-first is the cleanest path.
 - Do not publish permissive Firestore rules like `allow read, write: if true`.
 
-## 10. Recovery Check
+### Recovery check
 
 If the Windows app looks empty after sign-in:
 
