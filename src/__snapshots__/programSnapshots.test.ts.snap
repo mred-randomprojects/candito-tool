@@ -1,0 +1,1954 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generateProgram characterization > linear control in kg 1`] = `
+"Week 1: Week 1 — Control · Mon/Tue/Thu/Fri · main lifts at 77.5% 1RM
+  Day 1 (+0d) Heavy Lower
+    Squat [main:squat, warm-up]: 110kg×6, 110kg×6, 110kg×6
+    Deadlift [main:deadlift, warm-up]: 142.5kg×6, 142.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+1d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 80kg×6, 80kg×6, 80kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+3d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+4d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 2: Week 2 — Control · Mon/Tue/Thu/Fri · main lifts +2.5 kg vs Week 1
+  Day 1 (+7d) Heavy Lower
+    Squat [main:squat, warm-up]: 112.5kg×6, 112.5kg×6, 112.5kg×6
+    Deadlift [main:deadlift, warm-up]: 145kg×6, 145kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+8d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 82.5kg×6, 82.5kg×6, 82.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+10d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+11d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 3: Week 3 — Control · Mon/Tue/Thu/Fri · main lifts +5 kg vs Week 1
+  Day 1 (+14d) Heavy Lower
+    Squat [main:squat, warm-up]: 115kg×6, 115kg×6, 115kg×6
+    Deadlift [main:deadlift, warm-up]: 147.5kg×6, 147.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+15d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 85kg×6, 85kg×6, 85kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+17d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+18d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 4: Week 4 — Control · Mon/Tue/Thu/Fri · main lifts +7.5 kg vs Week 1
+  Day 1 (+21d) Heavy Lower
+    Squat [main:squat, warm-up]: 117.5kg×6, 117.5kg×6, 117.5kg×6
+    Deadlift [main:deadlift, warm-up]: 150kg×6, 150kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+22d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 87.5kg×6, 87.5kg×6, 87.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+24d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+25d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 5: Week 5 — Control · Mon/Tue/Thu/Fri · main lifts +10 kg vs Week 1
+  Day 1 (+28d) Heavy Lower
+    Squat [main:squat, warm-up]: 120kg×6, 120kg×6, 120kg×6
+    Deadlift [main:deadlift, warm-up]: 152.5kg×6, 152.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+29d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 90kg×6, 90kg×6, 90kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+31d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+32d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 6: Week 6 — Control · Mon/Tue/Thu/Fri · main lifts +12.5 kg vs Week 1
+  Day 1 (+35d) Heavy Lower
+    Squat [main:squat, warm-up]: 122.5kg×6, 122.5kg×6, 122.5kg×6
+    Deadlift [main:deadlift, warm-up]: 155kg×6, 155kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+36d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 92.5kg×6, 92.5kg×6, 92.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+38d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+39d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 7: Week 7 — Control · Mon/Tue/Thu/Fri · main lifts +15 kg vs Week 1
+  Day 1 (+42d) Heavy Lower
+    Squat [main:squat, warm-up]: 125kg×6, 125kg×6, 125kg×6
+    Deadlift [main:deadlift, warm-up]: 157.5kg×6, 157.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+43d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 95kg×6, 95kg×6, 95kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+45d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+46d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 8: Week 8 — Control · Mon/Tue/Thu/Fri · main lifts +17.5 kg vs Week 1
+  Day 1 (+49d) Heavy Lower
+    Squat [main:squat, warm-up]: 127.5kg×6, 127.5kg×6, 127.5kg×6
+    Deadlift [main:deadlift, warm-up]: 160kg×6, 160kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+50d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 97.5kg×6, 97.5kg×6, 97.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+52d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+53d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12"
+`;
+
+exports[`generateProgram characterization > linear control in lb 1`] = `
+"Week 1: Week 1 — Control · Mon/Tue/Thu/Fri · main lifts at 77.5% 1RM
+  Day 1 (+0d) Heavy Lower
+    Squat [main:squat, warm-up]: 245lb×6, 245lb×6, 245lb×6
+    Deadlift [main:deadlift, warm-up]: 315lb×6, 315lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+1d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 175lb×6, 175lb×6, 175lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+3d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+4d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 2: Week 2 — Control · Mon/Tue/Thu/Fri · main lifts +5 lb vs Week 1
+  Day 1 (+7d) Heavy Lower
+    Squat [main:squat, warm-up]: 250lb×6, 250lb×6, 250lb×6
+    Deadlift [main:deadlift, warm-up]: 320lb×6, 320lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+8d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 180lb×6, 180lb×6, 180lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+10d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+11d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 3: Week 3 — Control · Mon/Tue/Thu/Fri · main lifts +10 lb vs Week 1
+  Day 1 (+14d) Heavy Lower
+    Squat [main:squat, warm-up]: 255lb×6, 255lb×6, 255lb×6
+    Deadlift [main:deadlift, warm-up]: 325lb×6, 325lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+15d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 185lb×6, 185lb×6, 185lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+17d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+18d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 4: Week 4 — Control · Mon/Tue/Thu/Fri · main lifts +15 lb vs Week 1
+  Day 1 (+21d) Heavy Lower
+    Squat [main:squat, warm-up]: 260lb×6, 260lb×6, 260lb×6
+    Deadlift [main:deadlift, warm-up]: 330lb×6, 330lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+22d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 190lb×6, 190lb×6, 190lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+24d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+25d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 5: Week 5 — Control · Mon/Tue/Thu/Fri · main lifts +20 lb vs Week 1
+  Day 1 (+28d) Heavy Lower
+    Squat [main:squat, warm-up]: 265lb×6, 265lb×6, 265lb×6
+    Deadlift [main:deadlift, warm-up]: 335lb×6, 335lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+29d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 195lb×6, 195lb×6, 195lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+31d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+32d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 6: Week 6 — Control · Mon/Tue/Thu/Fri · main lifts +25 lb vs Week 1
+  Day 1 (+35d) Heavy Lower
+    Squat [main:squat, warm-up]: 270lb×6, 270lb×6, 270lb×6
+    Deadlift [main:deadlift, warm-up]: 340lb×6, 340lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+36d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 200lb×6, 200lb×6, 200lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+38d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+39d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 7: Week 7 — Control · Mon/Tue/Thu/Fri · main lifts +30 lb vs Week 1
+  Day 1 (+42d) Heavy Lower
+    Squat [main:squat, warm-up]: 275lb×6, 275lb×6, 275lb×6
+    Deadlift [main:deadlift, warm-up]: 345lb×6, 345lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+43d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 205lb×6, 205lb×6, 205lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+45d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+46d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 8: Week 8 — Control · Mon/Tue/Thu/Fri · main lifts +35 lb vs Week 1
+  Day 1 (+49d) Heavy Lower
+    Squat [main:squat, warm-up]: 280lb×6, 280lb×6, 280lb×6
+    Deadlift [main:deadlift, warm-up]: 350lb×6, 350lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+50d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 210lb×6, 210lb×6, 210lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+52d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+53d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12"
+`;
+
+exports[`generateProgram characterization > linear hypertrophy in kg 1`] = `
+"Week 1: Week 1 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts at 77.5% 1RM
+  Day 1 (+0d) Heavy Lower
+    Squat [main:squat, warm-up]: 110kg×6, 110kg×6, 110kg×6
+    Deadlift [main:deadlift, warm-up]: 142.5kg×6, 142.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+1d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 80kg×6, 80kg×6, 80kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+3d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+4d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Dumbbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Pull-up [warm-up]: 8, 8, 8, 8
+    Military Press [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 2: Week 2 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +2.5 kg vs Week 1
+  Day 1 (+7d) Heavy Lower
+    Squat [main:squat, warm-up]: 112.5kg×6, 112.5kg×6, 112.5kg×6
+    Deadlift [main:deadlift, warm-up]: 145kg×6, 145kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+8d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 82.5kg×6, 82.5kg×6, 82.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+10d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+11d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Dumbbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Pull-up [warm-up]: 8, 8, 8, 8
+    Military Press [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 3: Week 3 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +5 kg vs Week 1
+  Day 1 (+14d) Heavy Lower
+    Squat [main:squat, warm-up]: 115kg×6, 115kg×6, 115kg×6
+    Deadlift [main:deadlift, warm-up]: 147.5kg×6, 147.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+15d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 85kg×6, 85kg×6, 85kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+17d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+18d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Dumbbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Pull-up [warm-up]: 8, 8, 8, 8
+    Military Press [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 4: Week 4 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +7.5 kg vs Week 1
+  Day 1 (+21d) Heavy Lower
+    Squat [main:squat, warm-up]: 117.5kg×6, 117.5kg×6, 117.5kg×6
+    Deadlift [main:deadlift, warm-up]: 150kg×6, 150kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+22d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 87.5kg×6, 87.5kg×6, 87.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+24d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+25d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Dumbbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Pull-up [warm-up]: 8, 8, 8, 8
+    Military Press [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 5: Week 5 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +10 kg vs Week 1
+  Day 1 (+28d) Heavy Lower
+    Squat [main:squat, warm-up]: 120kg×6, 120kg×6, 120kg×6
+    Deadlift [main:deadlift, warm-up]: 152.5kg×6, 152.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+29d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 90kg×6, 90kg×6, 90kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+31d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+32d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Dumbbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Pull-up [warm-up]: 8, 8, 8, 8
+    Military Press [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 6: Week 6 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +12.5 kg vs Week 1
+  Day 1 (+35d) Heavy Lower
+    Squat [main:squat, warm-up]: 122.5kg×6, 122.5kg×6, 122.5kg×6
+    Deadlift [main:deadlift, warm-up]: 155kg×6, 155kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+36d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 92.5kg×6, 92.5kg×6, 92.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+38d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+39d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Dumbbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Pull-up [warm-up]: 8, 8, 8, 8
+    Military Press [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 7: Week 7 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +15 kg vs Week 1
+  Day 1 (+42d) Heavy Lower
+    Squat [main:squat, warm-up]: 125kg×6, 125kg×6, 125kg×6
+    Deadlift [main:deadlift, warm-up]: 157.5kg×6, 157.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+43d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 95kg×6, 95kg×6, 95kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+45d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+46d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Dumbbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Pull-up [warm-up]: 8, 8, 8, 8
+    Military Press [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 8: Week 8 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +17.5 kg vs Week 1
+  Day 1 (+49d) Heavy Lower
+    Squat [main:squat, warm-up]: 127.5kg×6, 127.5kg×6, 127.5kg×6
+    Deadlift [main:deadlift, warm-up]: 160kg×6, 160kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+50d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 97.5kg×6, 97.5kg×6, 97.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+52d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+53d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Dumbbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Pull-up [warm-up]: 8, 8, 8, 8
+    Military Press [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12"
+`;
+
+exports[`generateProgram characterization > linear hypertrophy in lb 1`] = `
+"Week 1: Week 1 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts at 77.5% 1RM
+  Day 1 (+0d) Heavy Lower
+    Squat [main:squat, warm-up]: 245lb×6, 245lb×6, 245lb×6
+    Deadlift [main:deadlift, warm-up]: 315lb×6, 315lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+1d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 175lb×6, 175lb×6, 175lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+3d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+4d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Barbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Chin-up [warm-up]: 8, 8, 8, 8
+    Seated Dumbbell OHP [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 2: Week 2 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +5 lb vs Week 1
+  Day 1 (+7d) Heavy Lower
+    Squat [main:squat, warm-up]: 250lb×6, 250lb×6, 250lb×6
+    Deadlift [main:deadlift, warm-up]: 320lb×6, 320lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+8d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 180lb×6, 180lb×6, 180lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+10d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+11d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Barbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Chin-up [warm-up]: 8, 8, 8, 8
+    Seated Dumbbell OHP [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 3: Week 3 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +10 lb vs Week 1
+  Day 1 (+14d) Heavy Lower
+    Squat [main:squat, warm-up]: 255lb×6, 255lb×6, 255lb×6
+    Deadlift [main:deadlift, warm-up]: 325lb×6, 325lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+15d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 185lb×6, 185lb×6, 185lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+17d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+18d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Barbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Chin-up [warm-up]: 8, 8, 8, 8
+    Seated Dumbbell OHP [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 4: Week 4 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +15 lb vs Week 1
+  Day 1 (+21d) Heavy Lower
+    Squat [main:squat, warm-up]: 260lb×6, 260lb×6, 260lb×6
+    Deadlift [main:deadlift, warm-up]: 330lb×6, 330lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+22d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 190lb×6, 190lb×6, 190lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+24d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+25d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Barbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Chin-up [warm-up]: 8, 8, 8, 8
+    Seated Dumbbell OHP [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 5: Week 5 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +20 lb vs Week 1
+  Day 1 (+28d) Heavy Lower
+    Squat [main:squat, warm-up]: 265lb×6, 265lb×6, 265lb×6
+    Deadlift [main:deadlift, warm-up]: 335lb×6, 335lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+29d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 195lb×6, 195lb×6, 195lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+31d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+32d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Barbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Chin-up [warm-up]: 8, 8, 8, 8
+    Seated Dumbbell OHP [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 6: Week 6 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +25 lb vs Week 1
+  Day 1 (+35d) Heavy Lower
+    Squat [main:squat, warm-up]: 270lb×6, 270lb×6, 270lb×6
+    Deadlift [main:deadlift, warm-up]: 340lb×6, 340lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+36d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 200lb×6, 200lb×6, 200lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+38d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+39d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Barbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Chin-up [warm-up]: 8, 8, 8, 8
+    Seated Dumbbell OHP [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 7: Week 7 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +30 lb vs Week 1
+  Day 1 (+42d) Heavy Lower
+    Squat [main:squat, warm-up]: 275lb×6, 275lb×6, 275lb×6
+    Deadlift [main:deadlift, warm-up]: 345lb×6, 345lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+43d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 205lb×6, 205lb×6, 205lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+45d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+46d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Barbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Chin-up [warm-up]: 8, 8, 8, 8
+    Seated Dumbbell OHP [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 8: Week 8 — Hypertrophy · Mon/Tue/Thu/Fri · main lifts +35 lb vs Week 1
+  Day 1 (+49d) Heavy Lower
+    Squat [main:squat, warm-up]: 280lb×6, 280lb×6, 280lb×6
+    Deadlift [main:deadlift, warm-up]: 350lb×6, 350lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+50d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 210lb×6, 210lb×6, 210lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+52d) Hypertrophy Lower
+    Back or Front Squat [warm-up]: 8, 8, 8, 8, 8
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Hamstring Curl [warm-up]: 12, 12, 12
+    Calf Raise [warm-up]: 15, 15, 15, 15, 15
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+53d) Hypertrophy Upper
+    Chest Press (flat or decline DB) [warm-up]: 8, 8, 8, 8
+    Incline Chest Press [warm-up]: 8, 8, 8, 8
+    Barbell Row [warm-up]: 8, 8, 8, 8
+    Weighted Chin-up [warm-up]: 8, 8, 8, 8
+    Seated Dumbbell OHP [warm-up]: 10, 10, 10
+    Bicep Exercise [warm-up]: 10, 10, 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12, 8-12"
+`;
+
+exports[`generateProgram characterization > linear power in kg 1`] = `
+"Week 1: Week 1 — Power · Mon/Tue/Thu/Fri · main lifts at 77.5% 1RM
+  Day 1 (+0d) Heavy Lower
+    Squat [main:squat, warm-up]: 110kg×6, 110kg×6, 110kg×6
+    Deadlift [main:deadlift, warm-up]: 142.5kg×6, 142.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+1d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 80kg×6, 80kg×6, 80kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+3d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+4d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 2: Week 2 — Power · Mon/Tue/Thu/Fri · main lifts +2.5 kg vs Week 1
+  Day 1 (+7d) Heavy Lower
+    Squat [main:squat, warm-up]: 112.5kg×6, 112.5kg×6, 112.5kg×6
+    Deadlift [main:deadlift, warm-up]: 145kg×6, 145kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+8d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 82.5kg×6, 82.5kg×6, 82.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+10d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+11d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 3: Week 3 — Power · Mon/Tue/Thu/Fri · main lifts +5 kg vs Week 1
+  Day 1 (+14d) Heavy Lower
+    Squat [main:squat, warm-up]: 115kg×6, 115kg×6, 115kg×6
+    Deadlift [main:deadlift, warm-up]: 147.5kg×6, 147.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+15d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 85kg×6, 85kg×6, 85kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+17d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+18d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 4: Week 4 — Power · Mon/Tue/Thu/Fri · main lifts +7.5 kg vs Week 1
+  Day 1 (+21d) Heavy Lower
+    Squat [main:squat, warm-up]: 117.5kg×6, 117.5kg×6, 117.5kg×6
+    Deadlift [main:deadlift, warm-up]: 150kg×6, 150kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+22d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 87.5kg×6, 87.5kg×6, 87.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+24d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+25d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 5: Week 5 — Power · Mon/Tue/Thu/Fri · main lifts +10 kg vs Week 1
+  Day 1 (+28d) Heavy Lower
+    Squat [main:squat, warm-up]: 120kg×6, 120kg×6, 120kg×6
+    Deadlift [main:deadlift, warm-up]: 152.5kg×6, 152.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+29d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 90kg×6, 90kg×6, 90kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+31d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+32d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 6: Week 6 — Power · Mon/Tue/Thu/Fri · main lifts +12.5 kg vs Week 1
+  Day 1 (+35d) Heavy Lower
+    Squat [main:squat, warm-up]: 122.5kg×6, 122.5kg×6, 122.5kg×6
+    Deadlift [main:deadlift, warm-up]: 155kg×6, 155kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+36d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 92.5kg×6, 92.5kg×6, 92.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+38d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+39d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 7: Week 7 — Power · Mon/Tue/Thu/Fri · main lifts +15 kg vs Week 1
+  Day 1 (+42d) Heavy Lower
+    Squat [main:squat, warm-up]: 125kg×6, 125kg×6, 125kg×6
+    Deadlift [main:deadlift, warm-up]: 157.5kg×6, 157.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+43d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 95kg×6, 95kg×6, 95kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+45d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+46d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 8: Week 8 — Power · Mon/Tue/Thu/Fri · main lifts +17.5 kg vs Week 1
+  Day 1 (+49d) Heavy Lower
+    Squat [main:squat, warm-up]: 127.5kg×6, 127.5kg×6, 127.5kg×6
+    Deadlift [main:deadlift, warm-up]: 160kg×6, 160kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+50d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 97.5kg×6, 97.5kg×6, 97.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+52d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+53d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12"
+`;
+
+exports[`generateProgram characterization > linear power in lb 1`] = `
+"Week 1: Week 1 — Power · Mon/Tue/Thu/Fri · main lifts at 77.5% 1RM
+  Day 1 (+0d) Heavy Lower
+    Squat [main:squat, warm-up]: 245lb×6, 245lb×6, 245lb×6
+    Deadlift [main:deadlift, warm-up]: 315lb×6, 315lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+1d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 175lb×6, 175lb×6, 175lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+3d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+4d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 2: Week 2 — Power · Mon/Tue/Thu/Fri · main lifts +5 lb vs Week 1
+  Day 1 (+7d) Heavy Lower
+    Squat [main:squat, warm-up]: 250lb×6, 250lb×6, 250lb×6
+    Deadlift [main:deadlift, warm-up]: 320lb×6, 320lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+8d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 180lb×6, 180lb×6, 180lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+10d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+11d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 3: Week 3 — Power · Mon/Tue/Thu/Fri · main lifts +10 lb vs Week 1
+  Day 1 (+14d) Heavy Lower
+    Squat [main:squat, warm-up]: 255lb×6, 255lb×6, 255lb×6
+    Deadlift [main:deadlift, warm-up]: 325lb×6, 325lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+15d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 185lb×6, 185lb×6, 185lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+17d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+18d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 4: Week 4 — Power · Mon/Tue/Thu/Fri · main lifts +15 lb vs Week 1
+  Day 1 (+21d) Heavy Lower
+    Squat [main:squat, warm-up]: 260lb×6, 260lb×6, 260lb×6
+    Deadlift [main:deadlift, warm-up]: 330lb×6, 330lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+22d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 190lb×6, 190lb×6, 190lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+24d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+25d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 5: Week 5 — Power · Mon/Tue/Thu/Fri · main lifts +20 lb vs Week 1
+  Day 1 (+28d) Heavy Lower
+    Squat [main:squat, warm-up]: 265lb×6, 265lb×6, 265lb×6
+    Deadlift [main:deadlift, warm-up]: 335lb×6, 335lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+29d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 195lb×6, 195lb×6, 195lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+31d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+32d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 6: Week 6 — Power · Mon/Tue/Thu/Fri · main lifts +25 lb vs Week 1
+  Day 1 (+35d) Heavy Lower
+    Squat [main:squat, warm-up]: 270lb×6, 270lb×6, 270lb×6
+    Deadlift [main:deadlift, warm-up]: 340lb×6, 340lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+36d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 200lb×6, 200lb×6, 200lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+38d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+39d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 7: Week 7 — Power · Mon/Tue/Thu/Fri · main lifts +30 lb vs Week 1
+  Day 1 (+42d) Heavy Lower
+    Squat [main:squat, warm-up]: 275lb×6, 275lb×6, 275lb×6
+    Deadlift [main:deadlift, warm-up]: 345lb×6, 345lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+43d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 205lb×6, 205lb×6, 205lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+45d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+46d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 8: Week 8 — Power · Mon/Tue/Thu/Fri · main lifts +35 lb vs Week 1
+  Day 1 (+49d) Heavy Lower
+    Squat [main:squat, warm-up]: 280lb×6, 280lb×6, 280lb×6
+    Deadlift [main:deadlift, warm-up]: 350lb×6, 350lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+50d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 210lb×6, 210lb×6, 210lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+52d) Power Lower
+    Weighted Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4, 4
+    Weighted Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4, 4
+    Optional Explosive Exercise 1 [warm-up]: 4, 4, 4, 4, 4
+    Optional Explosive Exercise 2 [warm-up]: 4, 4, 4, 4, 4
+  Day 4 (+53d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12"
+`;
+
+exports[`generateProgram characterization > linear three-day in kg 1`] = `
+"Week 1: Week 1 — 3-Day · Week A · Mon/Wed/Fri · main lifts at 77.5% 1RM
+  Day 1 (+0d) Heavy Lower
+    Squat [main:squat, warm-up]: 110kg×6, 110kg×6, 110kg×6
+    Deadlift [main:deadlift, warm-up]: 142.5kg×6, 142.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+2d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 80kg×6, 80kg×6, 80kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+4d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 2: Week 2 — 3-Day · Week B · Mon/Wed/Fri · main lifts +2.5 kg vs Week 1
+  Day 1 (+7d) Heavy Lower
+    Squat [main:squat, warm-up]: 112.5kg×6, 112.5kg×6, 112.5kg×6
+    Deadlift [main:deadlift, warm-up]: 145kg×6, 145kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+9d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 82.5kg×6, 82.5kg×6, 82.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+11d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 3: Week 3 — 3-Day · Week A · Mon/Wed/Fri · main lifts +5 kg vs Week 1
+  Day 1 (+14d) Heavy Lower
+    Squat [main:squat, warm-up]: 115kg×6, 115kg×6, 115kg×6
+    Deadlift [main:deadlift, warm-up]: 147.5kg×6, 147.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+16d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 85kg×6, 85kg×6, 85kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+18d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 4: Week 4 — 3-Day · Week B · Mon/Wed/Fri · main lifts +7.5 kg vs Week 1
+  Day 1 (+21d) Heavy Lower
+    Squat [main:squat, warm-up]: 117.5kg×6, 117.5kg×6, 117.5kg×6
+    Deadlift [main:deadlift, warm-up]: 150kg×6, 150kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+23d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 87.5kg×6, 87.5kg×6, 87.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+25d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 5: Week 5 — 3-Day · Week A · Mon/Wed/Fri · main lifts +10 kg vs Week 1
+  Day 1 (+28d) Heavy Lower
+    Squat [main:squat, warm-up]: 120kg×6, 120kg×6, 120kg×6
+    Deadlift [main:deadlift, warm-up]: 152.5kg×6, 152.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+30d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 90kg×6, 90kg×6, 90kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+32d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 6: Week 6 — 3-Day · Week B · Mon/Wed/Fri · main lifts +12.5 kg vs Week 1
+  Day 1 (+35d) Heavy Lower
+    Squat [main:squat, warm-up]: 122.5kg×6, 122.5kg×6, 122.5kg×6
+    Deadlift [main:deadlift, warm-up]: 155kg×6, 155kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+37d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 92.5kg×6, 92.5kg×6, 92.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+39d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 7: Week 7 — 3-Day · Week A · Mon/Wed/Fri · main lifts +15 kg vs Week 1
+  Day 1 (+42d) Heavy Lower
+    Squat [main:squat, warm-up]: 125kg×6, 125kg×6, 125kg×6
+    Deadlift [main:deadlift, warm-up]: 157.5kg×6, 157.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+44d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 95kg×6, 95kg×6, 95kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+46d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 8: Week 8 — 3-Day · Week B · Mon/Wed/Fri · main lifts +17.5 kg vs Week 1
+  Day 1 (+49d) Heavy Lower
+    Squat [main:squat, warm-up]: 127.5kg×6, 127.5kg×6, 127.5kg×6
+    Deadlift [main:deadlift, warm-up]: 160kg×6, 160kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+51d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 97.5kg×6, 97.5kg×6, 97.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+53d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12"
+`;
+
+exports[`generateProgram characterization > linear three-day in lb 1`] = `
+"Week 1: Week 1 — 3-Day · Week A · Mon/Wed/Fri · main lifts at 77.5% 1RM
+  Day 1 (+0d) Heavy Lower
+    Squat [main:squat, warm-up]: 245lb×6, 245lb×6, 245lb×6
+    Deadlift [main:deadlift, warm-up]: 315lb×6, 315lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+2d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 175lb×6, 175lb×6, 175lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+4d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 2: Week 2 — 3-Day · Week B · Mon/Wed/Fri · main lifts +5 lb vs Week 1
+  Day 1 (+7d) Heavy Lower
+    Squat [main:squat, warm-up]: 250lb×6, 250lb×6, 250lb×6
+    Deadlift [main:deadlift, warm-up]: 320lb×6, 320lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+9d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 180lb×6, 180lb×6, 180lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+11d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 3: Week 3 — 3-Day · Week A · Mon/Wed/Fri · main lifts +10 lb vs Week 1
+  Day 1 (+14d) Heavy Lower
+    Squat [main:squat, warm-up]: 255lb×6, 255lb×6, 255lb×6
+    Deadlift [main:deadlift, warm-up]: 325lb×6, 325lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+16d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 185lb×6, 185lb×6, 185lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+18d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 4: Week 4 — 3-Day · Week B · Mon/Wed/Fri · main lifts +15 lb vs Week 1
+  Day 1 (+21d) Heavy Lower
+    Squat [main:squat, warm-up]: 260lb×6, 260lb×6, 260lb×6
+    Deadlift [main:deadlift, warm-up]: 330lb×6, 330lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+23d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 190lb×6, 190lb×6, 190lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+25d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 5: Week 5 — 3-Day · Week A · Mon/Wed/Fri · main lifts +20 lb vs Week 1
+  Day 1 (+28d) Heavy Lower
+    Squat [main:squat, warm-up]: 265lb×6, 265lb×6, 265lb×6
+    Deadlift [main:deadlift, warm-up]: 335lb×6, 335lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+30d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 195lb×6, 195lb×6, 195lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+32d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 6: Week 6 — 3-Day · Week B · Mon/Wed/Fri · main lifts +25 lb vs Week 1
+  Day 1 (+35d) Heavy Lower
+    Squat [main:squat, warm-up]: 270lb×6, 270lb×6, 270lb×6
+    Deadlift [main:deadlift, warm-up]: 340lb×6, 340lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+37d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 200lb×6, 200lb×6, 200lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+39d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 7: Week 7 — 3-Day · Week A · Mon/Wed/Fri · main lifts +30 lb vs Week 1
+  Day 1 (+42d) Heavy Lower
+    Squat [main:squat, warm-up]: 275lb×6, 275lb×6, 275lb×6
+    Deadlift [main:deadlift, warm-up]: 345lb×6, 345lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+44d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 205lb×6, 205lb×6, 205lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+46d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 8: Week 8 — 3-Day · Week B · Mon/Wed/Fri · main lifts +35 lb vs Week 1
+  Day 1 (+49d) Heavy Lower
+    Squat [main:squat, warm-up]: 280lb×6, 280lb×6, 280lb×6
+    Deadlift [main:deadlift, warm-up]: 350lb×6, 350lb×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+51d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 210lb×6, 210lb×6, 210lb×6
+    Barbell Row [warm-up]: 6, 6, 6
+    Seated Dumbbell OHP [warm-up]: 6
+    Weighted Chin-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+53d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Barbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Seated Dumbbell OHP [warm-up]: 10
+    Weighted Chin-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12"
+`;
+
+exports[`generateProgram characterization > linear with chosen raises and a reset drop 1`] = `
+"Week 1: Week 1 — Control · Mon/Tue/Thu/Fri · main lifts at 77.5% 1RM
+  Day 1 (+0d) Heavy Lower
+    Squat [main:squat, warm-up]: 110kg×6, 110kg×6, 110kg×6
+    Deadlift [main:deadlift, warm-up]: 142.5kg×6, 142.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+1d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 80kg×6, 80kg×6, 80kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+3d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+4d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 2: Week 2 — Control · Mon/Tue/Thu/Fri · B +2.5 / S +5 / D +2.5 kg vs Week 1
+  Day 1 (+7d) Heavy Lower
+    Squat [main:squat, warm-up]: 115kg×6, 115kg×6, 115kg×6
+    Deadlift [main:deadlift, warm-up]: 145kg×6, 145kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+8d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 82.5kg×6, 82.5kg×6, 82.5kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+10d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+11d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 3: Week 3 — Control · Mon/Tue/Thu/Fri · B +5 / S -2.5 / D +5 kg vs Week 1
+  Day 1 (+14d) Heavy Lower
+    Squat [main:squat, warm-up]: 107.5kg×6, 107.5kg×6, 107.5kg×6
+    Deadlift [main:deadlift, warm-up]: 147.5kg×6, 147.5kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+15d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 85kg×6, 85kg×6, 85kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+17d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+18d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+Week 4: Week 4 — Control · Mon/Tue/Thu/Fri · B +5 / S +0 / D +7.5 kg vs Week 1
+  Day 1 (+21d) Heavy Lower
+    Squat [main:squat, warm-up]: 110kg×6, 110kg×6, 110kg×6
+    Deadlift [main:deadlift, warm-up]: 150kg×6, 150kg×6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 2 (+22d) Heavy Upper
+    Bench Press [main:bench, warm-up]: 85kg×6, 85kg×6, 85kg×6
+    Dumbbell Row [warm-up]: 6, 6, 6
+    Military Press [warm-up]: 6
+    Weighted Pull-up [warm-up]: 6
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+24d) Control Lower
+    Pause Squat [control:squat, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Deadlift [control:deadlift, warm-up]: 4, 4, 4
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 4 (+25d) Control Upper
+    Spoto Press [control:bench, warm-up]: 4, 4, 4, 4, 4, 4
+    Pause Dumbbell Row [warm-up]: 4, 4, 4, 4, 4, 4
+    Military Press [warm-up]: 10
+    Weighted Pull-up [warm-up]: 10
+    Optional Accessory 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Accessory 2 [warm-up]: 8-12, 8-12, 8-12"
+`;
+
+exports[`generateProgram characterization > six-week program in kg 1`] = `
+"Week 1: Week 1 — Muscular Conditioning (Moderate Difficulty)
+  Day 1 (+0d) lower
+    Squat [main:squat, warm-up]: 110kg×6, 110kg×6, 110kg×6, 110kg×6
+    Deadlift [main:deadlift, warm-up]: 145kg×6, 145kg×6
+    Optional Exercise 1 [warm-up]: (no sets)
+    Optional Exercise 2 [warm-up]: (no sets)
+  Day 2 (+1d) upper
+    Bench Press [main:bench, warm-up]: 50kg×10, 65kg×10, 75kg×8, 75kg×6
+    Dumbbell Row [warm-up]: 25kg×10, 25kg×10, 30kg×8, 30kg×6
+    Military Press [warm-up]: 35kg×12, 35kg×12, 35kg×10, 40kg×8
+    Weighted Pull-up [warm-up]: 15kg×12, 15kg×12, 15kg×10, 20kg×8
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 3 (+3d) upper
+    Bench Press [main:bench, warm-up]: 50kg×10, 65kg×10, 75kg×8, 75kg×6
+    Dumbbell Row [warm-up]: 25kg×10, 25kg×10, 30kg×8, 30kg×6
+    Military Press [warm-up]: 35kg×12, 35kg×12, 35kg×10, 40kg×8
+    Weighted Pull-up [warm-up]: 15kg×12, 15kg×12, 15kg×10, 20kg×8
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+4d) lower
+    Squat [main:squat, warm-up]: 95kg×8, 95kg×8, 95kg×8, 95kg×8
+    Deadlift [main:deadlift, warm-up]: 125kg×8, 125kg×8
+    Optional Exercise 1 [warm-up]: (no sets)
+    Optional Exercise 2 [warm-up]: (no sets)
+  Day 5 (+5d) upper
+    Bench Press [main:bench, warm-up]: 80kg×MR
+    Dumbbell Row [warm-up]: 25kg×10, 25kg×10, 30kg×8, 30kg×6
+    Military Press [warm-up]: 35kg×12, 35kg×12, 35kg×10, 40kg×8
+    Weighted Pull-up [warm-up]: 15kg×12, 15kg×12, 15kg×10, 20kg×8
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 2: Week 2 — Muscular Conditioning/Hypertrophy (Higher Difficulty)
+  Day 1 (+7d) lower
+    Squat [main:squat, warm-up]: 110kg×MR10
+    Extra Volume Squats [warm-up]: 112.5kg×3, 112.5kg×3, 112.5kg×3, 112.5kg×3, 112.5kg×3
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Optional Exercise 1 [warm-up]: (no sets)
+    Optional Exercise 2 [warm-up]: (no sets)
+  Day 2 (+8d) upper
+    Bench Press [main:bench, warm-up]: 70kg×10, 75kg×8, 82.5kg×6-8
+    Dumbbell Row [warm-up]: 25kg×10, 30kg×8, 30kg×8
+    Military Press [warm-up]: 35kg×10, 40kg×8, 45kg×6
+    Weighted Pull-up [warm-up]: 15kg×10, 20kg×8, 20kg×6
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 3 (+10d) lower
+    Squat [main:squat, warm-up]: 112.5kg×MR10
+    Back Off Squats [warm-up]: 107.5kg×3, 107.5kg×3, 107.5kg×3, 107.5kg×3, 107.5kg×3, 107.5kg×3, 107.5kg×3, 107.5kg×3, 107.5kg×3, 107.5kg×3
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Optional Exercise 1 [warm-up]: (no sets)
+    Optional Exercise 2 [warm-up]: (no sets)
+  Day 4 (+11d) upper
+    Bench Press [main:bench, warm-up]: 70kg×10, 75kg×8, 82.5kg×6-8
+    Dumbbell Row [warm-up]: 25kg×10, 30kg×8, 30kg×8
+    Military Press [warm-up]: 35kg×10, 40kg×8, 45kg×6
+    Weighted Pull-up [warm-up]: 15kg×10, 20kg×8, 20kg×6
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 5 (+13d) upper
+    Bench Press [main:bench, warm-up]: 77.5kg×MR
+    Dumbbell Row [warm-up]: 25kg×10, 30kg×8, 30kg×8
+    Military Press [warm-up]: 35kg×10, 40kg×8, 45kg×6
+    Weighted Pull-up [warm-up]: 15kg×10, 20kg×8, 20kg×6
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 3: Week 3 — Linear Max OT Phase
+  Day 1 (+14d) lower
+    Squat [main:squat, warm-up]: 122.5kg×4-6, 122.5kg×4-6, 122.5kg×4-6
+    Deadlift [main:deadlift, warm-up]: 155kg×3-6, 155kg×3-6
+  Day 2 (+16d) upper
+    Bench Press [main:bench, warm-up]: 85kg×4-6, 85kg×4-6, 85kg×4-6
+    Dumbbell Row [warm-up]: 30kg×6, 30kg×6, 30kg×6
+    Military Press [warm-up]: 45kg×6, 45kg×6, 45kg×6
+    Weighted Pull-up [warm-up]: 20kg×6, 20kg×6, 20kg×6
+  Day 3 (+18d) lower
+    Squat [main:squat, warm-up]: 122.5kg×4-6
+    Deadlift Variation [warm-up]: 8
+  Day 4 (+19d) upper
+    Bench Press [main:bench, warm-up]: 87.5kg×4-6, 87.5kg×4-6, 87.5kg×4-6
+    Dumbbell Row [warm-up]: 30kg×6, 30kg×6, 30kg×6
+    Military Press [warm-up]: 45kg×6, 45kg×6, 45kg×6
+    Weighted Pull-up [warm-up]: 20kg×6, 20kg×6, 20kg×6
+Week 4: Week 4 — Heavy Weight Acclimation
+  Day 1 (+21d) lower
+    Squat [main:squat, warm-up]: 122.5kg×3, 125kg×3, 127.5kg×3
+    Deadlift Variation [warm-up]: 6, 6
+    Optional Exercise 1 [warm-up]: (no sets)
+    Optional Exercise 2 [warm-up]: (no sets)
+  Day 2 (+22d) upper
+    Bench Press [main:bench, warm-up]: 80kg×3, 85kg×3, 90kg×3
+    Dumbbell Row [warm-up]: 25kg×10, 25kg×10, 30kg×8, 30kg×6
+    Military Press [warm-up]: 35kg×12, 35kg×12, 35kg×10, 40kg×8
+    Weighted Pull-up [warm-up]: 15kg×12, 15kg×12, 15kg×10, 20kg×8
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 3 (+24d) lower
+    Squat [main:squat, warm-up]: 127.5kg×3, 135kg×1-2
+    Deadlift [main:deadlift, warm-up]: 162.5kg×3, 170kg×1-2
+    Optional Exercise 1 [warm-up]: (no sets)
+    Optional Exercise 2 [warm-up]: (no sets)
+  Day 4 (+25d) upper
+    Bench Press [main:bench, warm-up]: 85kg×3, 90kg×2-4, 95kg×1-2
+    Dumbbell Row [warm-up]: 25kg×10, 25kg×10, 30kg×8, 30kg×6
+    Military Press [warm-up]: 35kg×12, 35kg×12, 35kg×10, 40kg×8
+    Weighted Pull-up [warm-up]: 15kg×12, 15kg×12, 15kg×10, 20kg×8
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 5: Week 5 — High Intensity Strength
+  Day 1 (+28d) lower
+    Squat [main:squat, warm-up]: 135kg×1-4
+    Deadlift [main:deadlift, warm-up]: 120kg×4, 125kg×4, 130kg×2
+    Optional Lower Body [warm-up]: (no sets)
+    Optional Lower Body [warm-up]: (no sets)
+  Day 2 (+30d) upper
+    Bench Press [main:bench, warm-up]: 95kg×1-4
+    Dumbbell Row [warm-up]: 30kg×8, 30kg×6, 30kg×6
+    Military Press [warm-up]: 40kg×8, 45kg×6, 45kg×6
+    Weighted Pull-up [warm-up]: 20kg×8, 20kg×6, 20kg×6
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+32d) lower
+    Deadlift [main:deadlift, warm-up]: 175kg×1-4
+    Optional Lower Body [warm-up]: (no sets)
+    Optional Lower Body [warm-up]: (no sets)
+Week 6: Week 6 — Testing / Deload"
+`;
+
+exports[`generateProgram characterization > six-week program in lb 1`] = `
+"Week 1: Week 1 — Muscular Conditioning (Moderate Difficulty)
+  Day 1 (+0d) lower
+    Squat [main:squat, warm-up]: 250lb×6, 250lb×6, 250lb×6, 250lb×6
+    Deadlift [main:deadlift, warm-up]: 320lb×6, 320lb×6
+    Optional Exercise 1 [warm-up]: (no sets)
+    Optional Exercise 2 [warm-up]: (no sets)
+  Day 2 (+1d) upper
+    Bench Press [main:bench, warm-up]: 110lb×10, 150lb×10, 165lb×8, 170lb×6
+    Barbell Row [warm-up]: 115lb×10, 115lb×10, 125lb×8, 135lb×6
+    Seated Dumbbell OHP [warm-up]: 35lb×12, 35lb×12, 35lb×10, 40lb×8
+    Weighted Chin-up [warm-up]: 25lb×12, 25lb×12, 25lb×10, 30lb×8
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 3 (+3d) upper
+    Bench Press [main:bench, warm-up]: 110lb×10, 150lb×10, 165lb×8, 170lb×6
+    Barbell Row [warm-up]: 115lb×10, 115lb×10, 125lb×8, 135lb×6
+    Seated Dumbbell OHP [warm-up]: 35lb×12, 35lb×12, 35lb×10, 40lb×8
+    Weighted Chin-up [warm-up]: 25lb×12, 25lb×12, 25lb×10, 30lb×8
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 4 (+4d) lower
+    Squat [main:squat, warm-up]: 220lb×8, 220lb×8, 220lb×8, 220lb×8
+    Deadlift [main:deadlift, warm-up]: 280lb×8, 280lb×8
+    Optional Exercise 1 [warm-up]: (no sets)
+    Optional Exercise 2 [warm-up]: (no sets)
+  Day 5 (+5d) upper
+    Bench Press [main:bench, warm-up]: 180lb×MR
+    Barbell Row [warm-up]: 115lb×10, 115lb×10, 125lb×8, 135lb×6
+    Seated Dumbbell OHP [warm-up]: 35lb×12, 35lb×12, 35lb×10, 40lb×8
+    Weighted Chin-up [warm-up]: 25lb×12, 25lb×12, 25lb×10, 30lb×8
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 2: Week 2 — Muscular Conditioning/Hypertrophy (Higher Difficulty)
+  Day 1 (+7d) lower
+    Squat [main:squat, warm-up]: 250lb×MR10
+    Extra Volume Squats [warm-up]: 255lb×3, 255lb×3, 255lb×3, 255lb×3, 255lb×3
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Optional Exercise 1 [warm-up]: (no sets)
+    Optional Exercise 2 [warm-up]: (no sets)
+  Day 2 (+8d) upper
+    Bench Press [main:bench, warm-up]: 160lb×10, 170lb×8, 185lb×6-8
+    Barbell Row [warm-up]: 115lb×10, 125lb×8, 125lb×8
+    Seated Dumbbell OHP [warm-up]: 35lb×10, 40lb×8, 40lb×6
+    Weighted Chin-up [warm-up]: 25lb×10, 30lb×8, 30lb×6
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 3 (+10d) lower
+    Squat [main:squat, warm-up]: 255lb×MR10
+    Back Off Squats [warm-up]: 245lb×3, 245lb×3, 245lb×3, 245lb×3, 245lb×3, 245lb×3, 245lb×3, 245lb×3, 245lb×3, 245lb×3
+    Deadlift Variation [warm-up]: 8, 8, 8
+    Optional Exercise 1 [warm-up]: (no sets)
+    Optional Exercise 2 [warm-up]: (no sets)
+  Day 4 (+11d) upper
+    Bench Press [main:bench, warm-up]: 160lb×10, 170lb×8, 185lb×6-8
+    Barbell Row [warm-up]: 115lb×10, 125lb×8, 125lb×8
+    Seated Dumbbell OHP [warm-up]: 35lb×10, 40lb×8, 40lb×6
+    Weighted Chin-up [warm-up]: 25lb×10, 30lb×8, 30lb×6
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 5 (+13d) upper
+    Bench Press [main:bench, warm-up]: 175lb×MR
+    Barbell Row [warm-up]: 115lb×10, 125lb×8, 125lb×8
+    Seated Dumbbell OHP [warm-up]: 35lb×10, 40lb×8, 40lb×6
+    Weighted Chin-up [warm-up]: 25lb×10, 30lb×8, 30lb×6
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 3: Week 3 — Linear Max OT Phase
+  Day 1 (+14d) lower
+    Squat [main:squat, warm-up]: 270lb×4-6, 270lb×4-6, 270lb×4-6
+    Deadlift [main:deadlift, warm-up]: 350lb×3-6, 350lb×3-6
+  Day 2 (+16d) upper
+    Bench Press [main:bench, warm-up]: 190lb×4-6, 190lb×4-6, 190lb×4-6
+    Barbell Row [warm-up]: 135lb×6, 135lb×6, 135lb×6
+    Seated Dumbbell OHP [warm-up]: 40lb×6, 40lb×6, 40lb×6
+    Weighted Chin-up [warm-up]: 30lb×6, 30lb×6, 30lb×6
+  Day 3 (+18d) lower
+    Squat [main:squat, warm-up]: 275lb×4-6
+    Deadlift Variation [warm-up]: 8
+  Day 4 (+19d) upper
+    Bench Press [main:bench, warm-up]: 195lb×4-6, 195lb×4-6, 195lb×4-6
+    Barbell Row [warm-up]: 135lb×6, 135lb×6, 135lb×6
+    Seated Dumbbell OHP [warm-up]: 40lb×6, 40lb×6, 40lb×6
+    Weighted Chin-up [warm-up]: 30lb×6, 30lb×6, 30lb×6
+Week 4: Week 4 — Heavy Weight Acclimation
+  Day 1 (+21d) lower
+    Squat [main:squat, warm-up]: 275lb×3, 280lb×3, 285lb×3
+    Deadlift Variation [warm-up]: 6, 6
+    Optional Exercise 1 [warm-up]: (no sets)
+    Optional Exercise 2 [warm-up]: (no sets)
+  Day 2 (+22d) upper
+    Bench Press [main:bench, warm-up]: 190lb×3, 195lb×3, 200lb×3
+    Barbell Row [warm-up]: 115lb×10, 115lb×10, 125lb×8, 135lb×6
+    Seated Dumbbell OHP [warm-up]: 35lb×12, 35lb×12, 35lb×10, 40lb×8
+    Weighted Chin-up [warm-up]: 25lb×12, 25lb×12, 25lb×10, 30lb×8
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+  Day 3 (+24d) lower
+    Squat [main:squat, warm-up]: 285lb×3, 295lb×1-2
+    Deadlift [main:deadlift, warm-up]: 365lb×3, 380lb×1-2
+    Optional Exercise 1 [warm-up]: (no sets)
+    Optional Exercise 2 [warm-up]: (no sets)
+  Day 4 (+25d) upper
+    Bench Press [main:bench, warm-up]: 195lb×3, 200lb×2-4, 210lb×1-2
+    Barbell Row [warm-up]: 115lb×10, 115lb×10, 125lb×8, 135lb×6
+    Seated Dumbbell OHP [warm-up]: 35lb×12, 35lb×12, 35lb×10, 40lb×8
+    Weighted Chin-up [warm-up]: 25lb×12, 25lb×12, 25lb×10, 30lb×8
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12, 8-12
+Week 5: Week 5 — High Intensity Strength
+  Day 1 (+28d) lower
+    Squat [main:squat, warm-up]: 305lb×1-4
+    Deadlift [main:deadlift, warm-up]: 270lb×4, 280lb×4, 290lb×2
+    Optional Lower Body [warm-up]: (no sets)
+    Optional Lower Body [warm-up]: (no sets)
+  Day 2 (+30d) upper
+    Bench Press [main:bench, warm-up]: 215lb×1-4
+    Barbell Row [warm-up]: 125lb×8, 135lb×6, 135lb×6
+    Seated Dumbbell OHP [warm-up]: 40lb×8, 40lb×6, 40lb×6
+    Weighted Chin-up [warm-up]: 30lb×8, 30lb×6, 30lb×6
+    Optional Exercise 1 [warm-up]: 8-12, 8-12, 8-12
+    Optional Exercise 2 [warm-up]: 8-12, 8-12, 8-12
+  Day 3 (+32d) lower
+    Deadlift [main:deadlift, warm-up]: 390lb×1-4
+    Optional Lower Body [warm-up]: (no sets)
+    Optional Lower Body [warm-up]: (no sets)
+Week 6: Week 6 — Testing / Deload"
+`;

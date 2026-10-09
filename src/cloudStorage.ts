@@ -7,16 +7,9 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import type { AppData } from "./types";
-import { mergeAppData } from "./mergeAppData";
-import { ensureExerciseData } from "./exerciseCatalog";
 import { appDataFromRaw } from "./appDataShape";
 import { payloadFromAppData } from "./cloudPayload";
-import {
-  filterDeletedAppEntitiesFromAppData,
-  mergeDeletedCycles,
-  mergeDeletedDateOverrides,
-  mergeDeletedFreeTrainingDays,
-} from "./deletedAppEntities";
+import { mergeForCloudSave } from "./cloudMerge";
 
 function userDocRef(uid: string) {
   return doc(db, "users", uid, "data", "appData");
@@ -36,48 +29,9 @@ export async function saveCloudData(uid: string, data: AppData): Promise<AppData
   return runTransaction(db, async (transaction) => {
     const snap = await transaction.get(ref);
     const cloudData = snap.exists() ? appDataFromRaw(snap.data()) : null;
-    const deletedCycles = mergeDeletedCycles(
-      data.deletedCycles ?? [],
-      cloudData?.deletedCycles ?? [],
-    );
-    const deletedFreeTrainingDays = mergeDeletedFreeTrainingDays(
-      data.deletedFreeTrainingDays ?? [],
-      cloudData?.deletedFreeTrainingDays ?? [],
-    );
-    const deletedDateOverrides = mergeDeletedDateOverrides(
-      data.deletedDateOverrides ?? [],
-      cloudData?.deletedDateOverrides ?? [],
-    );
-    const localData = filterDeletedAppEntitiesFromAppData(
-      ensureExerciseData({
-        ...data,
-        deletedCycles,
-        deletedFreeTrainingDays,
-        deletedDateOverrides,
-      }),
-    );
-    const cloudDataWithMergedDeletes =
-      cloudData == null
-        ? null
-        : filterDeletedAppEntitiesFromAppData(
-            ensureExerciseData({
-              ...cloudData,
-              deletedCycles,
-              deletedFreeTrainingDays,
-              deletedDateOverrides,
-            }),
-          );
-    const filteredData =
-      cloudDataWithMergedDeletes == null
-        ? localData
-        : filterDeletedAppEntitiesFromAppData(
-            ensureExerciseData(
-              mergeAppData(localData, cloudDataWithMergedDeletes, "local"),
-            ),
-          );
-
-    transaction.set(ref, payloadFromAppData(filteredData));
-    return filteredData;
+    const merged = mergeForCloudSave(data, cloudData);
+    transaction.set(ref, payloadFromAppData(merged));
+    return merged;
   });
 }
 
