@@ -9,8 +9,9 @@ export default defineConfig({
   plugins: [
     react(),
     // Precaches the app shell so the tracker opens in a gym with no signal.
-    // "prompt" keeps a new build waiting behind a tap instead of reloading the
-    // page from under someone mid-workout.
+    // "prompt" leaves a new build waiting instead of activating it on its own;
+    // src/pwa.ts then applies it right away, except while a workout or a
+    // free-training day is open, where it waits behind a tap.
     VitePWA({
       registerType: "prompt",
       includeAssets: ["apple-touch-icon.png", "icon.svg"],
@@ -35,7 +36,7 @@ export default defineConfig({
         navigateFallback: `${BASE}index.html`,
         cleanupOutdatedCaches: true,
         // Take control on the first install so the very next load is served
-        // from cache. Updates still wait for the prompt (skipWaiting is off).
+        // from cache. Updates still go through src/pwa.ts (skipWaiting is off).
         clientsClaim: true,
       },
     }),

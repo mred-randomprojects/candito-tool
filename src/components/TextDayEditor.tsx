@@ -66,6 +66,7 @@ export function TextDayEditor({
   const [text, setText] = useState(derivedText);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const dirtyRef = useRef(false);
+  const pendingTextRef = useRef<string | null>(null);
   const timerRef = useRef<number | null>(null);
   const mountTextRef = useRef<string | null>(
     day.text !== undefined && day.text.trim() !== "" && day.exerciseLogs.length === 0
@@ -117,15 +118,36 @@ export function TextDayEditor({
     (source: string) => {
       cancelPending();
       dirtyRef.current = false;
+      pendingTextRef.current = null;
       applyRef.current(source);
     },
     [cancelPending],
   );
 
+  // Leaving the app (or an update reloading it) can come before the debounce
+  // fires: apply what was typed right away instead of dropping it.
+  useEffect(() => {
+    function flushPending() {
+      const pending = pendingTextRef.current;
+      if (!dirtyRef.current || pending === null) return;
+      applyNow(pending);
+    }
+    function handleVisibilityChange() {
+      if (document.visibilityState === "hidden") flushPending();
+    }
+    window.addEventListener("pagehide", flushPending);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.removeEventListener("pagehide", flushPending);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [applyNow]);
+
   useEffect(() => {
     if (document.activeElement === textareaRef.current) return;
     cancelPending();
     dirtyRef.current = false;
+    pendingTextRef.current = null;
     setText(derivedText);
   }, [derivedText, cancelPending]);
 
@@ -139,11 +161,13 @@ export function TextDayEditor({
   function handleTextChange(value: string) {
     setText(value);
     dirtyRef.current = true;
+    pendingTextRef.current = value;
     cancelPending();
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
       if (!dirtyRef.current) return;
       dirtyRef.current = false;
+      pendingTextRef.current = null;
       applyRef.current(value);
     }, DEBOUNCE_MS);
   }
