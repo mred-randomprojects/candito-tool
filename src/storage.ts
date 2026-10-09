@@ -36,11 +36,72 @@ const EXERCISE_MAXES_KEY = "candito-exercise-maxes";
 const FREE_TRAINING_DAYS_KEY = "candito-free-training-days";
 const DELETED_ENTITIES_KEY = "candito-deleted-entities";
 
+// --- Shared quota ---
+
+/** Every app on mred-randomprojects.github.io shares one ~5 MB localStorage. */
+export const ORIGIN_QUOTA_BYTES = 5 * 1024 * 1024; // the meters count UTF-16: chars × 2
+
+export function isQuotaError(e: unknown): boolean {
+  return (
+    e instanceof DOMException &&
+    (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22)
+  );
+}
+
+/** This app's bytes vs. everybody else's. Reads lengths only. */
+export function storageUsage(isMine: (key: string) => boolean): { mine: number; others: number } {
+  let mine = 0;
+  let others = 0;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key === null) continue;
+      const bytes = (key.length + (localStorage.getItem(key)?.length ?? 0)) * 2;
+      if (isMine(key)) mine += bytes;
+      else others += bytes;
+    }
+  } catch {
+    /* storage blocked */
+  }
+  return { mine, others };
+}
+
+export function isCanditoKey(key: string): boolean {
+  return key.startsWith("candito-");
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  const mb = kb / 1024;
+  return `${mb.toFixed(2)} MB`;
+}
+
+/**
+ * Why a save failed (`"full"`) or the meter is nearly full (`"almost-full"`).
+ * The bytes may be other apps': deleting cycles is only suggested when this
+ * app holds at least half of what is stored.
+ */
+export function storageSpaceMessage(
+  kind: "full" | "almost-full",
+  usage: { mine: number; others: number },
+): string {
+  const lead =
+    kind === "full"
+      ? "This browser is out of space for this site."
+      : "This browser is almost out of space for this site.";
+  const shared = `All apps on mred-randomprojects.github.io share about 5 MB: this one uses ${formatBytes(usage.mine)}, the others ${formatBytes(usage.others)}.`;
+  const advice =
+    usage.mine >= usage.others
+      ? " Deleting old cycles you no longer need, from History, frees space."
+      : "";
+  return `${lead} ${shared}${advice}`;
+}
+
 export class StorageQuotaError extends Error {
   constructor() {
-    super(
-      "localStorage is full — no space left to save your data. Consider exporting and deleting old cycles from History.",
-    );
+    super(storageSpaceMessage("full", storageUsage(isCanditoKey)));
     this.name = "StorageQuotaError";
   }
 }
@@ -53,11 +114,7 @@ function safeSetItem(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
   } catch (e: unknown) {
-    if (
-      e instanceof DOMException &&
-      (e.name === "QuotaExceededError" ||
-        e.name === "NS_ERROR_DOM_QUOTA_REACHED")
-    ) {
+    if (isQuotaError(e)) {
       throw new StorageQuotaError();
     }
     throw e;
@@ -258,25 +315,6 @@ export function deleteCycleFromHistory(cycleId: string): void {
     }),
   });
   saveHistory(history.filter((c) => c.id !== cycleId));
-}
-
-// --- Storage usage ---
-
-/**
- * Returns how many bytes the app is using in localStorage
- * and the estimated total quota (~5 MB in most browsers).
- */
-export function getStorageUsage(): { usedBytes: number; quotaBytes: number } {
-  let usedBytes = 0;
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key == null) continue;
-    // Each char in JS is 2 bytes (UTF-16), localStorage stores strings
-    usedBytes += (key.length + (localStorage.getItem(key)?.length ?? 0)) * 2;
-  }
-  // Most browsers give ~5 MB per origin
-  const quotaBytes = 5 * 1024 * 1024;
-  return { usedBytes, quotaBytes };
 }
 
 // --- User profile ---
