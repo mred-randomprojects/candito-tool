@@ -3,7 +3,6 @@ import {
   getDoc,
   onSnapshot,
   runTransaction,
-  serverTimestamp,
   type Unsubscribe,
 } from "firebase/firestore";
 import { db } from "./firebase";
@@ -11,6 +10,7 @@ import type { AppData } from "./types";
 import { mergeAppData } from "./mergeAppData";
 import { ensureExerciseData } from "./exerciseCatalog";
 import { appDataFromRaw } from "./appDataShape";
+import { payloadFromAppData } from "./cloudPayload";
 import {
   filterDeletedAppEntitiesFromAppData,
   mergeDeletedCycles,
@@ -18,35 +18,8 @@ import {
   mergeDeletedFreeTrainingDays,
 } from "./deletedAppEntities";
 
-function stripUndefined(obj: unknown): unknown {
-  if (obj == null || typeof obj !== "object") return obj;
-  if (Array.isArray(obj)) return obj.map(stripUndefined);
-  const clean: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(obj)) {
-    if (value !== undefined) {
-      clean[key] = stripUndefined(value);
-    }
-  }
-  return clean;
-}
-
 function userDocRef(uid: string) {
   return doc(db, "users", uid, "data", "appData");
-}
-
-function payloadFromAppData(data: AppData): Record<string, unknown> {
-  return stripUndefined({
-    currentCycle: data.currentCycle,
-    history: data.history,
-    profile: data.profile,
-    exercises: data.exercises,
-    exerciseMaxes: data.exerciseMaxes,
-    freeTrainingDays: data.freeTrainingDays,
-    deletedCycles: data.deletedCycles,
-    deletedFreeTrainingDays: data.deletedFreeTrainingDays,
-    deletedDateOverrides: data.deletedDateOverrides,
-    updatedAt: serverTimestamp(),
-  }) as Record<string, unknown>;
 }
 
 export async function loadCloudData(uid: string): Promise<AppData | null> {
