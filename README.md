@@ -29,7 +29,7 @@ npm run dev
 
 ## Deploying
 
-The deploy script builds locally, pushes to `main`, then watches the GitHub Actions workflow and sends a macOS notification when it finishes.
+The deploy script runs `npm run check` (typecheck, lint, tests) and the build locally, pushes `main` (it refuses to run from any other branch, and never overwrites commits pushed from elsewhere), then watches the GitHub Actions workflow and sends a macOS notification when it finishes.
 
 ### Prerequisites
 
