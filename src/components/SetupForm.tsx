@@ -240,7 +240,13 @@ export function SetupForm({
         <CardHeader className="pb-2">
           <div className="flex items-center gap-3">
             {onCancel != null && (
-              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onCancel}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 shrink-0"
+                onClick={onCancel}
+                aria-label="Back"
+              >
                 <ArrowLeft className="h-4 w-4" />
               </Button>
             )}

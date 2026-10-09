@@ -463,6 +463,7 @@ export const ProgramOverview = memo(function ProgramOverview({
               size="icon"
               className="h-8 w-8 shrink-0"
               onClick={onBack}
+              aria-label="Back"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>

@@ -110,6 +110,7 @@ function CycleCard({
                   size="icon"
                   className="h-7 w-7 shrink-0"
                   onClick={handleSaveName}
+                  aria-label="Save name"
                 >
                   <Check className="h-3.5 w-3.5" />
                 </Button>
@@ -125,6 +126,7 @@ function CycleCard({
                     setEditName(cycle.name);
                     setIsEditing(true);
                   }}
+                  aria-label="Rename cycle"
                 >
                   <Pencil className="h-3 w-3" />
                 </Button>

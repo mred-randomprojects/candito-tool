@@ -416,6 +416,7 @@ function LinearRaisePicker({
               if (e.key === "Enter") confirmCustom();
             }}
             placeholder={`e.g. 10 (${unit})`}
+            aria-label={`Custom weekly raise (${unit})`}
             autoFocus
             className="h-9 flex-1 text-center text-sm font-semibold"
           />
@@ -423,6 +424,7 @@ function LinearRaisePicker({
             className="h-9 px-3"
             onClick={confirmCustom}
             disabled={!customValid}
+            aria-label="Apply custom raise"
           >
             <Check className="h-4 w-4" />
           </Button>
