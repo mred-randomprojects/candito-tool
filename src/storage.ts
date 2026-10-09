@@ -13,6 +13,20 @@ import {
   filterDeletedAppEntitiesFromAppData,
   upsertDeletedCycle,
 } from "./deletedAppEntities";
+import {
+  checkList,
+  checkProfile,
+  checkRecord,
+  isCycleData,
+  isDeletedCycle,
+  isDeletedDateOverride,
+  isDeletedFreeTrainingDay,
+  isExerciseDefinition,
+  isExerciseMaxEntry,
+  isFreeTrainingDay,
+  isPlainObject,
+  type Checked,
+} from "./appDataShape";
 
 const STORAGE_KEY = "candito-cycle";
 const HISTORY_KEY = "candito-history";
@@ -57,6 +71,70 @@ function migrateCycle(cycle: CycleData, fallbackIndex: number): CycleData {
   return migrateCycleExerciseInputs(cycle, fallbackIndex);
 }
 
+// --- Reading defensively ---
+//
+// The app saves everything back right after it loads, so whatever a loader
+// drops is gone from this device on the next save. Before dropping anything,
+// the raw string is kept once under `candito-corrupt-recovery:<key>`.
+
+export const CORRUPT_RECOVERY_PREFIX = "candito-corrupt-recovery:";
+
+function stashCorrupt(key: string): void {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return;
+    const recoveryKey = `${CORRUPT_RECOVERY_PREFIX}${key}`;
+    if (localStorage.getItem(recoveryKey) === null) {
+      localStorage.setItem(recoveryKey, raw);
+    }
+  } catch {
+    // Full or blocked: nothing more to do.
+  }
+}
+
+/**
+ * The parsed value of `key`, or `undefined` when there is nothing usable: the
+ * key is missing, storage is blocked, or the value is not JSON (stashed).
+ */
+function readJson(key: string): { value: unknown } | undefined {
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(key);
+  } catch {
+    return undefined;
+  }
+  if (raw === null) return undefined;
+  try {
+    return { value: JSON.parse(raw) };
+  } catch {
+    stashCorrupt(key);
+    return undefined;
+  }
+}
+
+/** Unwraps a checked value, stashing the raw string first if anything was dropped. */
+function keepValid<T>(key: string, checked: Checked<T>): T {
+  if (!checked.intact) stashCorrupt(key);
+  return checked.value;
+}
+
+/** Applies `migrate` item by item: one item that throws is dropped, not the list. */
+function migrateEach<T>(
+  key: string,
+  items: T[],
+  migrate: (item: T, index: number) => T,
+): T[] {
+  const migrated: T[] = [];
+  items.forEach((item, index) => {
+    try {
+      migrated.push(migrate(item, index));
+    } catch {
+      stashCorrupt(key);
+    }
+  });
+  return migrated;
+}
+
 type DeletedEntities = Pick<
   AppData,
   "deletedCycles" | "deletedFreeTrainingDays" | "deletedDateOverrides"
@@ -69,18 +147,27 @@ const DEFAULT_DELETED_ENTITIES: DeletedEntities = {
 };
 
 function loadDeletedEntities(): DeletedEntities {
-  try {
-    const raw = localStorage.getItem(DELETED_ENTITIES_KEY);
-    if (raw == null) return DEFAULT_DELETED_ENTITIES;
-    const parsed = JSON.parse(raw) as Partial<DeletedEntities>;
-    return {
-      deletedCycles: parsed.deletedCycles ?? [],
-      deletedFreeTrainingDays: parsed.deletedFreeTrainingDays ?? [],
-      deletedDateOverrides: parsed.deletedDateOverrides ?? [],
-    };
-  } catch {
+  const stored = readJson(DELETED_ENTITIES_KEY);
+  if (stored === undefined) return DEFAULT_DELETED_ENTITIES;
+  const parsed = stored.value;
+  if (!isPlainObject(parsed)) {
+    stashCorrupt(DELETED_ENTITIES_KEY);
     return DEFAULT_DELETED_ENTITIES;
   }
+  return {
+    deletedCycles: keepValid(
+      DELETED_ENTITIES_KEY,
+      checkList(parsed.deletedCycles, isDeletedCycle),
+    ),
+    deletedFreeTrainingDays: keepValid(
+      DELETED_ENTITIES_KEY,
+      checkList(parsed.deletedFreeTrainingDays, isDeletedFreeTrainingDay),
+    ),
+    deletedDateOverrides: keepValid(
+      DELETED_ENTITIES_KEY,
+      checkList(parsed.deletedDateOverrides, isDeletedDateOverride),
+    ),
+  };
 }
 
 function saveDeletedEntities(data: DeletedEntities): void {
@@ -90,15 +177,20 @@ function saveDeletedEntities(data: DeletedEntities): void {
 // --- Current cycle ---
 
 export function loadCycle(): CycleData | null {
+  const stored = readJson(STORAGE_KEY);
+  if (stored === undefined) return null;
+  const cycle = stored.value;
+  if (!isCycleData(cycle)) {
+    stashCorrupt(STORAGE_KEY);
+    return null;
+  }
+  const deletedCycleSet = buildDeletedCycleSet(loadDeletedEntities().deletedCycles);
+  if (deletedCycleSet.has(cycle.id)) return null;
+  const history = loadHistory();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw == null) return null;
-    const cycle = JSON.parse(raw) as CycleData;
-    const deletedCycleSet = buildDeletedCycleSet(loadDeletedEntities().deletedCycles);
-    if (deletedCycleSet.has(cycle.id)) return null;
-    const history = loadHistory();
     return migrateCycle(cycle, history.length + 1);
   } catch {
+    stashCorrupt(STORAGE_KEY);
     return null;
   }
 }
@@ -114,17 +206,15 @@ export function clearCycle(): void {
 // --- History ---
 
 export function loadHistory(): CycleData[] {
-  try {
-    const raw = localStorage.getItem(HISTORY_KEY);
-    if (raw == null) return [];
-    const history = JSON.parse(raw) as CycleData[];
-    const deletedCycleSet = buildDeletedCycleSet(loadDeletedEntities().deletedCycles);
-    return history
-      .filter((cycle) => !deletedCycleSet.has(cycle.id))
-      .map((c, i) => migrateCycle(c, i + 1));
-  } catch {
-    return [];
-  }
+  const stored = readJson(HISTORY_KEY);
+  if (stored === undefined) return [];
+  const history = keepValid(HISTORY_KEY, checkList(stored.value, isCycleData));
+  const deletedCycleSet = buildDeletedCycleSet(loadDeletedEntities().deletedCycles);
+  return migrateEach(
+    HISTORY_KEY,
+    history.filter((cycle) => !deletedCycleSet.has(cycle.id)),
+    (c, i) => migrateCycle(c, i + 1),
+  );
 }
 
 function saveHistory(history: CycleData[]): void {
@@ -192,13 +282,9 @@ export function getStorageUsage(): { usedBytes: number; quotaBytes: number } {
 // --- User profile ---
 
 export function loadProfile(): UserProfile {
-  try {
-    const raw = localStorage.getItem(PROFILE_KEY);
-    if (raw == null) return {};
-    return JSON.parse(raw) as UserProfile;
-  } catch {
-    return {};
-  }
+  const stored = readJson(PROFILE_KEY);
+  if (stored === undefined) return {};
+  return keepValid(PROFILE_KEY, checkProfile(stored.value));
 }
 
 export function saveProfile(profile: UserProfile): void {
@@ -208,13 +294,9 @@ export function saveProfile(profile: UserProfile): void {
 // --- Exercises ---
 
 export function loadExercises(): Record<string, ExerciseDefinition> {
-  try {
-    const raw = localStorage.getItem(EXERCISES_KEY);
-    if (raw == null) return {};
-    return JSON.parse(raw) as Record<string, ExerciseDefinition>;
-  } catch {
-    return {};
-  }
+  const stored = readJson(EXERCISES_KEY);
+  if (stored === undefined) return {};
+  return keepValid(EXERCISES_KEY, checkRecord(stored.value, isExerciseDefinition));
 }
 
 export function saveExercises(exercises: Record<string, ExerciseDefinition>): void {
@@ -222,13 +304,9 @@ export function saveExercises(exercises: Record<string, ExerciseDefinition>): vo
 }
 
 export function loadExerciseMaxes(): ExerciseMaxEntry[] {
-  try {
-    const raw = localStorage.getItem(EXERCISE_MAXES_KEY);
-    if (raw == null) return [];
-    return JSON.parse(raw) as ExerciseMaxEntry[];
-  } catch {
-    return [];
-  }
+  const stored = readJson(EXERCISE_MAXES_KEY);
+  if (stored === undefined) return [];
+  return keepValid(EXERCISE_MAXES_KEY, checkList(stored.value, isExerciseMaxEntry));
 }
 
 export function saveExerciseMaxes(maxes: ExerciseMaxEntry[]): void {
@@ -236,17 +314,16 @@ export function saveExerciseMaxes(maxes: ExerciseMaxEntry[]): void {
 }
 
 export function loadFreeTrainingDays(): FreeTrainingDay[] {
-  try {
-    const raw = localStorage.getItem(FREE_TRAINING_DAYS_KEY);
-    if (raw == null) return [];
-    const deletedDaySet = buildDeletedFreeTrainingDaySet(
-      loadDeletedEntities().deletedFreeTrainingDays,
-    );
-    const days = JSON.parse(raw) as FreeTrainingDay[];
-    return days.filter((day) => !deletedDaySet.has(day.id));
-  } catch {
-    return [];
-  }
+  const stored = readJson(FREE_TRAINING_DAYS_KEY);
+  if (stored === undefined) return [];
+  const days = keepValid(
+    FREE_TRAINING_DAYS_KEY,
+    checkList(stored.value, isFreeTrainingDay),
+  );
+  const deletedDaySet = buildDeletedFreeTrainingDaySet(
+    loadDeletedEntities().deletedFreeTrainingDays,
+  );
+  return days.filter((day) => !deletedDaySet.has(day.id));
 }
 
 export function saveFreeTrainingDays(days: FreeTrainingDay[]): void {

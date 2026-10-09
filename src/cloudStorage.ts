@@ -10,6 +10,7 @@ import { db } from "./firebase";
 import type { AppData } from "./types";
 import { mergeAppData } from "./mergeAppData";
 import { ensureExerciseData } from "./exerciseCatalog";
+import { appDataFromRaw } from "./appDataShape";
 import {
   filterDeletedAppEntitiesFromAppData,
   mergeDeletedCycles,
@@ -31,22 +32,6 @@ function stripUndefined(obj: unknown): unknown {
 
 function userDocRef(uid: string) {
   return doc(db, "users", uid, "data", "appData");
-}
-
-function appDataFromRaw(raw: Record<string, unknown>): AppData {
-  return filterDeletedAppEntitiesFromAppData(
-    ensureExerciseData({
-      currentCycle: raw.currentCycle ?? null,
-      history: raw.history ?? [],
-      profile: raw.profile ?? {},
-      exercises: raw.exercises ?? {},
-      exerciseMaxes: raw.exerciseMaxes ?? [],
-      freeTrainingDays: raw.freeTrainingDays ?? [],
-      deletedCycles: raw.deletedCycles ?? [],
-      deletedFreeTrainingDays: raw.deletedFreeTrainingDays ?? [],
-      deletedDateOverrides: raw.deletedDateOverrides ?? [],
-    } as Partial<AppData>),
-  );
 }
 
 function payloadFromAppData(data: AppData): Record<string, unknown> {
