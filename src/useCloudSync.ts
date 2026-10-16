@@ -4,6 +4,8 @@ import type { User } from "firebase/auth";
 import type { AppData } from "./types";
 import { loadCloudData, saveCloudData, subscribeCloudData } from "./cloudStorage";
 import { mergeAppData } from "./mergeAppData";
+import { canonicalJson, sameContent } from "./canonicalJson";
+import { cloudContentJson, planCloudSnapshot } from "./cloudSyncPlan";
 import { useOnlineStatus } from "./useOnlineStatus";
 
 interface UseCloudSyncArgs {
@@ -83,6 +85,20 @@ export function useCloudSync({
   const cloudSaveInFlight = useRef(false);
   const pendingCloudSave = useRef<AppData | null>(null);
   const cloudPendingRef = useRef(false);
+  /**
+   * `cloudContentJson` of the cloud document as last read or written, null
+   * until the first read (or while there is no document). Data equal to it
+   * has nothing to upload, so it is not sent: every write is a new document
+   * version, and sending unchanged data is what kept the devices writing in a
+   * loop.
+   */
+  const lastCloudJson = useRef<string | null>(null);
+
+  const alreadyInCloud = useCallback(
+    (data: AppData) =>
+      lastCloudJson.current != null && canonicalJson(data) === lastCloudJson.current,
+    [],
+  );
 
   const setCloudPending = useCallback((value: boolean) => {
     cloudPendingRef.current = value;
@@ -96,10 +112,11 @@ export function useCloudSync({
       withTimeout(saveCloudData(uid, dataToSave), SAVE_TIMEOUT_MS)
         .then((savedData) => {
           setCloudError(null);
+          lastCloudJson.current = canonicalJson(savedData);
           // Something newer is already queued; it owns the pending flag.
           if (pendingCloudSave.current != null) return;
           setCloudPending(false);
-          if (JSON.stringify(appDataRef.current) !== JSON.stringify(savedData)) {
+          if (!sameContent(appDataRef.current, savedData)) {
             saveAndApplyAppData(savedData);
           }
         })
@@ -118,20 +135,25 @@ export function useCloudSync({
         .finally(() => {
           const queued = pendingCloudSave.current;
           pendingCloudSave.current = null;
-          if (queued != null && navigator.onLine) {
+          if (queued != null && navigator.onLine && !alreadyInCloud(queued)) {
             flushCloudSave(uid, queued);
           } else {
-            if (queued != null) setCloudPending(true);
+            if (queued != null) setCloudPending(!navigator.onLine);
             cloudSaveInFlight.current = false;
             setCloudSyncing(false);
           }
         });
     },
-    [appDataRef, saveAndApplyAppData, setCloudPending],
+    [appDataRef, saveAndApplyAppData, setCloudPending, alreadyInCloud],
   );
 
+  /**
+   * Sends `dataToSave` unless the cloud already holds it. `force` sends it
+   * anyway: "Sync now" is also a way to pull the cloud's latest, and a save
+   * that has nothing new to write only reads.
+   */
   const queueCloudSave = useCallback(
-    (dataToSave: AppData) => {
+    (dataToSave: AppData, force = false) => {
       if (user == null) return;
       if (!cloudSavesEnabled || !navigator.onLine) {
         // Hold it locally; the reconnect handler picks it up from appDataRef.
@@ -140,11 +162,13 @@ export function useCloudSync({
       }
       if (cloudSaveInFlight.current) {
         pendingCloudSave.current = dataToSave;
+      } else if (!force && alreadyInCloud(dataToSave)) {
+        setCloudPending(false);
       } else {
         flushCloudSave(user.uid, dataToSave);
       }
     },
-    [user, cloudSavesEnabled, flushCloudSave, setCloudPending],
+    [user, cloudSavesEnabled, flushCloudSave, setCloudPending, alreadyInCloud],
   );
 
   useEffect(() => {
@@ -159,7 +183,7 @@ export function useCloudSync({
     }
 
     let cancelled = false;
-    const syncStartJson = JSON.stringify(appDataRef.current);
+    const syncStartJson = canonicalJson(appDataRef.current);
     setCloudSynced(false);
     setCloudSavesEnabled(false);
     setCloudSyncing(true);
@@ -170,7 +194,9 @@ export function useCloudSync({
         if (cancelled) return;
         const local = appDataRef.current;
         const localChangedDuringSync =
-          JSON.stringify(local) !== syncStartJson;
+          canonicalJson(local) !== syncStartJson;
+        lastCloudJson.current =
+          cloudData != null ? cloudContentJson(cloudData) : null;
         const merged = cloudData != null
           ? mergeAppData(
               local,
@@ -178,7 +204,7 @@ export function useCloudSync({
               localChangedDuringSync ? "local" : "cloud",
             )
           : local;
-        if (JSON.stringify(local) !== JSON.stringify(merged)) {
+        if (!sameContent(local, merged)) {
           const saved = saveAndApplyAppData(merged);
           if (!saved) {
             setCloudSavesEnabled(false);
@@ -256,23 +282,31 @@ export function useCloudSync({
     const unsubscribe = subscribeCloudData(
       user.uid,
       (cloudData) => {
-        if (cloudData == null || applyingCloudUpdate) return;
-
-        const local = appDataRef.current;
-        const merged = mergeAppData(local, cloudData, "cloud");
-        const localJson = JSON.stringify(local);
-        const mergedJson = JSON.stringify(merged);
-        if (localJson === mergedJson) return;
-
-        applyingCloudUpdate = true;
-        try {
-          saveAndApplyAppData(merged);
-        } finally {
-          applyingCloudUpdate = false;
+        if (applyingCloudUpdate) return;
+        if (cloudData == null) {
+          // No document (deleted from the console, or not written yet): write
+          // it again from this device.
+          lastCloudJson.current = null;
+          if (cloudSavesEnabled) queueCloudSave(appDataRef.current);
+          return;
         }
 
-        if (cloudSavesEnabled) {
-          queueCloudSave(merged);
+        const plan = planCloudSnapshot(appDataRef.current, cloudData);
+        lastCloudJson.current = plan.cloudJson;
+
+        if (plan.applyLocally) {
+          applyingCloudUpdate = true;
+          try {
+            saveAndApplyAppData(plan.merged);
+          } finally {
+            applyingCloudUpdate = false;
+          }
+        }
+
+        // Only what the cloud lacks goes back up. Answering every snapshot
+        // with a save made each save's own snapshot trigger the next one.
+        if (cloudSavesEnabled && plan.upload) {
+          queueCloudSave(plan.merged);
         }
       },
       (err: unknown) => {
@@ -297,7 +331,7 @@ export function useCloudSync({
       setCloudPending(true);
       return;
     }
-    queueCloudSave(appData);
+    queueCloudSave(appData, true);
   }, [appData, cloudSavesEnabled, queueCloudSave, setCloudPending]);
 
   const dismissCloudError = useCallback(() => {

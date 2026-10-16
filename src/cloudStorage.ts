@@ -9,7 +9,7 @@ import { db } from "./firebase";
 import type { AppData } from "./types";
 import { appDataFromRaw } from "./appDataShape";
 import { payloadFromAppData } from "./cloudPayload";
-import { mergeForCloudSave } from "./cloudMerge";
+import { planCloudSave } from "./cloudSyncPlan";
 
 function userDocRef(uid: string) {
   return doc(db, "users", uid, "data", "appData");
@@ -23,15 +23,22 @@ export async function loadCloudData(uid: string): Promise<AppData | null> {
   return appDataFromRaw(raw);
 }
 
+/**
+ * Merges `data` into the cloud document and returns what the cloud then
+ * holds. When the merge adds nothing, nothing is written: a write is a new
+ * document version, which wakes the listener on every device.
+ */
 export async function saveCloudData(uid: string, data: AppData): Promise<AppData> {
   const ref = userDocRef(uid);
 
   return runTransaction(db, async (transaction) => {
     const snap = await transaction.get(ref);
     const cloudData = snap.exists() ? appDataFromRaw(snap.data()) : null;
-    const merged = mergeForCloudSave(data, cloudData);
-    transaction.set(ref, payloadFromAppData(merged));
-    return merged;
+    const plan = planCloudSave(data, cloudData);
+    if (plan.write) {
+      transaction.set(ref, payloadFromAppData(plan.merged));
+    }
+    return plan.merged;
   });
 }
 
