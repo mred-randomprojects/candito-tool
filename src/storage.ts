@@ -14,6 +14,7 @@ import {
   upsertDeletedCycle,
 } from "./deletedAppEntities";
 import {
+  appDataFromRaw,
   checkList,
   checkProfile,
   checkRecord,
@@ -401,6 +402,56 @@ export function saveAppData(data: AppData): void {
     deletedFreeTrainingDays: data.deletedFreeTrainingDays,
     deletedDateOverrides: data.deletedDateOverrides,
   });
+}
+
+// --- Safety copy ---
+//
+// This device's data as it was right before a cloud merge took something
+// away from it (a delete on another device, or a bad write wiping the
+// document). One copy, kept until the lifter restores or dismisses it.
+
+export const SAFETY_COPY_KEY = "candito-safety-copy";
+
+export interface SafetyCopy {
+  savedAt: string;
+  data: AppData;
+}
+
+export function loadSafetyCopy(): SafetyCopy | null {
+  const stored = readJson(SAFETY_COPY_KEY);
+  if (stored === undefined) return null;
+  const value = stored.value;
+  if (!isPlainObject(value) || typeof value.savedAt !== "string" || !isPlainObject(value.data)) {
+    return null;
+  }
+  return { savedAt: value.savedAt, data: appDataFromRaw(value.data) };
+}
+
+/**
+ * False when it was not stored: storage blocked or full, or so close to full
+ * that the copy would crowd out the saves of the data itself (the quota is
+ * shared with every app on the site).
+ */
+export function saveSafetyCopy(copy: SafetyCopy): boolean {
+  try {
+    const json = JSON.stringify(copy);
+    const usage = storageUsage(() => true);
+    if (usage.mine + (SAFETY_COPY_KEY.length + json.length) * 2 > ORIGIN_QUOTA_BYTES * 0.9) {
+      return false;
+    }
+    localStorage.setItem(SAFETY_COPY_KEY, json);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearSafetyCopy(): void {
+  try {
+    localStorage.removeItem(SAFETY_COPY_KEY);
+  } catch {
+    // Blocked storage: nothing was stored either.
+  }
 }
 
 // --- Migration helper ---

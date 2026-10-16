@@ -41,7 +41,7 @@ browser scopes by origin is a single pool they all share:
 
 <!-- /mred-randomprojects:shared-origin -->
 
-**In this repo:** Served at `/candito-tool/`. localStorage: `candito-cycle`, `candito-deleted-entities`, `candito-exercise-maxes`, `candito-exercises`, `candito-free-training-days`, `candito-history`, `candito-profile`, `candito-signed-in`, plus `candito-corrupt-recovery:<key>` (a one-time copy of a key that failed to load, written only then). sessionStorage: none. IndexedDB: none of its own (Firestore runs without a persistent cache). Cache Storage: the Workbox precache `workbox-precache-v2-…/candito-tool/`; service worker `/candito-tool/sw.js` scoped to `/candito-tool/`. Cookies: none. Uses Firebase, so its session is one of the records in `firebaseLocalStorageDb`.
+**In this repo:** Served at `/candito-tool/`. localStorage: `candito-cycle`, `candito-deleted-entities`, `candito-exercise-maxes`, `candito-exercises`, `candito-free-training-days`, `candito-history`, `candito-profile`, `candito-signed-in`, plus `candito-corrupt-recovery:<key>` (a one-time copy of a key that failed to load, written only then) and `candito-safety-copy` (this device's data from just before a cloud merge removed something from it; one copy, kept until restored or dismissed from the banner). sessionStorage: none. IndexedDB: none of its own (Firestore runs without a persistent cache). Cache Storage: the Workbox precache `workbox-precache-v2-…/candito-tool/`; service worker `/candito-tool/sw.js` scoped to `/candito-tool/`. Cookies: none. Uses Firebase, so its session is one of the records in `firebaseLocalStorageDb`.
 
 ## Free training: text is the source of truth
 

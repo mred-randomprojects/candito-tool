@@ -21,14 +21,20 @@ import { programTypeFromInputs } from "./types";
 import { generateProgram } from "./programEngine";
 import {
   archiveCycle,
+  clearSafetyCopy,
   loadHistory,
+  loadSafetyCopy,
   renameCycleInHistory,
   updateCycleInHistory,
   saveProfile,
+  saveSafetyCopy,
   loadAppData,
   saveAppData,
   StorageQuotaError,
+  type SafetyCopy,
 } from "./storage";
+import { nothingToRestore, restoreFromBackup } from "./backup";
+import { describeDataLoss, detectDataLoss } from "./dataLoss";
 import {
   buildManualMaxEntriesForInputs,
   createExercise,
@@ -56,6 +62,7 @@ import {
   WorkoutRoute,
 } from "./components/appRoutes";
 import { CycleHistory } from "./components/CycleHistory";
+import type { RestoreOutcome } from "./components/BackupCard";
 import { LoginPage } from "./components/LoginPage";
 import { AccountPage } from "./components/AccountPage";
 import { BottomTabs } from "./components/BottomTabs";
@@ -148,6 +155,24 @@ function AuthenticatedApp() {
   >(() => initialAppData.deletedDateOverrides);
   const appDataRef = useRef<AppData>(initialAppData);
   const [, startTransition] = useTransition();
+  const [safetyCopy, setSafetyCopyState] = useState<
+    (SafetyCopy & { persisted: boolean }) | null
+  >(() => {
+    const stored = loadSafetyCopy();
+    return stored != null ? { ...stored, persisted: true } : null;
+  });
+  const safetyCopyRef = useRef(safetyCopy);
+  const setSafetyCopy = useCallback(
+    (copy: (SafetyCopy & { persisted: boolean }) | null) => {
+      safetyCopyRef.current = copy;
+      setSafetyCopyState(copy);
+    },
+    [],
+  );
+  /** The last delete, kept in memory so it can be undone. */
+  const [undoDelete, setUndoDelete] = useState<{ label: string; backup: AppData } | null>(
+    null,
+  );
 
   const activeCycle = viewingArchive ?? cycleData;
   const isReadOnly = viewingArchive != null;
@@ -246,13 +271,69 @@ function AuthenticatedApp() {
     }
   }, [appData]);
 
+  // Every merge the cloud imposes on this device comes through here. When it
+  // takes something away (a delete on another device, a wipe by a bad write),
+  // the data from just before is kept as a safety copy that can be restored.
+  // An existing copy is kept: it is the older, fuller one.
+  const applyCloudData = useCallback(
+    (next: AppData): boolean => {
+      const before = appDataRef.current;
+      if (safetyCopyRef.current == null && detectDataLoss(before, next) != null) {
+        const copy = { savedAt: new Date().toISOString(), data: before };
+        setSafetyCopy({ ...copy, persisted: saveSafetyCopy(copy) });
+      }
+      return saveAndApplyAppData(next);
+    },
+    [saveAndApplyAppData, setSafetyCopy],
+  );
+
+  /** Brings back what `backup` has and this device lacks (see backup.ts). */
+  const restoreData = useCallback(
+    (backup: AppData): RestoreOutcome => {
+      const result = restoreFromBackup(appDataRef.current, backup, {
+        now: new Date().toISOString(),
+      });
+      if (nothingToRestore(result.restored)) {
+        return { restored: result.restored, saved: true };
+      }
+      return { restored: result.restored, saved: saveAndApplyAppData(result.data) };
+    },
+    [saveAndApplyAppData],
+  );
+
+  const dismissSafetyCopy = useCallback(() => {
+    clearSafetyCopy();
+    setSafetyCopy(null);
+  }, [setSafetyCopy]);
+
+  const restoreSafetyCopy = useCallback(() => {
+    const copy = safetyCopyRef.current;
+    if (copy == null) return;
+    if (restoreData(copy.data).saved) dismissSafetyCopy();
+  }, [restoreData, dismissSafetyCopy]);
+
+  // What the safety copy holds that this device no longer does.
+  const safetyCopyLoss = useMemo(
+    () => (safetyCopy != null ? detectDataLoss(safetyCopy.data, appData) : null),
+    [safetyCopy, appData],
+  );
+  useEffect(() => {
+    // Everything it held is back here (synced back, or never applied).
+    if (safetyCopy != null && safetyCopyLoss == null) dismissSafetyCopy();
+  }, [safetyCopy, safetyCopyLoss, dismissSafetyCopy]);
+
+  const undoLastDelete = useCallback(() => {
+    if (undoDelete == null) return;
+    if (restoreData(undoDelete.backup).saved) setUndoDelete(null);
+  }, [undoDelete, restoreData]);
+
   const {
     cloudError,
     dismissCloudError,
     cloudSyncing,
     cloudPending,
     forceCloudSync,
-  } = useCloudSync({ user, appData, appDataRef, saveAndApplyAppData });
+  } = useCloudSync({ user, appData, appDataRef, saveAndApplyAppData: applyCloudData });
   const online = useOnlineStatus();
   const updateReady = useAppUpdateReady();
 
@@ -427,6 +508,13 @@ function AuthenticatedApp() {
 
   const handleDeleteArchived = useCallback(
     (cycleId: string) => {
+      const deleted = appDataRef.current.history.find((cycle) => cycle.id === cycleId);
+      if (deleted != null) {
+        setUndoDelete({
+          label: `Deleted ${deleted.name}.`,
+          backup: ensureExerciseData({ history: [deleted] }),
+        });
+      }
       withQuotaGuard(() => {
         setDeletedCycles((prev) =>
           upsertDeletedCycle(prev, {
@@ -456,6 +544,10 @@ function AuthenticatedApp() {
   const handleDeleteCurrent = useCallback(() => {
     if (cycleData == null) return;
     const cycleId = cycleData.id;
+    setUndoDelete({
+      label: `Deleted ${cycleData.name}.`,
+      backup: ensureExerciseData({ currentCycle: cycleData }),
+    });
     withQuotaGuard(() => {
       setDeletedCycles((prev) =>
         upsertDeletedCycle(prev, {
@@ -827,6 +919,13 @@ function AuthenticatedApp() {
 
   const handleDeleteFreeTrainingDay = useCallback(
     (dayId: string) => {
+      const deleted = appDataRef.current.freeTrainingDays.find((day) => day.id === dayId);
+      if (deleted != null) {
+        setUndoDelete({
+          label: "Deleted the free-training day.",
+          backup: ensureExerciseData({ freeTrainingDays: [deleted] }),
+        });
+      }
       withQuotaGuard(() => {
         setDeletedFreeTrainingDays((prev) =>
           upsertDeletedFreeTrainingDay(prev, {
@@ -1018,6 +1117,11 @@ function AuthenticatedApp() {
             <AccountPage
               cloudSyncing={cloudSyncing}
               onForceSync={forceCloudSync}
+              backup={{
+                appData,
+                safetyCopy,
+                onRestore: restoreData,
+              }}
             />
           }
         />
@@ -1044,15 +1148,52 @@ function AuthenticatedApp() {
         <Route path="*" element={<Navigate to={homePath} replace />} />
       </Routes>
 
-      {cloudError != null && (
-        <div className="fixed left-0 right-0 top-0 z-50 bg-destructive p-3 text-center text-sm text-destructive-foreground">
-          {cloudError}
-          <button
-            className="ml-2 underline"
-            onClick={dismissCloudError}
-          >
-            Dismiss
-          </button>
+      {(cloudError != null || safetyCopyLoss != null || undoDelete != null) && (
+        <div className="fixed left-0 right-0 top-0 z-50 flex flex-col">
+          {cloudError != null && (
+            <div className="bg-destructive p-3 text-center text-sm text-destructive-foreground">
+              {cloudError}
+              <button
+                className="ml-2 underline"
+                onClick={dismissCloudError}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+          {safetyCopy != null && safetyCopyLoss != null && (
+            <div
+              role="alert"
+              className="border-b border-amber-500/40 bg-amber-950 p-3 text-center text-sm text-amber-50"
+            >
+              Sync removed {describeDataLoss(safetyCopyLoss)} from this device.{" "}
+              {safetyCopy.persisted
+                ? "A copy from just before is kept here."
+                : "Storage is full, so the copy from just before lasts only until the app is closed."}
+              <span className="mt-2 flex justify-center gap-4">
+                <button className="font-semibold underline" onClick={restoreSafetyCopy}>
+                  Restore it
+                </button>
+                <button className="underline" onClick={dismissSafetyCopy}>
+                  Keep the change
+                </button>
+              </span>
+            </div>
+          )}
+          {undoDelete != null && (
+            <div className="border-b bg-card p-3 text-center text-sm">
+              {undoDelete.label}
+              <button className="ml-3 font-semibold text-primary underline" onClick={undoLastDelete}>
+                Undo
+              </button>
+              <button
+                className="ml-3 text-muted-foreground underline"
+                onClick={() => setUndoDelete(null)}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
         </div>
       )}
 

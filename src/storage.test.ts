@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CORRUPT_RECOVERY_PREFIX,
+  clearSafetyCopy,
   loadAppData,
+  loadSafetyCopy,
+  saveSafetyCopy,
   loadCycle,
   loadExerciseMaxes,
   loadExercises,
@@ -239,5 +242,38 @@ describe("appDataFromRaw (the Firestore document)", () => {
     expect(data.history).toEqual([]);
     expect(data.profile).toEqual({ bodyWeight: 80 });
     expect(data.deletedCycles).toHaveLength(1);
+  });
+});
+
+describe("the safety copy", () => {
+  it("round-trips the data from before a sync removed something", () => {
+    const data = appDataFromRaw({ currentCycle: cycle("c1"), freeTrainingDays: [freeDay("d1")] });
+
+    expect(saveSafetyCopy({ savedAt: "2026-10-16T12:00:00.000Z", data })).toBe(true);
+    const copy = loadSafetyCopy();
+
+    expect(copy?.savedAt).toBe("2026-10-16T12:00:00.000Z");
+    expect(copy?.data).toEqual(data);
+    clearSafetyCopy();
+    expect(loadSafetyCopy()).toBeNull();
+  });
+
+  it("is not stored when it would leave too little room for the data itself", () => {
+    storage.setItem("other-app-photos", "x".repeat(2_400_000));
+
+    expect(
+      saveSafetyCopy({ savedAt: "2026-10-16T12:00:00.000Z", data: appDataFromRaw({ currentCycle: cycle("c1") }) }),
+    ).toBe(false);
+    expect(loadSafetyCopy()).toBeNull();
+  });
+
+  it("reports a full storage instead of throwing", () => {
+    storage.setItem = () => {
+      throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+    };
+
+    expect(
+      saveSafetyCopy({ savedAt: "2026-10-16T12:00:00.000Z", data: appDataFromRaw({}) }),
+    ).toBe(false);
   });
 });

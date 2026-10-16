@@ -1,14 +1,18 @@
+import type { ComponentProps } from "react";
 import { CloudUpload, Loader2, LogOut, Mail, User } from "lucide-react";
 import { useAuth } from "../auth";
+import { BackupCard } from "./BackupCard";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 
 interface AccountPageProps {
   cloudSyncing: boolean;
   onForceSync: () => void;
+  /** Download and restore; available signed in or not, it is local data. */
+  backup: ComponentProps<typeof BackupCard>;
 }
 
-export function AccountPage({ cloudSyncing, onForceSync }: AccountPageProps) {
+export function AccountPage({ cloudSyncing, onForceSync, backup }: AccountPageProps) {
   const { user, signOut } = useAuth();
 
   // Reachable offline: the app opens from local data before Firebase has
@@ -21,7 +25,7 @@ export function AccountPage({ cloudSyncing, onForceSync }: AccountPageProps) {
             <h1 className="text-xl font-bold">Account</h1>
           </div>
         </div>
-        <div className="mx-auto mt-4 max-w-lg px-4">
+        <div className="mx-auto mt-4 max-w-lg space-y-4 px-4">
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm">Not connected</CardTitle>
@@ -34,6 +38,7 @@ export function AccountPage({ cloudSyncing, onForceSync }: AccountPageProps) {
               </p>
             </CardContent>
           </Card>
+          <BackupCard {...backup} />
         </div>
       </div>
     );
@@ -107,6 +112,8 @@ export function AccountPage({ cloudSyncing, onForceSync }: AccountPageProps) {
             </Button>
           </CardContent>
         </Card>
+
+        <BackupCard {...backup} />
       </div>
     </div>
   );
