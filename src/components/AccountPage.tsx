@@ -1,18 +1,26 @@
 import type { ComponentProps } from "react";
 import { CloudUpload, Loader2, LogOut, Mail, User } from "lucide-react";
 import { useAuth } from "../auth";
+import { cloudDocShare, cloudDocWarning, formatKilobytes } from "../cloudDocSize";
 import { BackupCard } from "./BackupCard";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 
 interface AccountPageProps {
   cloudSyncing: boolean;
+  /** Approximate size of the cloud document, once a save has measured it. */
+  cloudDocBytes: number | null;
   onForceSync: () => void;
   /** Download and restore; available signed in or not, it is local data. */
   backup: ComponentProps<typeof BackupCard>;
 }
 
-export function AccountPage({ cloudSyncing, onForceSync, backup }: AccountPageProps) {
+export function AccountPage({
+  cloudSyncing,
+  cloudDocBytes,
+  onForceSync,
+  backup,
+}: AccountPageProps) {
   const { user, signOut } = useAuth();
 
   // Reachable offline: the app opens from local data before Firebase has
@@ -110,6 +118,15 @@ export function AccountPage({ cloudSyncing, onForceSync, backup }: AccountPagePr
               )}
               Sync now
             </Button>
+            {cloudDocBytes != null && (
+              <p className="text-xs text-muted-foreground">
+                Cloud copy: {formatKilobytes(cloudDocBytes)} of the 1 MB one cloud
+                document holds ({Math.round(cloudDocShare(cloudDocBytes) * 100)}%).
+              </p>
+            )}
+            {cloudDocWarning(cloudDocBytes) != null && (
+              <p className="text-xs text-destructive">{cloudDocWarning(cloudDocBytes)}</p>
+            )}
           </CardContent>
         </Card>
 

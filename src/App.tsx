@@ -35,6 +35,7 @@ import {
 } from "./storage";
 import { nothingToRestore, restoreFromBackup } from "./backup";
 import { describeDataLoss, detectDataLoss } from "./dataLoss";
+import { cloudDocWarning } from "./cloudDocSize";
 import {
   buildManualMaxEntriesForInputs,
   createExercise,
@@ -332,8 +333,11 @@ function AuthenticatedApp() {
     dismissCloudError,
     cloudSyncing,
     cloudPending,
+    cloudDocBytes,
     forceCloudSync,
   } = useCloudSync({ user, appData, appDataRef, saveAndApplyAppData: applyCloudData });
+  const [cloudDocWarningDismissed, setCloudDocWarningDismissed] = useState(false);
+  const cloudDocNotice = cloudDocWarningDismissed ? null : cloudDocWarning(cloudDocBytes);
   const online = useOnlineStatus();
   const updateReady = useAppUpdateReady();
 
@@ -1119,6 +1123,7 @@ function AuthenticatedApp() {
           element={
             <AccountPage
               cloudSyncing={cloudSyncing}
+              cloudDocBytes={cloudDocBytes}
               onForceSync={forceCloudSync}
               backup={{
                 appData,
@@ -1151,7 +1156,10 @@ function AuthenticatedApp() {
         <Route path="*" element={<Navigate to={homePath} replace />} />
       </Routes>
 
-      {(cloudError != null || safetyCopyLoss != null || undoDelete != null) && (
+      {(cloudError != null ||
+        safetyCopyLoss != null ||
+        undoDelete != null ||
+        (cloudDocNotice != null && cloudError == null)) && (
         <div className="fixed left-0 right-0 top-0 z-50 flex flex-col">
           {cloudError != null && (
             <div className="bg-destructive p-3 text-center text-sm text-destructive-foreground">
@@ -1159,6 +1167,17 @@ function AuthenticatedApp() {
               <button
                 className="ml-2 underline"
                 onClick={dismissCloudError}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+          {cloudDocNotice != null && cloudError == null && (
+            <div className="border-b border-amber-500/40 bg-amber-950 p-3 text-center text-sm text-amber-50">
+              {cloudDocNotice}
+              <button
+                className="ml-2 underline"
+                onClick={() => setCloudDocWarningDismissed(true)}
               >
                 Dismiss
               </button>

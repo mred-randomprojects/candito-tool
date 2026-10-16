@@ -6,6 +6,7 @@ import { loadCloudData, saveCloudData, subscribeCloudData } from "./cloudStorage
 import { mergeAppData } from "./mergeAppData";
 import { canonicalJson, sameContent } from "./canonicalJson";
 import { cloudContentJson, planCloudSnapshot } from "./cloudSyncPlan";
+import { documentTooLargeMessage, isDocumentTooLargeError } from "./cloudDocSize";
 import { useOnlineStatus } from "./useOnlineStatus";
 
 interface UseCloudSyncArgs {
@@ -24,6 +25,8 @@ export interface CloudSync {
   cloudSyncing: boolean;
   /** Local changes that have not reached the cloud yet. */
   cloudPending: boolean;
+  /** Approximate size of the cloud document after the last save, if any. */
+  cloudDocBytes: number | null;
   forceCloudSync: () => void;
 }
 
@@ -82,6 +85,7 @@ export function useCloudSync({
   const [cloudSyncing, setCloudSyncing] = useState(false);
   const [cloudPending, setCloudPendingState] = useState(false);
   const [retryToken, setRetryToken] = useState(0);
+  const [cloudDocBytes, setCloudDocBytes] = useState<number | null>(null);
   const cloudSaveInFlight = useRef(false);
   const pendingCloudSave = useRef<AppData | null>(null);
   const cloudPendingRef = useRef(false);
@@ -110,8 +114,9 @@ export function useCloudSync({
       cloudSaveInFlight.current = true;
       setCloudSyncing(true);
       withTimeout(saveCloudData(uid, dataToSave), SAVE_TIMEOUT_MS)
-        .then((savedData) => {
+        .then(({ data: savedData, bytes }) => {
           setCloudError(null);
+          setCloudDocBytes(bytes);
           lastCloudJson.current = canonicalJson(savedData);
           // Something newer is already queued; it owns the pending flag.
           if (pendingCloudSave.current != null) return;
@@ -122,6 +127,12 @@ export function useCloudSync({
         })
         .catch((err: unknown) => {
           setCloudPending(true);
+          if (isDocumentTooLargeError(err)) {
+            // Retrying cannot help: it fails the same way until data is removed.
+            console.error("[cloud-sync] save refused, document too large:", err);
+            setCloudError(documentTooLargeMessage(err));
+            return;
+          }
           if (!navigator.onLine) {
             // Expected in the gym; local data is intact and the reconnect
             // handler will push it.
@@ -343,6 +354,7 @@ export function useCloudSync({
     dismissCloudError,
     cloudSyncing,
     cloudPending,
+    cloudDocBytes,
     forceCloudSync,
   };
 }
