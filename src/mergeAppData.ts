@@ -111,7 +111,7 @@ function mergeCurrentCycle(
   if (localCurrent.id === cloudCurrent.id) {
     return mergeCycle(localCurrent, cloudCurrent, prefer);
   }
-  return latestCycleByCreatedAt(localCurrent, cloudCurrent, prefer);
+  return latestCurrentCycle(localCurrent, cloudCurrent, prefer);
 }
 
 function mergeHistory(
@@ -192,6 +192,10 @@ function mergeCycle(
     ),
     createdAt: earlierDate(local.createdAt, cloud.createdAt),
     updatedAt: preferred.updatedAt ?? fallback.updatedAt,
+    currentSince: latestNullableDate(
+      local.currentSince ?? null,
+      cloud.currentSince ?? null,
+    ) ?? undefined,
   };
 }
 
@@ -480,13 +484,14 @@ function earlierDate(a: string, b: string): string {
   return new Date(a).getTime() <= new Date(b).getTime() ? a : b;
 }
 
-function latestCycleByCreatedAt(
+/** The cycle made current last ("Set as current", or created). */
+function latestCurrentCycle(
   local: CycleData,
   cloud: CycleData,
   prefer: "local" | "cloud",
 ): CycleData {
-  const localTime = new Date(local.createdAt).getTime();
-  const cloudTime = new Date(cloud.createdAt).getTime();
+  const localTime = new Date(local.currentSince ?? local.createdAt).getTime();
+  const cloudTime = new Date(cloud.currentSince ?? cloud.createdAt).getTime();
   if (Number.isFinite(localTime) && Number.isFinite(cloudTime)) {
     if (localTime > cloudTime) return local;
     if (cloudTime > localTime) return cloud;

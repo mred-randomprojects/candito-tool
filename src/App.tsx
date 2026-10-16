@@ -399,6 +399,7 @@ function AuthenticatedApp() {
           workoutLogs: {},
           createdAt,
           updatedAt: createdAt,
+          currentSince: createdAt,
         };
         setCycleData(newCycle);
         setViewingArchive(null);
@@ -567,7 +568,9 @@ function AuthenticatedApp() {
         if (cycleData != null) {
           archiveCycle(cycleData);
         }
-        setCycleData(cycle);
+        // Without its own timestamp the choice lost every merge to the cycle
+        // created later, and the next sync put that one back as current.
+        setCycleData({ ...cycle, currentSince: new Date().toISOString() });
         setViewingArchive(null);
         setHistory((prev) => {
           const next = prev.filter(

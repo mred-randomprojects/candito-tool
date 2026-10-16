@@ -234,6 +234,13 @@ export interface CycleData {
   createdAt: string;
   /** Last cycle-level settings mutation. Workout logs carry their own timestamps. */
   updatedAt?: string;
+  /**
+   * When this cycle last became the current one: created, or picked with
+   * "Set as current". When two devices hold different current cycles, the
+   * one picked last stays current. Cycles saved before it existed use
+   * createdAt.
+   */
+  currentSince?: string;
 }
 
 export interface DeletedCycle {

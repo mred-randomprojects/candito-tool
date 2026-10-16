@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mergeAppData } from "./mergeAppData";
+import { mergeForCloudSave } from "./cloudMerge";
 import type { AppData, CycleData, FreeTrainingDay } from "./types";
 import { ensureExerciseData } from "./exerciseCatalog";
 
@@ -150,6 +151,32 @@ describe("mergeAppData", () => {
     expect(merged.currentCycle?.id).toBe("local-new-cycle");
     expect(merged.currentCycle?.dateOverrides).toBeUndefined();
     expect(merged.history.map((c) => c.id)).toContain("cloud-old-cycle");
+  });
+
+  it("keeps an older cycle chosen with Set as current over the newer one, on every sync", () => {
+    const older = cycle("older", "Older", "2026-01-01T00:00:00.000Z");
+    const newer = {
+      ...cycle("newer", "Newer", "2026-05-01T00:00:00.000Z"),
+      currentSince: "2026-05-01T00:00:00.000Z",
+    };
+    const cloud = appData({ currentCycle: newer, history: [older] });
+    // The tap on this device: the older cycle is current from now on.
+    const local = appData({
+      currentCycle: { ...older, currentSince: "2026-10-16T12:00:00.000Z" },
+      history: [newer],
+    });
+
+    for (const prefer of ["local", "cloud"] as const) {
+      const merged = mergeAppData(local, cloud, prefer);
+      expect(merged.currentCycle?.id).toBe("older");
+      expect(merged.history.map((c) => c.id)).toEqual(["newer"]);
+    }
+    const saved = mergeForCloudSave(local, cloud);
+    expect(saved.currentCycle?.id).toBe("older");
+    // The laptop, which still has the newer cycle as current, gets the save.
+    const laptop = mergeAppData(cloud, saved, "cloud");
+    expect(laptop.currentCycle?.id).toBe("older");
+    expect(laptop.currentCycle?.currentSince).toBe("2026-10-16T12:00:00.000Z");
   });
 
   it("can prefer cloud fields during initial sync when Firestore already exists", () => {
