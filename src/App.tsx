@@ -74,14 +74,11 @@ import { ROUTINE_TEMPLATES, templateText } from "./routineTemplates";
 import type { RoutineTemplate } from "./routineTemplates";
 import { localDateString } from "./trainingDate";
 import { withLinearIncrement } from "./linearProgram";
-import { emptySetLog } from "./setLogs";
 import { recalculateIncompleteWorkoutLogs } from "./recalculateCycle";
+import { markWeekCompleteLogs } from "./weekCompletion";
 import { mergeExerciseMaxes } from "./mergeAppData";
 import { tombstoneCycleDateOverrides } from "./dateOverrideMaintenance";
-import {
-  signWorkoutLogPrescription,
-  snapshotFromInputs,
-} from "./trainingMaxSnapshot";
+import { snapshotFromInputs } from "./trainingMaxSnapshot";
 import { Loader2 } from "lucide-react";
 import { interceptSave } from "cmd-s";
 import { submitClosestForm } from "./formSubmit";
@@ -446,40 +443,16 @@ function AuthenticatedApp() {
         startTransition(() => {
           setCycleData((prev) => {
             if (prev == null) return prev;
-            const updatedLogs = { ...prev.workoutLogs };
-            week.workoutDays.forEach((day, dayIndex) => {
-              const key = `w${weekIndex}-d${dayIndex}`;
-              if (updatedLogs[key] == null) {
-                updatedLogs[key] = {
-                  completed: true,
-                  startedAt: null,
-                  completedAt: new Date().toISOString(),
-                  exerciseLogs: day.exercises.map((ex) => ({
-                    setLogs: ex.sets.map((set) => emptySetLog(set.weight)),
-                  })),
-                  notes: "",
-                  calculatedFrom,
-                  updatedAt,
-                };
-                updatedLogs[key] = signWorkoutLogPrescription(
-                  updatedLogs[key],
-                  calculatedFrom,
-                );
-              } else if (!updatedLogs[key].completed) {
-                updatedLogs[key] = {
-                  ...updatedLogs[key],
-                  completed: true,
-                  completedAt: new Date().toISOString(),
-                  calculatedFrom: updatedLogs[key].calculatedFrom ?? calculatedFrom,
-                  updatedAt,
-                };
-                updatedLogs[key] = signWorkoutLogPrescription(
-                  updatedLogs[key],
-                  updatedLogs[key].calculatedFrom ?? calculatedFrom,
-                );
-              }
-            });
-            return { ...prev, workoutLogs: updatedLogs };
+            return {
+              ...prev,
+              workoutLogs: markWeekCompleteLogs(
+                prev.workoutLogs,
+                week,
+                weekIndex,
+                calculatedFrom,
+                updatedAt,
+              ),
+            };
           });
         });
       });
