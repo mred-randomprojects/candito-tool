@@ -154,7 +154,14 @@ export const ActiveWorkout = memo(function ActiveWorkout({
   const onSavePartialRef = useRef(onSavePartial);
   onSavePartialRef.current = onSavePartial;
 
+  // Only real edits save. A save stamps a fresh updatedAt, and the merge keeps
+  // the newest copy of a log whole, so a save on opening would let a stale
+  // copy (a device that missed the latest sets, or Back into a finished
+  // workout, which this saved as not completed) outrank the real one.
+  const editedRef = useRef(false);
+
   useEffect(() => {
+    if (!editedRef.current) return;
     if (!hasAnyData() && existingLog == null) return;
     onSavePartialRef.current({
       completed: false,
@@ -205,7 +212,13 @@ export const ActiveWorkout = memo(function ActiveWorkout({
 
   const progress = ((currentIndex + 1) / flatSets.length) * 100;
 
+  function editWorkoutNotes(notes: string) {
+    editedRef.current = true;
+    setWorkoutNotes(notes);
+  }
+
   function updateCurrentLog(updates: Partial<SetLog>) {
+    editedRef.current = true;
     const setter = current.isWarmUp ? setWarmUpLogs : setLogs;
     setter((prev) => {
       const next = prev.map((ex) => ex.map((s) => ({ ...s })));
@@ -282,7 +295,7 @@ export const ActiveWorkout = memo(function ActiveWorkout({
   }
 
   function handleExit() {
-    if (hasAnyData() || existingLog != null) {
+    if (editedRef.current && (hasAnyData() || existingLog != null)) {
       const partialLog: WorkoutLog = {
         completed: false,
         startedAt: existingLog?.startedAt ?? new Date().toISOString(),
@@ -388,7 +401,7 @@ export const ActiveWorkout = memo(function ActiveWorkout({
             </label>
             <textarea
               value={workoutNotes}
-              onChange={(e) => setWorkoutNotes(e.target.value)}
+              onChange={(e) => editWorkoutNotes(e.target.value)}
               rows={3}
               className="flex w-full rounded-lg border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 resize-none"
               placeholder="How did it go?"
@@ -654,7 +667,7 @@ export const ActiveWorkout = memo(function ActiveWorkout({
             {showWorkoutNotes && (
               <textarea
                 value={workoutNotes}
-                onChange={(e) => setWorkoutNotes(e.target.value)}
+                onChange={(e) => editWorkoutNotes(e.target.value)}
                 rows={3}
                 autoFocus
                 className="mt-1.5 flex w-full resize-none rounded-lg border border-input bg-background px-3 py-2 ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"

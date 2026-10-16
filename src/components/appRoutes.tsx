@@ -261,6 +261,11 @@ export function ActiveWorkoutRoute({
 
   const logKey = `w${weekIndex}-d${dayIndex}`;
   const log = activeCycle.workoutLogs[logKey];
+  // A finished workout is edited from its own page, never re-run: reaching
+  // it here (Back after Finish, a stale link) would only risk reopening it.
+  if (log?.completed === true) {
+    return <Navigate to={`/workout/${weekIndex}/${dayIndex}`} replace />;
+  }
   const calculatedFrom = log?.calculatedFrom ?? snapshotFromInputs(activeCycle.inputs);
   const previousLog = findPreviousSessionLogs(
     program,
@@ -283,7 +288,8 @@ export function ActiveWorkoutRoute({
         updateLog(activeCycle.id, weekIndex, dayIndex, {
           ...signWorkoutLogPrescription(newLog, nextCalculatedFrom),
         });
-        navigate(`/workout/${weekIndex}/${dayIndex}`);
+        // Replace, so Back from the finished workout does not land here.
+        navigate(`/workout/${weekIndex}/${dayIndex}`, { replace: true });
       }}
       onSavePartial={(partialLog) => {
         const nextCalculatedFrom = partialLog.calculatedFrom ?? calculatedFrom;
@@ -291,7 +297,7 @@ export function ActiveWorkoutRoute({
           ...signWorkoutLogPrescription(partialLog, nextCalculatedFrom),
         });
       }}
-      onBack={() => navigate(`/workout/${weekIndex}/${dayIndex}`)}
+      onBack={() => navigate(`/workout/${weekIndex}/${dayIndex}`, { replace: true })}
     />
   );
 }
