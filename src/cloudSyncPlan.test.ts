@@ -311,6 +311,32 @@ describe("cloud sync against a document that reorders its map keys", () => {
     expect(planCloudSnapshot(local, cloud).upload).toBe(false);
   });
 
+  it("orders lists the same way on every device even when a date is missing or invalid", () => {
+    const local = sample();
+    local.exerciseMaxes = ["m-c", "m-a", "m-b"].map((id, index) => ({
+      id,
+      exerciseId: "squat",
+      value: 140 + index,
+      unit: "kg" as const,
+      date: index === 0 ? "not a date" : "",
+      source: "manual" as const,
+      createdAt: "",
+    }));
+    local.history = [
+      { ...local.history[0], id: "h-b", createdAt: "garbage" },
+      { ...local.history[0], id: "h-a", createdAt: "garbage" },
+    ];
+    const cloud: AppData = {
+      ...local,
+      exerciseMaxes: [...local.exerciseMaxes].reverse(),
+      history: [...local.history].reverse(),
+    };
+
+    expect(planCloudSave(local, cloud).write).toBe(false);
+    expect(planCloudSave(cloud, local).write).toBe(false);
+    expect(planCloudSnapshot(local, cloud).upload).toBe(false);
+  });
+
   it("writes only the first document when every device holds the same data", () => {
     const run = simulate(currentRules, [sample(), reorderedCopy(sample(), 1)]);
 

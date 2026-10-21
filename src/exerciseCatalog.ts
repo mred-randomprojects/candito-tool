@@ -344,11 +344,28 @@ export function preferredUnitFromData(data: AppData): WeightUnit {
 
 /** Newest max first: by date, then by when it was entered. */
 export function compareMaxEntriesDesc(a: ExerciseMaxEntry, b: ExerciseMaxEntry): number {
-  const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
-  if (dateDiff !== 0) return dateDiff;
-  const createdDiff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-  if (createdDiff !== 0) return createdDiff;
-  return compareIds(a.id, b.id);
+  return (
+    compareTimes(b.date, a.date) ||
+    compareTimes(b.createdAt, a.createdAt) ||
+    compareIds(a.id, b.id)
+  );
+}
+
+/**
+ * `a` before `b` (negative), after (positive) or the same time (0). A missing
+ * or invalid date counts as the earliest of all, so a sort stays a total order
+ * (subtracting two invalid dates gave NaN, which leaves the order to chance).
+ */
+export function compareTimes(a: string | undefined, b: string | undefined): number {
+  const timeA = sortableTime(a);
+  const timeB = sortableTime(b);
+  if (timeA === timeB) return 0;
+  return timeA < timeB ? -1 : 1;
+}
+
+function sortableTime(value: string | undefined): number {
+  const time = value != null ? new Date(value).getTime() : NaN;
+  return Number.isFinite(time) ? time : Number.NEGATIVE_INFINITY;
 }
 
 /**
@@ -368,9 +385,9 @@ export function compareFreeTrainingDaysDesc(
   a: AppData["freeTrainingDays"][number],
   b: AppData["freeTrainingDays"][number],
 ): number {
-  const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
-  if (dateDiff !== 0) return dateDiff;
-  const createdDiff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-  if (createdDiff !== 0) return createdDiff;
-  return compareIds(a.id, b.id);
+  return (
+    compareTimes(b.date, a.date) ||
+    compareTimes(b.createdAt, a.createdAt) ||
+    compareIds(a.id, b.id)
+  );
 }

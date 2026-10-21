@@ -14,6 +14,7 @@ import {
   compareFreeTrainingDaysDesc,
   compareIds,
   compareMaxEntriesDesc,
+  compareTimes,
   ensureExerciseData,
 } from "./exerciseCatalog";
 import { emptySetLog } from "./setLogs";
@@ -167,9 +168,7 @@ function mergeHistory(
   }
 
   return [...merged.values()].sort(
-    (a, b) =>
-      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() ||
-      compareIds(a.id, b.id),
+    (a, b) => compareTimes(a.createdAt, b.createdAt) || compareIds(a.id, b.id),
   );
 }
 
