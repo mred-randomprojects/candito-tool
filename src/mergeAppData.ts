@@ -62,11 +62,7 @@ export function mergeAppData(
       deletedDateOverrides,
     }),
   );
-  const currentCycle = mergeCurrentCycle(
-    normalizedLocal.currentCycle,
-    normalizedCloud.currentCycle,
-    prefer,
-  );
+  const currentCycle = mergeCurrentCycle(normalizedLocal, normalizedCloud, prefer);
   const history = mergeHistory(
     normalizedLocal,
     normalizedCloud,
@@ -101,17 +97,39 @@ export function mergeAppData(
   );
 }
 
+/**
+ * The current cycle: the one made current last, merged with every copy of it
+ * on both sides. The other side can hold that cycle in its history (it was
+ * current there until "Set as current" or a new cycle replaced it), and the
+ * workouts logged on that copy must not be dropped with the history entry.
+ */
 function mergeCurrentCycle(
-  localCurrent: CycleData | null,
-  cloudCurrent: CycleData | null,
+  local: AppData,
+  cloud: AppData,
   prefer: "local" | "cloud",
 ): CycleData | null {
-  if (localCurrent == null) return cloudCurrent;
-  if (cloudCurrent == null) return localCurrent;
-  if (localCurrent.id === cloudCurrent.id) {
-    return mergeCycle(localCurrent, cloudCurrent, prefer);
+  const localCurrent = local.currentCycle;
+  const cloudCurrent = cloud.currentCycle;
+  let id: string;
+  if (localCurrent == null) {
+    if (cloudCurrent == null) return null;
+    id = cloudCurrent.id;
+  } else if (cloudCurrent == null || localCurrent.id === cloudCurrent.id) {
+    id = localCurrent.id;
+  } else {
+    id = latestCurrentCycle(localCurrent, cloudCurrent, prefer).id;
   }
-  return latestCurrentCycle(localCurrent, cloudCurrent, prefer);
+  const localCopy = findCycle(local, id);
+  const cloudCopy = findCycle(cloud, id);
+  if (localCopy != null && cloudCopy != null) {
+    return mergeCycle(localCopy, cloudCopy, prefer);
+  }
+  return localCopy ?? cloudCopy;
+}
+
+function findCycle(data: AppData, id: string): CycleData | null {
+  if (data.currentCycle?.id === id) return data.currentCycle;
+  return data.history.find((cycle) => cycle.id === id) ?? null;
 }
 
 function mergeHistory(

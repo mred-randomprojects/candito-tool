@@ -179,6 +179,51 @@ describe("mergeAppData", () => {
     expect(laptop.currentCycle?.currentSince).toBe("2026-10-16T12:00:00.000Z");
   });
 
+  it("keeps the workouts logged on the other copy of the cycle picked as current", () => {
+    const loggedOnLaptop = {
+      completed: true,
+      startedAt: "2026-06-01T10:00:00.000Z",
+      completedAt: "2026-06-01T11:00:00.000Z",
+      exerciseLogs: [],
+      notes: "last session of the old cycle, logged on the laptop",
+      updatedAt: "2026-06-01T11:00:00.000Z",
+    };
+    const oldCycle = cycle("old", "Old", "2026-01-01T00:00:00.000Z");
+    const newCycle = {
+      ...cycle("new", "New", "2026-05-01T00:00:00.000Z"),
+      currentSince: "2026-06-02T00:00:00.000Z",
+    };
+    // The laptop logged one more session on the old cycle, then started a
+    // new one: the old cycle sits in history there, with that session.
+    const cloud = appData({
+      currentCycle: newCycle,
+      history: [
+        {
+          ...oldCycle,
+          workoutLogs: { ...oldCycle.workoutLogs, "w5-d2": loggedOnLaptop },
+        },
+      ],
+    });
+    // The phone never saw that session and picks the old cycle as current.
+    const phone = appData({
+      currentCycle: { ...oldCycle, currentSince: "2026-06-03T00:00:00.000Z" },
+      history: [newCycle],
+    });
+
+    const results = [
+      mergeAppData(phone, cloud, "local"),
+      mergeAppData(phone, cloud, "cloud"),
+      mergeForCloudSave(phone, cloud),
+      mergeAppData(cloud, phone, "cloud"),
+    ];
+    for (const merged of results) {
+      expect(merged.currentCycle?.id).toBe("old");
+      expect(merged.currentCycle?.workoutLogs["w5-d2"]?.notes).toBe(loggedOnLaptop.notes);
+      expect(merged.currentCycle?.workoutLogs["w0-d0"]?.notes).toBe("phone data");
+      expect(merged.history.map((c) => c.id)).toEqual(["new"]);
+    }
+  });
+
   it("can prefer cloud fields during initial sync when Firestore already exists", () => {
     const stalePhoneCycle = cycle("same-cycle", "Old Phone Name");
     const firestoreCycle = cycle("same-cycle", "Firestore Name");
