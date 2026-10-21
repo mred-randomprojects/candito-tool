@@ -10,6 +10,7 @@ import type {
 } from "./types";
 import { linearVariantFromInputs, programTypeFromInputs } from "./types";
 import { weightForReps } from "./oneRepMax";
+import { ROUNDING_SLACK } from "./weightRounding";
 import { mainLiftNamesFromInputs, variationName } from "./exerciseNames";
 import {
   generateLinearProgram,
@@ -24,7 +25,7 @@ import {
 function mround(value: number, unit: WeightUnit): number {
   const multipleByUnit: Record<WeightUnit, number> = { kg: 5, lb: 5 };
   const multiple = multipleByUnit[unit];
-  return Math.floor(value / multiple) * multiple;
+  return Math.floor(value / multiple + ROUNDING_SLACK) * multiple;
 }
 
 function plateIncrement(unit: WeightUnit): number {

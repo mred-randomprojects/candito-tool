@@ -449,4 +449,13 @@ describe("control-day references", () => {
       ),
     ).toBe(220);
   });
+
+  it("rounds an exact half up, as MROUND does, despite floating point", () => {
+    // 162.5 × 0.7 = 113.75 → 115, but it is 113.74999999999999 in floating point.
+    expect(controlStartLoad({ ...baseInputs, squat1RM: 162.5 }, "squat")).toBe(115);
+    // 175 × 0.7 = 122.5 → 125 (lb, MROUND 5).
+    expect(
+      controlStartLoad({ ...baseInputs, weightUnit: "lb", deadlift1RM: 175 }, "deadlift"),
+    ).toBe(125);
+  });
 });

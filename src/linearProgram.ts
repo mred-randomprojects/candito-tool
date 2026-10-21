@@ -13,6 +13,7 @@ import {
   type WorkoutDay,
 } from "./types";
 import { cleanExerciseName, mainLiftNamesFromInputs } from "./exerciseNames";
+import { ROUNDING_SLACK } from "./weightRounding";
 
 /**
  * Candito Linear Program, transcribed from the LiftVault spreadsheet.
@@ -38,7 +39,9 @@ const CONTROL_START_PERCENTAGE = 0.7;
  */
 function mroundNearest(value: number, unit: WeightUnit): number {
   const multiple = unit === "kg" ? 2.5 : 5;
-  return Math.round(value / multiple) * multiple;
+  // MROUND rounds a half up: 162.5 × 0.7 = 113.75 is 115, but in floating
+  // point it is 113.74999999999999, which rounded to 112.5.
+  return Math.round(value / multiple + ROUNDING_SLACK) * multiple;
 }
 
 /** The guide's "aim for the smallest increment": one plate pair per week. */

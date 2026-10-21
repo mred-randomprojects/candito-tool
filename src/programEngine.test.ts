@@ -47,4 +47,16 @@ describe("generateProgram", () => {
       { weight: 70, targetReps: "8" },
     ]);
   });
+
+  it("prescribes 70% of a 350 lb squat as 245, not one plate step less", () => {
+    // 350 × 0.7 is 244.99999999999997 in floating point.
+    const program = generateProgram({
+      ...baseInputs,
+      weightUnit: "lb",
+      squat1RM: 350,
+    });
+
+    const week1SecondLowerSquat = program.weeks[0].workoutDays[3].exercises[0];
+    expect(week1SecondLowerSquat.sets.map((set) => set.weight)).toEqual([245, 245, 245, 245]);
+  });
 });
