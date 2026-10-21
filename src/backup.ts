@@ -1,4 +1,11 @@
-import type { AppData, CycleData, FreeTrainingDay, WorkoutLog } from "./types";
+import type {
+  AppData,
+  CycleData,
+  ExerciseLog,
+  FreeTrainingDay,
+  SetLog,
+  WorkoutLog,
+} from "./types";
 import { appDataFromRaw, isPlainObject } from "./appDataShape";
 import { ensureExerciseData } from "./exerciseCatalog";
 import {
@@ -6,7 +13,15 @@ import {
   buildDeletedFreeTrainingDaySet,
   filterDeletedAppEntitiesFromAppData,
 } from "./deletedAppEntities";
-import { allCycles, baseEntityId, loggedDayFacts, loggedFacts } from "./dataLoss";
+import {
+  allCycles,
+  baseEntityId,
+  loggedDayFacts,
+  loggedFacts,
+  setHasData,
+} from "./dataLoss";
+import { sameContent } from "./canonicalJson";
+import { signWorkoutLogPrescription } from "./trainingMaxSnapshot";
 import { localDateString } from "./trainingDate";
 
 /*
@@ -21,10 +36,18 @@ import { localDateString } from "./trainingDate";
  * everywhere. The new id is derived, not random, so restoring the same backup
  * twice, or on two devices, lands on the same cycle instead of a copy.
  *
- * A restore only adds. It brings back what is missing here, and a workout
- * whose backup copy holds more logged sets than this device's copy; it never
- * removes or shrinks anything on this device, so restoring the wrong file
- * costs nothing that is not undone by deleting what came back.
+ * A restore only adds. It brings back what is missing here: cycles, days and
+ * 1RM entries, and the logged sets and notes of a workout that holds less here
+ * than in the backup. It never removes, shrinks or overwrites anything on this
+ * device, so restoring the wrong file costs nothing that is not undone by
+ * deleting what came back. A free-training day that holds something different
+ * here comes back next to it, as a copy, since its text cannot be merged.
+ *
+ * What a restore changes in an existing workout or day is stamped just after
+ * the newest copy of it this device knows (not with the current time): it
+ * wins over that copy, and over a stale copy with the same stamp on another
+ * device, but not over an edit another device made later and has not synced
+ * here yet.
  */
 
 /** Marks a file as a Candito backup; the value is the format version. */
@@ -219,7 +242,7 @@ export function nothingToRestore(summary: RestoreSummary): boolean {
 }
 
 interface RestoreOptions {
-  /** ISO time stamped on what the restore replaces, so it wins every merge. */
+  /** ISO time stamped on a deleted cycle or day that comes back. */
   now: string;
 }
 
@@ -240,10 +263,105 @@ function restoreId(
   }
 }
 
+/**
+ * The stamp for something a restore changed: 1 ms after the newest of the
+ * copies it was made from, or none when neither had one (the merge then
+ * combines it field by field with any other unstamped copy).
+ */
+function stampAfter(...stamps: Array<string | undefined>): string | undefined {
+  const times = stamps
+    .map((stamp) => (stamp != null ? new Date(stamp).getTime() : NaN))
+    .filter((time) => Number.isFinite(time));
+  if (times.length === 0) return undefined;
+  return new Date(Math.max(...times) + 1).toISOString();
+}
+
+/** `here`'s sets, with the backup's set wherever `here` has nothing logged. */
+function fillSets(
+  here: SetLog[] | undefined,
+  backup: SetLog[] | undefined,
+): { sets: SetLog[] | undefined; added: number } {
+  if (backup == null || backup.length === 0) return { sets: here, added: 0 };
+  const length = Math.max(here?.length ?? 0, backup.length);
+  let added = 0;
+  const sets = Array.from({ length }, (_, index) => {
+    const mine = here?.[index];
+    const theirs = backup[index];
+    if (mine != null && setHasData(mine)) return mine;
+    if (theirs != null && setHasData(theirs)) {
+      added += 1;
+      return theirs;
+    }
+    return mine ?? theirs;
+  });
+  return { sets, added };
+}
+
+function fillExerciseLog(
+  here: ExerciseLog | undefined,
+  backup: ExerciseLog | undefined,
+): { log: ExerciseLog; added: number } {
+  const work = fillSets(here?.setLogs, backup?.setLogs);
+  const warmUp = fillSets(here?.warmUpSetLogs, backup?.warmUpSetLogs);
+  return {
+    log: {
+      setLogs: work.sets ?? [],
+      ...(warmUp.sets != null ? { warmUpSetLogs: warmUp.sets } : {}),
+    },
+    added: work.added + warmUp.added,
+  };
+}
+
+/**
+ * `here` with what `backup` logged and `here` lacks, or null when the backup
+ * adds nothing. Nothing logged here is replaced: a set keeps this device's
+ * values when it has any, and the notes stay when they say anything.
+ */
+function fillWorkoutLog(here: WorkoutLog, backup: WorkoutLog): WorkoutLog | null {
+  if (loggedFacts(backup) === 0) return null;
+  const updatedAt = stampAfter(here.updatedAt, backup.updatedAt);
+  if (loggedFacts(here) === 0) {
+    // Nothing logged here (emptied, or only marked done): the backup's copy
+    // comes back whole, with its own prescription and signature.
+    const whole: WorkoutLog = {
+      ...backup,
+      completed: here.completed || backup.completed,
+      completedAt: backup.completedAt ?? here.completedAt,
+    };
+    if (updatedAt != null) whole.updatedAt = updatedAt;
+    return whole;
+  }
+  const length = Math.max(here.exerciseLogs.length, backup.exerciseLogs.length);
+  let added = 0;
+  const exerciseLogs = Array.from({ length }, (_, index) => {
+    const filled = fillExerciseLog(here.exerciseLogs[index], backup.exerciseLogs[index]);
+    added += filled.added;
+    return filled.log;
+  });
+  const notesBack = here.notes.trim().length === 0 && backup.notes.trim().length > 0;
+  if (added === 0 && !notesBack) return null;
+
+  const filled: WorkoutLog = {
+    ...here,
+    completed: here.completed || backup.completed,
+    startedAt: here.startedAt ?? backup.startedAt,
+    completedAt: here.completedAt ?? backup.completedAt,
+    exerciseLogs,
+    notes: notesBack ? backup.notes : here.notes,
+  };
+  if (updatedAt != null) filled.updatedAt = updatedAt;
+  // Restored sets carry their own prescribed weights: sign the log again so
+  // it does not read as a mismatch.
+  const calculatedFrom = here.calculatedFrom ?? backup.calculatedFrom;
+  if (here.prescriptionSignature != null && calculatedFrom != null) {
+    return signWorkoutLogPrescription(filled, calculatedFrom);
+  }
+  return filled;
+}
+
 function restoreLogs(
   cycle: CycleData,
   backupCycle: CycleData,
-  now: string,
 ): { cycle: CycleData; restored: number } {
   const workoutLogs: Record<string, WorkoutLog> = { ...cycle.workoutLogs };
   let restored = 0;
@@ -254,12 +372,20 @@ function restoreLogs(
       // copy from another device still wins.
       workoutLogs[key] = backupLog;
       restored += 1;
-    } else if (loggedFacts(backupLog) > loggedFacts(log)) {
-      workoutLogs[key] = { ...backupLog, updatedAt: now };
+      continue;
+    }
+    const filled = fillWorkoutLog(log, backupLog);
+    if (filled != null) {
+      workoutLogs[key] = filled;
       restored += 1;
     }
   }
   return { cycle: { ...cycle, workoutLogs }, restored };
+}
+
+/** A free-training day's own content, for "is this the same day?". */
+function dayContent(day: FreeTrainingDay): unknown {
+  return { date: day.date, text: day.text ?? "", notes: day.notes, exerciseLogs: day.exerciseLogs };
 }
 
 /**
@@ -298,7 +424,7 @@ export function restoreFromBackup(
     );
     const existing = cycles.get(id);
     if (existing != null) {
-      const merged = restoreLogs(existing, cycle, now);
+      const merged = restoreLogs(existing, cycle);
       if (merged.restored === 0) continue;
       restored.workoutLogs += merged.restored;
       if (currentCycle?.id === existing.id) {
@@ -330,16 +456,34 @@ export function restoreFromBackup(
       (candidate) => deletedDays.has(candidate),
     );
     const existing = days.get(id);
-    if (existing != null) {
-      if (loggedDayFacts(day) > loggedDayFacts(existing)) {
-        days.set(id, { ...day, id, updatedAt: now });
-        restored.freeTrainingDays += 1;
-      }
+    if (existing == null) {
+      days.set(id, id === day.id ? day : { ...day, id, updatedAt: now });
+      restored.freeTrainingDays += 1;
       continue;
     }
-    const comeback: FreeTrainingDay = id === day.id ? day : { ...day, id, updatedAt: now };
-    days.set(id, comeback);
-    restored.freeTrainingDays += 1;
+    if (loggedDayFacts(day) === 0 || sameContent(dayContent(existing), dayContent(day))) continue;
+    if (loggedDayFacts(existing) === 0) {
+      // Nothing logged here: the backup's day takes its place.
+      days.set(id, { ...day, id, updatedAt: stampAfter(existing.updatedAt, day.updatedAt) ?? now });
+      restored.freeTrainingDays += 1;
+      continue;
+    }
+    if (loggedDayFacts(day) <= loggedDayFacts(existing)) continue;
+    // Both hold something and the backup holds more: it comes back as a copy
+    // next to this device's day (the first `~rN` id that is free, or that
+    // already holds this very copy from an earlier restore).
+    const base = baseEntityId(id);
+    for (let attempt = 1; ; attempt++) {
+      const copyId = `${base}~r${attempt}`;
+      if (deletedDays.has(copyId)) continue;
+      const there = days.get(copyId);
+      if (there == null) {
+        days.set(copyId, { ...day, id: copyId, updatedAt: now });
+        restored.freeTrainingDays += 1;
+        break;
+      }
+      if (sameContent(dayContent(there), dayContent(day))) break;
+    }
   }
 
   const maxIds = new Set(here.exerciseMaxes.map((entry) => entry.id));

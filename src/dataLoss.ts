@@ -1,6 +1,7 @@
 import type { AppData, CycleData, FreeTrainingDay, SetLog, WorkoutLog } from "./types";
 
-function setHasData(setLog: SetLog): boolean {
+/** Whether anything was entered for a set: reps, weight, difficulty or a note. */
+export function setHasData(setLog: SetLog): boolean {
   return (
     setLog.actualReps != null ||
     setLog.actualWeight != null ||

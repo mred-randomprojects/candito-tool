@@ -295,6 +295,100 @@ describe("restoreFromBackup", () => {
     );
   });
 
+  it("fills in sets and notes missing here without overwriting anything logged here", () => {
+    const here = trainingLog();
+    const mine: WorkoutLog = {
+      ...workout([5, 5, 5], "2026-10-10T11:00:00.000Z", "logged here, after the backup"),
+      exerciseLogs: [
+        {
+          setLogs: [
+            { actualReps: 5, actualWeight: 102.5, difficulty: 4, prescribedWeight: 100, notes: "" },
+            { actualReps: null, actualWeight: null, difficulty: null, prescribedWeight: 100, notes: "" },
+            { actualReps: 5, actualWeight: 102.5, difficulty: 5, prescribedWeight: 100, notes: "" },
+          ],
+        },
+      ],
+    };
+    here.currentCycle = {
+      ...here.currentCycle!,
+      workoutLogs: { ...here.currentCycle!.workoutLogs, "w0-d0": mine },
+    };
+    const backup = trainingLog();
+    backup.currentCycle = {
+      ...backup.currentCycle!,
+      workoutLogs: {
+        ...backup.currentCycle!.workoutLogs,
+        "w0-d0": workout([3, 4, 3, 2], "2026-09-01T11:00:00.000Z", "from the backup"),
+      },
+    };
+
+    const { data, restored } = restoreFromBackup(here, backup, { now: NOW });
+    const log = data.currentCycle!.workoutLogs["w0-d0"]!;
+
+    expect(restored.workoutLogs).toBe(1);
+    expect(log.exerciseLogs[0].setLogs.map((set) => set.actualReps)).toEqual([5, 4, 5, 2]);
+    expect(log.exerciseLogs[0].setLogs[0].actualWeight).toBe(102.5);
+    expect(log.notes).toBe("logged here, after the backup");
+    expect(log.updatedAt).toBe("2026-10-10T11:00:00.001Z");
+    // Restoring again adds nothing more.
+    expect(nothingToRestore(restoreFromBackup(data, backup, { now: NOW }).restored)).toBe(true);
+  });
+
+  it("does not let a restored workout beat an edit another device made later", () => {
+    const emptied: WorkoutLog = { ...workout([], "2026-10-14T18:00:00.000Z"), exerciseLogs: [] };
+    const here = trainingLog();
+    here.currentCycle = {
+      ...here.currentCycle!,
+      workoutLogs: { ...here.currentCycle!.workoutLogs, "w0-d0": emptied },
+    };
+    const { data } = restoreFromBackup(here, trainingLog(), { now: NOW });
+    expect(data.currentCycle?.workoutLogs["w0-d0"]?.updatedAt).toBe("2026-10-14T18:00:00.001Z");
+
+    // The laptop logged that day again at 20:00 and its save is in the cloud.
+    const laptopLog = workout([6, 6, 6], "2026-10-14T20:00:00.000Z", "logged again on the laptop");
+    const cloud = trainingLog();
+    cloud.currentCycle = {
+      ...cloud.currentCycle!,
+      workoutLogs: { ...cloud.currentCycle!.workoutLogs, "w0-d0": laptopLog },
+    };
+    expect(mergeForCloudSave(data, cloud).currentCycle?.workoutLogs["w0-d0"]?.notes).toBe(
+      "logged again on the laptop",
+    );
+    // A stale copy with the emptied log's own stamp loses to the restore.
+    const stale = mergeAppData(here, mergeForCloudSave(data, here), "cloud");
+    expect(stale.currentCycle?.workoutLogs["w0-d0"]?.notes).toBe("heavy");
+  });
+
+  it("brings a fuller free-training day back next to the one here, once", () => {
+    const here = trainingLog();
+    here.freeTrainingDays = [freeDay("d1", "sentadilla 70 6 6 6"), freeDay("d2", "banca 60 x 8")];
+    const backup = trainingLog();
+    backup.freeTrainingDays = [
+      { ...freeDay("d1", "sentadilla 70 6 6 6\npeso muerto 100 5 5"), notes: "a long day" },
+      freeDay("d2", "banca 60 x 8"),
+    ];
+
+    const once = restoreFromBackup(here, backup, { now: NOW });
+
+    expect(once.restored.freeTrainingDays).toBe(1);
+    const byId = new Map(once.data.freeTrainingDays.map((day) => [day.id, day]));
+    expect(byId.get("d1")?.text).toBe("sentadilla 70 6 6 6");
+    expect(byId.get("d1~r1")?.notes).toBe("a long day");
+    expect(once.data.freeTrainingDays).toHaveLength(3);
+    expect(nothingToRestore(restoreFromBackup(once.data, backup, { now: NOW }).restored)).toBe(true);
+  });
+
+  it("puts a day back in place when nothing is logged on it here", () => {
+    const here = trainingLog();
+    here.freeTrainingDays = [{ ...freeDay("d1", ""), text: undefined }, freeDay("d2", "banca 60 x 8")];
+
+    const { data, restored } = restoreFromBackup(here, trainingLog(), { now: NOW });
+
+    expect(restored.freeTrainingDays).toBe(1);
+    expect(data.freeTrainingDays.map((day) => day.id).sort()).toEqual(["d1", "d2"]);
+    expect(data.freeTrainingDays.find((day) => day.id === "d1")?.text).toBe("sentadilla 70 6 6 6");
+  });
+
   it("keeps the current cycle here and files a restored current cycle under history", () => {
     const backup = trainingLog();
     const here = ensureExerciseData({
