@@ -1,13 +1,75 @@
 rules_version = '2';
 
+// Candito Training Tool (Firebase project candito-tool).
+//
+// The client (src/cloudStorage.ts) touches exactly one document per user,
+// users/{uid}/data/appData: getDoc() on sign-in and reconnect, onSnapshot()
+// while open, and a runTransaction() that reads it (transaction.get) and,
+// when the merge adds something, writes it back whole with transaction.set()
+// (create the first time, update after). Nothing is ever listed or deleted,
+// so nothing else is allowed.
+//
+// Test: `npm run test:rules` (scripts/rules-test.mjs) sends this file with
+// every client path and attack to the Rules API :test endpoint. It does not
+// publish. Publish only after review, from the console (Firestore > Rules) or
+// with: firebase deploy --only firestore:rules --project candito-tool
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId}/data/appData {
-      allow read, write: if request.auth != null &&
-        request.auth.uid == userId &&
-        request.auth.token.email == "maxiredigonda@gmail.com";
+
+    // Only the owner's Google account syncs. The client has no allowlist of
+    // its own: any Google account can sign in, and for any other one every
+    // sync is denied.
+    function isOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.firebase.sign_in_provider == "google.com"
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == "maxiredigonda@gmail.com";
     }
 
+    function absentOrList(d, key) {
+      return !(key in d) || d[key] is list;
+    }
+
+    function absentOrMap(d, key) {
+      return !(key in d) || d[key] is map;
+    }
+
+    // The shape payloadFromAppData() writes (src/cloudPayload.ts): at most
+    // these fields (a field can be missing, since undefined values are
+    // stripped), each with its type. Every build since sync shipped wrote a
+    // subset of them. Adding a top-level AppData field needs a matching
+    // change here, or every save of that build is denied (the app shows
+    // "Cloud sync failed" and keeps the data on the device).
+    function isAppData(d) {
+      return d.keys().hasOnly([
+               "currentCycle", "history", "profile", "exercises",
+               "exerciseMaxes", "freeTrainingDays", "deletedCycles",
+               "deletedFreeTrainingDays", "deletedDateOverrides", "updatedAt"
+             ])
+        && (!("currentCycle" in d) || d.currentCycle == null || d.currentCycle is map)
+        && absentOrList(d, "history")
+        && absentOrMap(d, "profile")
+        && absentOrMap(d, "exercises")
+        && absentOrList(d, "exerciseMaxes")
+        && absentOrList(d, "freeTrainingDays")
+        && absentOrList(d, "deletedCycles")
+        && absentOrList(d, "deletedFreeTrainingDays")
+        && absentOrList(d, "deletedDateOverrides");
+      // updatedAt is left free: serverTimestamp() since c571abf, a small map
+      // in the builds before it, and nothing reads it.
+    }
+
+    match /users/{userId}/data/appData {
+      allow get: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && isAppData(request.resource.data);
+      // No list and no delete: the client never does either. Deleting the
+      // document, if ever needed, is done from the console, which bypasses
+      // rules.
+    }
+
+    // Explicit default deny (Firestore already denies anything unmatched).
     match /{document=**} {
       allow read, write: if false;
     }

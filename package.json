@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "check": "tsc -b && eslint . && npm test",
     "test": "vitest run",
+    "test:rules": "node scripts/rules-test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

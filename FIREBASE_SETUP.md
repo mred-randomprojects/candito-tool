@@ -68,21 +68,19 @@ https://mred-randomprojects.github.io/candito-tool/
 
 ## 6. Publish Security Rules
 
-1. In **Firestore Database**, open the **Rules** tab.
-2. Replace the rules with the contents of [firestore.rules](firestore.rules).
-3. Click **Publish**.
+1. Test them first: `npm run test:rules` sends [firestore.rules](firestore.rules)
+   with every client access path (must be allowed) and every known attack (must
+   be denied) to the Firebase Rules API `:test` endpoint. It only evaluates;
+   nothing is published. It needs `gcloud` signed in with access to the project.
+2. Publish: in **Firestore Database**, open the **Rules** tab, replace the rules
+   with the contents of [firestore.rules](firestore.rules) and click **Publish**.
+   Or, with the Firebase CLI: `firebase deploy --only firestore:rules --project candito-tool`.
 
-The important rule is:
-
-```js
-match /users/{userId}/data/appData {
-  allow read, write: if request.auth != null &&
-    request.auth.uid == userId &&
-    request.auth.token.email == "maxiredigonda@gmail.com";
-}
-```
-
-That means only your signed-in Google account can read and write its own app data.
+What they allow: the one document `users/{uid}/data/appData`, read and written
+(never listed or deleted) only by the owner's verified Google account on its own
+uid, and only in the shape the app writes. Any other Google account can sign in,
+but every sync is denied. Adding a top-level field to the cloud document needs
+the same field in the rules' `isAppData`, published before that build ships.
 
 ## 7. Add GitHub Actions Secrets
 
