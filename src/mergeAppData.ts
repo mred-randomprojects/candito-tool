@@ -418,17 +418,60 @@ function latestDateOverride(
   return prefer === "local" ? local : cloud;
 }
 
+/**
+ * The profile changed last wins, field by field over the other one. Without
+ * times (profiles saved before `updatedAt` existed) `prefer` decides, so a
+ * body weight changed offline used to lose to the cloud's on the next start.
+ */
 function mergeProfile(
   local: UserProfile,
   cloud: UserProfile,
   prefer: "local" | "cloud",
 ): UserProfile {
-  const preferred = prefer === "local" ? local : cloud;
-  const fallback = prefer === "local" ? cloud : local;
+  const winner = latestProfileSource(local, cloud, prefer);
+  const preferred = winner === "local" ? local : cloud;
+  const fallback = winner === "local" ? cloud : local;
+  const updatedAt = preferred.updatedAt ?? fallback.updatedAt;
   return {
     bodyWeight: preferred.bodyWeight ?? fallback.bodyWeight,
     sex: preferred.sex ?? fallback.sex,
+    ...(updatedAt != null ? { updatedAt } : {}),
   };
+}
+
+function latestProfileSource(
+  local: UserProfile,
+  cloud: UserProfile,
+  prefer: "local" | "cloud",
+): "local" | "cloud" {
+  const localTime = local.updatedAt != null ? new Date(local.updatedAt).getTime() : NaN;
+  const cloudTime = cloud.updatedAt != null ? new Date(cloud.updatedAt).getTime() : NaN;
+  const localHasTime = Number.isFinite(localTime);
+  const cloudHasTime = Number.isFinite(cloudTime);
+  if (localHasTime && cloudHasTime) {
+    if (localTime > cloudTime) return "local";
+    if (cloudTime > localTime) return "cloud";
+  } else if (localHasTime) {
+    return "local";
+  } else if (cloudHasTime) {
+    return "cloud";
+  }
+  return prefer;
+}
+
+/**
+ * The profile after the setup or edit form saved `next` over `previous`:
+ * stamped when the body weight or sex changed, unchanged (and unstamped)
+ * otherwise, so saving a form does not outrank a newer change made on
+ * another device.
+ */
+export function editedProfile(
+  previous: UserProfile,
+  next: UserProfile,
+  now: string,
+): UserProfile {
+  if (previous.bodyWeight === next.bodyWeight && previous.sex === next.sex) return previous;
+  return { ...next, updatedAt: now };
 }
 
 function mergeExercises(

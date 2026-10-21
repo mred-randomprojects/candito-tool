@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeAppData } from "./mergeAppData";
+import { editedProfile, mergeAppData } from "./mergeAppData";
 import { mergeForCloudSave } from "./cloudMerge";
 import type { AppData, CycleData, FreeTrainingDay } from "./types";
 import { ensureExerciseData } from "./exerciseCatalog";
@@ -222,6 +222,39 @@ describe("mergeAppData", () => {
       expect(merged.currentCycle?.workoutLogs["w0-d0"]?.notes).toBe("phone data");
       expect(merged.history.map((c) => c.id)).toEqual(["new"]);
     }
+  });
+
+  it("keeps a body weight changed offline when the app starts again online", () => {
+    // The start-up merge prefers the cloud, which used to put 80 back.
+    const local = appData({ profile: { bodyWeight: 83, sex: "male", updatedAt: "2026-10-20T08:00:00.000Z" } });
+    for (const cloudProfile of [
+      { bodyWeight: 80, sex: "male" as const },
+      { bodyWeight: 80, sex: "male" as const, updatedAt: "2026-10-01T00:00:00.000Z" },
+    ]) {
+      const merged = mergeAppData(local, appData({ profile: cloudProfile }), "cloud");
+      expect(merged.profile).toEqual({ bodyWeight: 83, sex: "male", updatedAt: "2026-10-20T08:00:00.000Z" });
+    }
+  });
+
+  it("takes a newer profile change from another device, filling fields it lacks", () => {
+    const local = appData({ profile: { bodyWeight: 80, sex: "male", updatedAt: "2026-10-01T00:00:00.000Z" } });
+    const cloud = appData({ profile: { bodyWeight: 83, updatedAt: "2026-10-20T08:00:00.000Z" } });
+
+    expect(mergeForCloudSave(local, cloud).profile).toEqual({
+      bodyWeight: 83,
+      sex: "male",
+      updatedAt: "2026-10-20T08:00:00.000Z",
+    });
+  });
+
+  it("stamps a profile only when the form changed it", () => {
+    const before = { bodyWeight: 80, sex: "male" as const, updatedAt: "2026-10-01T00:00:00.000Z" };
+    expect(editedProfile(before, { bodyWeight: 80, sex: "male" }, "2026-10-20T08:00:00.000Z")).toBe(before);
+    expect(editedProfile(before, { bodyWeight: 81, sex: "male" }, "2026-10-20T08:00:00.000Z")).toEqual({
+      bodyWeight: 81,
+      sex: "male",
+      updatedAt: "2026-10-20T08:00:00.000Z",
+    });
   });
 
   it("can prefer cloud fields during initial sync when Firestore already exists", () => {

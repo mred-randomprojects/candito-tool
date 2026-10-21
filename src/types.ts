@@ -121,6 +121,12 @@ export function linearVariantFromInputs(
 export interface UserProfile {
   bodyWeight?: number;
   sex?: Sex;
+  /**
+   * When it was last changed on a device. In a merge the newer profile wins
+   * (one with a time beats one without); profiles saved before it existed
+   * have none and fall back to the side the merge prefers.
+   */
+  updatedAt?: string;
 }
 
 export interface ProgramSet {

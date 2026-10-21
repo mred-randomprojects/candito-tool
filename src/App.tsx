@@ -77,7 +77,7 @@ import { localDateString } from "./trainingDate";
 import { withLinearIncrement } from "./linearProgram";
 import { recalculateIncompleteWorkoutLogs } from "./recalculateCycle";
 import { markWeekCompleteLogs } from "./weekCompletion";
-import { mergeExerciseMaxes } from "./mergeAppData";
+import { editedProfile, mergeExerciseMaxes } from "./mergeAppData";
 import { tombstoneCycleDateOverrides } from "./dateOverrideMaintenance";
 import { snapshotFromInputs } from "./trainingMaxSnapshot";
 import { Loader2 } from "lucide-react";
@@ -388,8 +388,9 @@ function AuthenticatedApp() {
   const handleSetup = useCallback(
     (inputs: ProgramInputs, cycleName: string, updatedProfile: UserProfile) => {
       withQuotaGuard(() => {
-        saveProfile(updatedProfile);
-        setProfile(updatedProfile);
+        const nextProfile = editedProfile(profile, updatedProfile, new Date().toISOString());
+        saveProfile(nextProfile);
+        setProfile(nextProfile);
 
         // Archive current cycle before creating new one
         if (cycleData != null) {
@@ -411,7 +412,7 @@ function AuthenticatedApp() {
         navigate("/overview");
       });
     },
-    [withQuotaGuard, navigate, cycleData],
+    [withQuotaGuard, navigate, cycleData, profile],
   );
 
   const updateLog = useCallback(
@@ -732,9 +733,10 @@ function AuthenticatedApp() {
   const handleEditCycle = useCallback(
     (cycleId: string, inputs: ProgramInputs, cycleName: string, updatedProfile: UserProfile) => {
       withQuotaGuard(() => {
-        saveProfile(updatedProfile);
-        setProfile(updatedProfile);
         const updatedAt = new Date().toISOString();
+        const nextProfile = editedProfile(profile, updatedProfile, updatedAt);
+        saveProfile(nextProfile);
+        setProfile(nextProfile);
         setExerciseMaxes((prev) =>
           mergeMaxEntries(
             prev,
@@ -782,7 +784,7 @@ function AuthenticatedApp() {
         navigate("/history");
       });
     },
-    [withQuotaGuard, navigate, cycleData, history],
+    [withQuotaGuard, navigate, cycleData, history, profile],
   );
 
   const handleBackToHistory = useCallback(() => {
