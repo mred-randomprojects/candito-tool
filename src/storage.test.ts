@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CORRUPT_RECOVERY_PREFIX,
+  LATER_CORRUPT_COPIES,
   clearSafetyCopy,
   loadAppData,
   loadSafetyCopy,
@@ -60,6 +61,16 @@ function freeDay(id: string): FreeTrainingDay {
 
 const recoveryKey = (key: string) => `${CORRUPT_RECOVERY_PREFIX}${key}`;
 
+/** The later copies of `key`, oldest first. */
+function laterCopies(key: string): string[] {
+  const keys: string[] = [];
+  for (let i = 0; i < storage.length; i++) {
+    const candidate = storage.key(i);
+    if (candidate?.startsWith(`${recoveryKey(key)}:`)) keys.push(candidate);
+  }
+  return keys.sort();
+}
+
 let storage: MemoryStorage;
 
 beforeEach(() => {
@@ -90,14 +101,36 @@ describe("loading a list with a broken item", () => {
     expect(storage.getItem(recoveryKey("candito-free-training-days"))).toBe(raw);
   });
 
-  it("keeps only the first corrupt copy of a key", () => {
+  it("keeps the first corrupt copy of a key, and a later different one too", () => {
     const first = JSON.stringify([cycle("c1"), null]);
     storage.setItem("candito-history", first);
     loadHistory();
-    storage.setItem("candito-history", JSON.stringify([cycle("c2"), "junk"]));
+    // The app saved the good part back; months later another item breaks.
+    const second = JSON.stringify([cycle("c1"), cycle("c2"), "junk"]);
+    storage.setItem("candito-history", second);
+    loadHistory();
     loadHistory();
 
     expect(storage.getItem(recoveryKey("candito-history"))).toBe(first);
+    const later = laterCopies("candito-history");
+    expect(later.map((key) => storage.getItem(key))).toEqual([second]);
+  });
+
+  it("keeps the first copy and the newest later ones, within a limit", () => {
+    const values = Array.from({ length: LATER_CORRUPT_COPIES + 3 }, (_, n) =>
+      JSON.stringify([cycle(`c${n}`), `junk ${n}`]),
+    );
+    values.forEach((value, n) => {
+      vi.setSystemTime(new Date(Date.UTC(2026, 9, 1 + n)));
+      storage.setItem("candito-history", value);
+      loadHistory();
+    });
+    vi.useRealTimers();
+
+    expect(storage.getItem(recoveryKey("candito-history"))).toBe(values[0]);
+    expect(laterCopies("candito-history").map((key) => storage.getItem(key))).toEqual(
+      values.slice(-LATER_CORRUPT_COPIES),
+    );
   });
 
   it("stashes a value that is not JSON and falls back to an empty list", () => {

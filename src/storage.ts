@@ -133,18 +133,46 @@ function migrateCycle(cycle: CycleData, fallbackIndex: number): CycleData {
 //
 // The app saves everything back right after it loads, so whatever a loader
 // drops is gone from this device on the next save. Before dropping anything,
-// the raw string is kept once under `candito-corrupt-recovery:<key>`.
+// the raw string is kept: the first time under `candito-corrupt-recovery:<key>`
+// (never replaced), and each later, different time under
+// `candito-corrupt-recovery:<key>:<ISO time>`, keeping the newest few of those
+// (the localStorage quota is shared with every app on the site).
 
 export const CORRUPT_RECOVERY_PREFIX = "candito-corrupt-recovery:";
+
+/** How many later copies of one key are kept, besides the first. */
+export const LATER_CORRUPT_COPIES = 3;
 
 function stashCorrupt(key: string): void {
   try {
     const raw = localStorage.getItem(key);
     if (raw === null) return;
-    const recoveryKey = `${CORRUPT_RECOVERY_PREFIX}${key}`;
-    if (localStorage.getItem(recoveryKey) === null) {
-      localStorage.setItem(recoveryKey, raw);
+    const firstKey = `${CORRUPT_RECOVERY_PREFIX}${key}`;
+    const firstCopy = localStorage.getItem(firstKey);
+    if (firstCopy === null) {
+      localStorage.setItem(firstKey, raw);
+      return;
     }
+    if (firstCopy === raw) return;
+
+    const laterPrefix = `${firstKey}:`;
+    const laterKeys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const candidate = localStorage.key(i);
+      if (candidate !== null && candidate.startsWith(laterPrefix)) laterKeys.push(candidate);
+    }
+    // Loaders run more than once per load: the same value is kept once.
+    if (laterKeys.some((laterKey) => localStorage.getItem(laterKey) === raw)) return;
+
+    const stamp = new Date().toISOString();
+    let stashKey = `${laterPrefix}${stamp}`;
+    for (let n = 2; localStorage.getItem(stashKey) !== null; n++) {
+      stashKey = `${laterPrefix}${stamp}#${n}`;
+    }
+    localStorage.setItem(stashKey, raw);
+    // ISO times sort by time: drop the oldest beyond the limit.
+    const stale = laterKeys.sort().slice(0, Math.max(0, laterKeys.length + 1 - LATER_CORRUPT_COPIES));
+    for (const staleKey of stale) localStorage.removeItem(staleKey);
   } catch {
     // Full or blocked: nothing more to do.
   }
