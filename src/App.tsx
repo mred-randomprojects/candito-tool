@@ -35,6 +35,7 @@ import {
 } from "./storage";
 import { nothingToRestore, restoreFromBackup } from "./backup";
 import { describeDataLoss, detectDataLoss } from "./dataLoss";
+import { safetyCopyAfterMerge } from "./safetyCopy";
 import { cloudDocWarning } from "./cloudDocSize";
 import {
   buildManualMaxEntriesForInputs,
@@ -271,15 +272,17 @@ function AuthenticatedApp() {
 
   // Every merge the cloud imposes on this device comes through here. When it
   // takes something away (a delete on another device, a wipe by a bad write),
-  // the data from just before is kept as a safety copy that can be restored.
-  // An existing copy is kept: it is the older, fuller one.
+  // the data from just before is kept as a safety copy that can be restored,
+  // together with anything an earlier copy still holds.
   const applyCloudData = useCallback(
     (next: AppData): boolean => {
-      const before = appDataRef.current;
-      if (safetyCopyRef.current == null && detectDataLoss(before, next) != null) {
-        const copy = { savedAt: new Date().toISOString(), data: before };
-        setSafetyCopy({ ...copy, persisted: saveSafetyCopy(copy) });
-      }
+      const copy = safetyCopyAfterMerge(
+        safetyCopyRef.current,
+        appDataRef.current,
+        next,
+        new Date().toISOString(),
+      );
+      if (copy != null) setSafetyCopy({ ...copy, persisted: saveSafetyCopy(copy) });
       return saveAndApplyAppData(next);
     },
     [saveAndApplyAppData, setSafetyCopy],

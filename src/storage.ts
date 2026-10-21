@@ -408,7 +408,8 @@ export function saveAppData(data: AppData): void {
 //
 // This device's data as it was right before a cloud merge took something
 // away from it (a delete on another device, or a bad write wiping the
-// document). One copy, kept until the lifter restores or dismisses it.
+// document). One copy, kept until the lifter restores or dismisses it; a
+// later loss is added to it (see safetyCopy.ts).
 
 export const SAFETY_COPY_KEY = "candito-safety-copy";
 
