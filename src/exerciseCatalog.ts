@@ -346,7 +346,21 @@ export function preferredUnitFromData(data: AppData): WeightUnit {
 export function compareMaxEntriesDesc(a: ExerciseMaxEntry, b: ExerciseMaxEntry): number {
   const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
   if (dateDiff !== 0) return dateDiff;
-  return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  const createdDiff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  if (createdDiff !== 0) return createdDiff;
+  return compareIds(a.id, b.id);
+}
+
+/**
+ * Last tie-break of every synced list: the id. Without it, entries with the
+ * same date kept the order each device happened to build, two devices could
+ * hold the same data in different orders, and each one's cloud save undid the
+ * other's (see cloudSyncPlan.ts).
+ */
+export function compareIds(a: string, b: string): number {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
 }
 
 /** Newest free-training day first: by date, then by when it was created. */
@@ -356,5 +370,7 @@ export function compareFreeTrainingDaysDesc(
 ): number {
   const dateDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
   if (dateDiff !== 0) return dateDiff;
-  return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  const createdDiff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  if (createdDiff !== 0) return createdDiff;
+  return compareIds(a.id, b.id);
 }

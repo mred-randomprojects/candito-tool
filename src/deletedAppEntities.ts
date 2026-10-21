@@ -193,7 +193,12 @@ function mergeByKey<T extends { deletedAt: string }>(
     }
   }
 
-  return [...byKey.values()];
+  // Sorted by key, so the result does not depend on which side is local: two
+  // devices holding the same tombstones in different orders otherwise
+  // rewrote the cloud document back and forth for as long as both were open.
+  return [...byKey.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([, entry]) => entry);
 }
 
 function upsertByKey<T>(

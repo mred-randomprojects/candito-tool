@@ -4,8 +4,8 @@ import { planCloudSave, planCloudSnapshot } from "./cloudSyncPlan";
 import { mergeAppData } from "./mergeAppData";
 import { mergeForCloudSave } from "./cloudMerge";
 import { appDataFromRaw } from "./appDataShape";
-import { payloadFromAppData } from "./cloudPayload";
 import { ensureExerciseData } from "./exerciseCatalog";
+import { ReorderingDoc, asJson, seeded, shuffleKeys } from "./testing/fakeCloudDoc";
 import type { AppData, CycleData, WorkoutLog } from "./types";
 
 function setLog(reps: number | null, weight: number | null) {
@@ -72,38 +72,6 @@ function sample(): AppData {
     ],
     deletedCycles: [{ cycleId: "c0", deletedAt: "2026-04-01T00:00:00.000Z" }],
   });
-}
-
-type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
-
-/** A small seeded PRNG, so a failure reproduces. */
-function seeded(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** The same data with every object's keys in a different order. */
-function shuffleKeys(value: Json, random: () => number): Json {
-  if (Array.isArray(value)) return value.map((item) => shuffleKeys(item, random));
-  if (value === null || typeof value !== "object") return value;
-  const keys = Object.keys(value);
-  for (let i = keys.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [keys[i], keys[j]] = [keys[j], keys[i]];
-  }
-  const shuffled: { [key: string]: Json } = {};
-  for (const key of keys) shuffled[key] = shuffleKeys(value[key], random);
-  return shuffled;
-}
-
-function asJson(value: unknown): Json {
-  return JSON.parse(JSON.stringify(value)) as Json;
 }
 
 function reorderedCopy(data: AppData, seed: number): AppData {
@@ -203,25 +171,6 @@ describe("planCloudSnapshot", () => {
  * saw Firestore's reordered map keys as a change.
  */
 
-/** A Firestore document that hands map keys back in a new order on every read. */
-class ReorderingDoc {
-  private raw: Json = null;
-  private readonly random = seeded(42);
-  writes = 0;
-
-  read(): AppData | null {
-    if (this.raw === null) return null;
-    return appDataFromRaw(shuffleKeys(this.raw, this.random) as Record<string, unknown>);
-  }
-
-  write(data: AppData): void {
-    const { updatedAt: _serverTimestamp, ...fields } = payloadFromAppData(data);
-    void _serverTimestamp;
-    this.raw = asJson(fields);
-    this.writes += 1;
-  }
-}
-
 interface SyncRules {
   /** Whether the cloud's copy changes this device's data. */
   changesLocal: (local: AppData, merged: AppData) => boolean;
@@ -305,6 +254,61 @@ describe("cloud sync against a document that reorders its map keys", () => {
     expect(run.writes).toBeLessThanOrEqual(2);
     expect(sameContent(run.devices[0], run.devices[1])).toBe(true);
     expect(run.devices[1].currentCycle?.workoutLogs["w1-d0"]?.notes).toBe("phone");
+  });
+
+  it("settles when two devices each deleted something offline", () => {
+    // Each device ends up with both tombstones, but in the order it learned
+    // them. The merge used to keep that order, so each device's save put its
+    // own order back and the other's snapshot answered with a save: a write
+    // loop that never stopped.
+    const phone = sample();
+    phone.deletedCycles = [
+      ...phone.deletedCycles,
+      { cycleId: "deleted-on-phone", deletedAt: "2026-06-20T10:00:00.000Z" },
+    ];
+    phone.deletedDateOverrides = [
+      { cycleId: "c2", overrideKey: "w1-d0", deletedAt: "2026-06-20T10:00:00.000Z" },
+    ];
+    const laptop = sample();
+    laptop.deletedCycles = [
+      { cycleId: "deleted-on-laptop", deletedAt: "2026-06-20T09:00:00.000Z" },
+      ...laptop.deletedCycles,
+    ];
+    laptop.deletedDateOverrides = [
+      { cycleId: "c2", overrideKey: "w2-d0", deletedAt: "2026-06-20T09:00:00.000Z" },
+    ];
+
+    const run = simulate(currentRules, [phone, laptop]);
+
+    expect(run.settled).toBe(true);
+    expect(run.writes).toBeLessThanOrEqual(2);
+    expect(sameContent(run.devices[0], run.devices[1])).toBe(true);
+    expect(run.devices[0].deletedCycles.map((entry) => entry.cycleId).sort()).toEqual([
+      "c0",
+      "deleted-on-laptop",
+      "deleted-on-phone",
+    ]);
+  });
+
+  it("writes nothing when the cloud holds the same 1RM entries and tombstones in another order", () => {
+    const local = sample();
+    local.exerciseMaxes = [
+      { id: "m-squat", exerciseId: "squat", value: 140, unit: "kg", date: "2026-06-01", source: "manual", createdAt: "2026-06-01T09:00:00.000Z" },
+      { id: "m-bench", exerciseId: "bench-press", value: 100, unit: "kg", date: "2026-06-01", source: "manual", createdAt: "2026-06-01T09:00:00.000Z" },
+    ];
+    local.deletedFreeTrainingDays = [
+      { dayId: "z", deletedAt: "2026-06-01T00:00:00.000Z" },
+      { dayId: "a", deletedAt: "2026-06-02T00:00:00.000Z" },
+    ];
+    const cloud: AppData = {
+      ...local,
+      exerciseMaxes: [...local.exerciseMaxes].reverse(),
+      deletedFreeTrainingDays: [...local.deletedFreeTrainingDays].reverse(),
+    };
+
+    expect(planCloudSave(local, cloud).write).toBe(false);
+    expect(planCloudSave(cloud, local).write).toBe(false);
+    expect(planCloudSnapshot(local, cloud).upload).toBe(false);
   });
 
   it("writes only the first document when every device holds the same data", () => {

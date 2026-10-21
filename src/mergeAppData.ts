@@ -12,6 +12,7 @@ import type {
 } from "./types";
 import {
   compareFreeTrainingDaysDesc,
+  compareIds,
   compareMaxEntriesDesc,
   ensureExerciseData,
 } from "./exerciseCatalog";
@@ -167,7 +168,8 @@ function mergeHistory(
 
   return [...merged.values()].sort(
     (a, b) =>
-      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() ||
+      compareIds(a.id, b.id),
   );
 }
 
