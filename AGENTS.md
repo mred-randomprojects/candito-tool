@@ -21,7 +21,7 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 - A session is a `FreeTrainingDay` with a `gym` field (`GymSessionLog` in `types.ts`), so it syncs
   and merges like any free-training day; no new top-level `AppData` field, no rules change.
 - `gym.queue` is the order still to do (first = current). `gym.slots[slotId]` keeps the choice
-  (primary/alternative), the exercise id, the status and the target with its reason.
+  (primary/alternative/custom), the exercise id, the status and the target with its reason.
   `exerciseLogs` are appended in the order exercises were actually done.
 - `gym.events` (start, alternative, primary, later, now, skip, done, finish, reopen, with times)
   is the record of what was busy and what was reordered: read it to learn which stations
@@ -31,6 +31,16 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
   reps (+1 rep per set up to target + 2, then +increment), ladder (B pull-ups 5×3 → 5×5),
   fixed. The original and its alternative keep separate histories (different exercise ids).
 - Every decision in a session (set logged or corrected, alternative, later, skip, done, finish) goes through `act` in `GymSessionPage`, which keeps the previous day for the «Deshacer» bar (20 steps, lost when leaving the screen). Skipped and done exercises also stay in the list with «Hacer ahora», «Volver a la lista», «Corregir». Weight and reps are `NumberField`s: free text committed on blur or Enter, so «72,5» types fine.
+- **Another exercise** (choice `custom`, name in `customName`): `movementFor(slot, "custom", name)`
+  builds a movement from the slot's primary (same reps, rest and progression; a ladder becomes reps;
+  no start weight). Always get a slot's movement with `movementOf(slot, log)`, which reads the name.
+  `chooseMovement(..., { moveSets: true })` moves the sets already logged in the slot to the new
+  exercise (they were logged under the wrong one); without it they stay where they were.
+- **Green or amber:** `setMeetsTarget` / `slotOutcome` compare logged sets with the target's reps
+  and weight; the sets, the session map (`SessionMap`, top of the step screen), the lists and the
+  summary go amber when short of it.
+- **Screen stays on** during a session (`useWakeLock`, Screen Wake Lock API; iPhone home-screen
+  apps need iOS 18.4+). `navigator.vibrate` does nothing on iPhone: the timer's end only shows.
 - Exercises are matched to the catalog by normalized name (`resolveMovementExercise`), and
   created when missing.
 - The plan mirrors Max's Diary `Personal/Training/plan-gym.md` section 5: change both

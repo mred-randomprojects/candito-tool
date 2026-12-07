@@ -108,7 +108,7 @@ export function HistoryPage({ freeTrainingDays, exercises, onOpen, onDelete, onA
               {week.days.map((day) => {
                 const gym = gymLogOf(day);
                 const lines = exerciseLines(day, exercises);
-                const alternatives = gym == null ? 0 : Object.values(gym.slots).filter((slot) => slot.choice === "alternative").length;
+                const alternatives = gym == null ? 0 : Object.values(gym.slots).filter((slot) => slot.choice !== "primary").length;
                 return (
                   <li key={day.id} className="flex overflow-hidden rounded-xl border bg-card">
                     <button type="button" onClick={() => onOpen(day)} className="flex flex-1 gap-3 p-3 text-left">
@@ -143,7 +143,7 @@ export function HistoryPage({ freeTrainingDays, exercises, onOpen, onDelete, onA
                         )}
                         {alternatives > 0 && (
                           <span className="mt-1 block text-xs text-muted-foreground">
-                            {alternatives} con alternativa
+                            {alternatives} {alternatives === 1 ? "cambiado" : "cambiados"} por otro ejercicio
                           </span>
                         )}
                       </span>

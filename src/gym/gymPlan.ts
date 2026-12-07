@@ -1,11 +1,11 @@
-import type { ExerciseCategory, GymLetter } from "../types";
+import type { ExerciseCategory, GymChoice, GymLetter } from "../types";
 
 /**
  * The A/B gym plan. Source of truth for the plan itself: Max's Diary,
  * Personal/Training/plan-gym.md (section 5). Change both together, and bump
  * GYM_PLAN_VERSION so old sessions still say which plan they followed.
  */
-export const GYM_PLAN_VERSION = "2026-12-07";
+export const GYM_PLAN_VERSION = "2026-12-07.2";
 
 export const WEEKLY_TARGET = 3;
 
@@ -58,6 +58,7 @@ export interface GymSessionPlan {
   slots: GymSlot[];
 }
 
+/** The dumbbells at Max's gym go 2 kg at a time (6 → 8, 7 dic 2026). They are only upstairs. */
 const DUMBBELL_STEP = 2;
 
 export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
@@ -167,14 +168,14 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
           category: "upper",
           floor: "arriba",
           reps: [3, 3, 3, 3, 3],
-          restSeconds: 120,
+          restSeconds: 90,
           startWeight: 0,
           increment: 0,
           progression: "fixed",
-          cue: "Tranquilas, lejos del fallo: es práctica.",
+          cue: "Tranquilas, lejos del fallo: es práctica. Sirve la barra de un rack de sentadilla, abajo.",
         },
         alternative: null,
-        ifBusy: "Zona llena: se saltea.",
+        ifBusy: "Zona llena: la barra de un rack de sentadilla, abajo. Si no hay, se saltea.",
       },
       {
         id: "A6",
@@ -187,7 +188,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
           weightNote: "por mano",
           restSeconds: 90,
           startWeight: null,
-          increment: 1,
+          increment: DUMBBELL_STEP,
           progression: "reps",
         },
         alternative: null,
@@ -256,35 +257,6 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
       {
         id: "B3",
         primary: {
-          name: "Sentadilla búlgara",
-          label: "Sentadilla búlgara",
-          category: "lower",
-          floor: "abajo",
-          reps: [8, 8, 8],
-          repsNote: "por pierna",
-          weightNote: "por mano",
-          restSeconds: 120,
-          startWeight: 5,
-          increment: DUMBBELL_STEP,
-          progression: "reps",
-        },
-        alternative: {
-          name: "Zancada atrás",
-          label: "Zancada atrás con mancuernas",
-          category: "lower",
-          floor: "arriba",
-          reps: [8, 8, 8],
-          repsNote: "por pierna",
-          weightNote: "por mano",
-          restSeconds: 120,
-          startWeight: null,
-          increment: DUMBBELL_STEP,
-          progression: "reps",
-        },
-      },
-      {
-        id: "B4",
-        primary: {
           name: "Copenhague",
           label: "Plancha Copenhague, palanca corta",
           category: "accessory",
@@ -309,6 +281,35 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
         },
       },
       {
+        id: "B4",
+        primary: {
+          name: "Sentadilla búlgara",
+          label: "Sentadilla búlgara",
+          category: "lower",
+          floor: "arriba",
+          reps: [8, 8, 8],
+          repsNote: "por pierna",
+          weightNote: "por mano",
+          restSeconds: 120,
+          startWeight: 5,
+          increment: DUMBBELL_STEP,
+          progression: "reps",
+        },
+        alternative: {
+          name: "Zancada atrás",
+          label: "Zancada atrás con mancuernas",
+          category: "lower",
+          floor: "arriba",
+          reps: [8, 8, 8],
+          repsNote: "por pierna",
+          weightNote: "por mano",
+          restSeconds: 120,
+          startWeight: null,
+          increment: DUMBBELL_STEP,
+          progression: "reps",
+        },
+      },
+      {
         id: "B5",
         primary: {
           name: "Dominadas",
@@ -323,7 +324,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
           cue: "Cada sesión B, +1 rep en una serie hasta 5×5; ahí +2,5 kg y vuelta a 5×3.",
         },
         alternative: null,
-        ifBusy: "Tocá «Más tarde», hacé el curl y volvé. Si sigue llena, se saltea.",
+        ifBusy: "Probá la barra de un rack de sentadilla, abajo. Si no, «Más tarde», hacé el curl y volvé; si sigue llena, se saltea.",
       },
       {
         id: "B6",
@@ -356,7 +357,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
 };
 
 export const WARM_UP_TEXT =
-  "Cuello: mentón atrás 10×3 s; empuje suave con la mano adelante, atrás y a cada costado, 10 s. Tibialis contra la pared 2×20.";
+  "Cuello: mentón atrás 10×3 s; empuje suave con la mano adelante, atrás y a cada costado, 10 s. Tibialis contra la pared 2×20. Aductores antes del ejercicio 1: 10 balanceos de pierna al costado y 5 sentadillas cosacas cortas por lado, sin dolor.";
 
 export const SESSION_RULES = [
   "Sesión mínima: calentamiento + 1 y 2. Cuenta.",
@@ -370,11 +371,30 @@ export function slotById(letter: GymLetter, slotId: string): GymSlot | null {
 
 export function movementFor(
   slot: GymSlot,
-  choice: "primary" | "alternative",
+  choice: GymChoice,
+  customName?: string,
 ): GymMovement {
+  if (choice === "custom" && customName != null && customName.trim() !== "") {
+    // Anything the lifter picked instead: same goal and rest as the slot, weight picked the first time.
+    return {
+      ...slot.primary,
+      name: customName.trim(),
+      label: customName.trim(),
+      startWeight: null,
+      barbell: false,
+      cue: undefined,
+      weightNote: undefined,
+      progression: slot.primary.progression === "ladder" ? "reps" : slot.primary.progression,
+    };
+  }
   return choice === "alternative" && slot.alternative != null
     ? slot.alternative
     : slot.primary;
+}
+
+/** The movement a slot is using right now. */
+export function movementOf(slot: GymSlot, log: { choice: GymChoice; customName?: string }): GymMovement {
+  return movementFor(slot, log.choice, log.customName);
 }
 
 export function otherLetter(letter: GymLetter): GymLetter {

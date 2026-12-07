@@ -3,6 +3,7 @@ import type {
   ExerciseDefinition,
   FreeTrainingDay,
   FreeTrainingExerciseLog,
+  GymChoice,
   GymEventKind,
   GymLetter,
   GymSessionLog,
@@ -461,37 +462,95 @@ export function setsForSlot(day: FreeTrainingDay, slotId: string): { weight: num
   return log == null ? [] : completeSets(log);
 }
 
-/** Switch a slot to its alternative or back; sets already logged stay with their exercise. */
+/**
+ * Switch a slot to its alternative, back to the original, or to any other
+ * exercise (choice "custom" with its name). The sets already logged in this
+ * slot stay with the exercise they were logged under, unless `moveSets`: then
+ * they move to the new one (they were logged under the wrong exercise).
+ */
 export function chooseMovement(
   day: FreeTrainingDay,
   slotId: string,
-  choice: "primary" | "alternative",
+  choice: GymChoice,
   days: FreeTrainingDay[],
   exercises: Record<string, ExerciseDefinition>,
   now: string,
+  options: { customName?: string; moveSets?: boolean } = {},
 ): { day: FreeTrainingDay; newExercises: ExerciseDefinition[] } {
   const gym = gymLogOf(day);
   const planSlot = gym == null ? null : slotById(gym.letter, slotId);
-  if (gym == null || planSlot == null || (choice === "alternative" && planSlot.alternative == null)) {
+  const current = gym?.slots[slotId];
+  const customName = options.customName?.trim();
+  if (
+    gym == null ||
+    planSlot == null ||
+    current == null ||
+    (choice === "alternative" && planSlot.alternative == null) ||
+    (choice === "custom" && (customName == null || customName === ""))
+  ) {
     return { day, newExercises: [] };
   }
-  const movement = movementFor(planSlot, choice);
+  const movement = movementFor(planSlot, choice, customName);
   const { exercise, created } = resolveMovementExercise(movement, exercises, now);
   const target = computeTarget(movement, exercise.id, days, day.id, {
     letter: gym.letter,
     slotId,
   });
-  const updated = withGym(day, (current) => ({
-    ...current,
-    slots: setSlot(current, slotId, {
-      choice,
-      exerciseId: exercise.id,
-      target,
-      weight: target.weight,
+
+  let exerciseLogs = day.exerciseLogs;
+  let weight = target.weight;
+  if (options.moveSets && exercise.id !== current.exerciseId) {
+    const moving = day.exerciseLogs.find((log) => log.exerciseId === current.exerciseId);
+    if (moving != null && moving.setLogs.length > 0) {
+      const into = day.exerciseLogs.find((log) => log.exerciseId === exercise.id);
+      exerciseLogs = day.exerciseLogs
+        .filter((log) => log.exerciseId !== current.exerciseId)
+        .map((log) => (log.exerciseId === exercise.id ? { ...log, setLogs: [...log.setLogs, ...moving.setLogs] } : log));
+      if (into == null) exerciseLogs = [...exerciseLogs, { ...moving, exerciseId: exercise.id }];
+      // The weight of the last set moved is the best guess for the rest of the sets.
+      weight = moving.setLogs[moving.setLogs.length - 1]?.actualWeight ?? current.weight ?? target.weight;
+    }
+  }
+
+  const updated = withGym(
+    day,
+    (log) => ({
+      ...log,
+      slots: setSlot(log, slotId, {
+        choice,
+        customName: choice === "custom" ? customName : undefined,
+        exerciseId: exercise.id,
+        target,
+        weight,
+      }),
+      events: event(log, choice, now, slotId),
     }),
-    events: event(current, choice, now, slotId),
-  }));
+    { exerciseLogs },
+  );
   return { day: updated, newExercises: created ? [exercise] : [] };
+}
+
+/**
+ * How a slot went against its target: "met" (every set at or above the
+ * target's reps and weight), "under" (something logged, but less than the
+ * target), "none" (nothing logged).
+ */
+export function slotOutcome(day: FreeTrainingDay, slotId: string): "met" | "under" | "none" {
+  const slot = gymLogOf(day)?.slots[slotId];
+  const sets = setsForSlot(day, slotId);
+  if (slot == null || sets.length === 0) return "none";
+  return slot.target.reps.every((_, index) => setMeetsTarget(slot.target, sets[index], index)) ? "met" : "under";
+}
+
+/** Whether one logged set reached the target's reps (and weight, when there is one) for its position. */
+export function setMeetsTarget(
+  target: GymTarget,
+  set: { weight: number; reps: number } | undefined,
+  index: number,
+): boolean {
+  if (set == null) return false;
+  const reps = target.reps[index] ?? target.reps[target.reps.length - 1] ?? 0;
+  return set.reps >= reps && (target.weight == null || set.weight >= target.weight);
 }
 
 export function doLater(day: FreeTrainingDay, slotId: string, now: string): FreeTrainingDay {

@@ -19,6 +19,7 @@ import {
   setsForSlot,
   updateSet,
   backToList,
+  slotOutcome,
 } from "./gymSession";
 import type { GymLetter } from "../types";
 
@@ -199,5 +200,50 @@ describe("corrections", () => {
     const gym = gymLogOf(day)!;
     expect(gym.slots.A2.status).toBe("pending");
     expect(gym.queue[gym.queue.length - 1]).toBe("A2");
+  });
+});
+
+describe("another exercise and outcomes", () => {
+  it("switches to any exercise by name, moving the sets logged under the wrong one", () => {
+    let { day } = newSession("A", [], "2026-12-07");
+    day = startSession(day, NOW);
+    day = logSet(day, "A2", { weight: 50, reps: 6 });
+    day = logSet(day, "A2", { weight: 50, reps: 8 });
+    const moved = chooseMovement(day, "A2", "custom", [], {}, NOW, {
+      customName: "Press inclinado con barra",
+      moveSets: true,
+    });
+    const slot = gymLogOf(moved.day)!.slots.A2;
+    expect(slot.choice).toBe("custom");
+    expect(slot.customName).toBe("Press inclinado con barra");
+    expect(slot.weight).toBe(50);
+    expect(slot.target.weight).toBeNull();
+    expect(moved.newExercises.map((e) => e.name)).toEqual(["Press inclinado con barra"]);
+    expect(setsForSlot(moved.day, "A2")).toEqual([
+      { weight: 50, reps: 6 },
+      { weight: 50, reps: 8 },
+    ]);
+    expect(moved.day.exerciseLogs.some((log) => log.exerciseId === gymLogOf(day)!.slots.A2.exerciseId)).toBe(false);
+
+    const kept = chooseMovement(day, "A2", "custom", [], {}, NOW, { customName: "Press inclinado con barra" });
+    expect(setsForSlot(kept.day, "A2")).toEqual([]);
+    expect(kept.day.exerciseLogs).toHaveLength(1);
+  });
+
+  it("an empty custom name changes nothing", () => {
+    const { day } = newSession("A", [], "2026-12-07");
+    expect(chooseMovement(day, "A2", "custom", [], {}, NOW, { customName: "  " }).day).toBe(day);
+  });
+
+  it("tells met from under the target", () => {
+    let { day } = newSession("A", [], "2026-12-07");
+    day = startSession(day, NOW);
+    expect(slotOutcome(day, "A1")).toBe("none");
+    for (const reps of [6, 6, 6]) day = logSet(day, "A1", { weight: 70, reps });
+    expect(slotOutcome(day, "A1")).toBe("met");
+    day = updateSet(day, "A1", 2, { weight: 70, reps: 5 });
+    expect(slotOutcome(day, "A1")).toBe("under");
+    for (const reps of [8, 8, 8]) day = logSet(day, "A2", { weight: 50, reps });
+    expect(slotOutcome(day, "A2")).toBe("under");
   });
 });

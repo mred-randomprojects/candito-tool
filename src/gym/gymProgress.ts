@@ -1,6 +1,6 @@
 import { format, parseISO, startOfWeek } from "date-fns";
 import type { FreeTrainingDay } from "../types";
-import { GYM_PLANS, movementFor, slotById } from "./gymPlan";
+import { GYM_PLANS, movementOf, slotById } from "./gymPlan";
 import { formatWeight } from "../trainingText";
 import { gymLogOf } from "./gymSession";
 
@@ -78,7 +78,7 @@ export function exerciseProgress(days: FreeTrainingDay[]): ExerciseProgress[] {
       );
       if (sets.length === 0) continue;
       const entry = byExercise.get(slotLog.exerciseId) ?? {
-        label: movementFor(slot, slotLog.choice).label,
+        label: movementOf(slot, slotLog).label,
         sessions: [],
       };
       entry.sessions.push({ dayId: day.id, date: day.date, sets });

@@ -5,6 +5,7 @@ import {
   Check,
   ChevronRight,
   Minus,
+  PenLine,
   Plus,
   Repeat,
   SkipForward,
@@ -12,13 +13,14 @@ import {
   Trash2,
   Undo2,
 } from "lucide-react";
-import type { ExerciseDefinition, FreeTrainingDay, GymLetter, GymSessionLog } from "../types";
+import type { ExerciseDefinition, FreeTrainingDay, GymChoice, GymLetter, GymSessionLog } from "../types";
 import {
   GYM_PLANS,
   SESSION_RULES,
   WARM_UP_TEXT,
   WEEKLY_TARGET,
   movementFor,
+  movementOf,
   slotById,
   type GymSlot,
 } from "../gym/gymPlan";
@@ -38,8 +40,10 @@ import {
   reopenSession,
   restText,
   sessionsThisWeek,
+  setMeetsTarget,
   setWorkingWeight,
   setsForSlot,
+  slotOutcome,
   skipSlot,
   startSession,
   targetText,
@@ -225,6 +229,7 @@ export function GymSessionPage(props: GymSessionPageProps) {
           ? "summary"
           : "step";
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
+  useWakeLock(screen === "step");
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [screen]);
@@ -315,7 +320,7 @@ function Overview({ day, gym, act, onDelete, onBack }: ScreenProps) {
         {GYM_PLANS[gym.letter].slots.map((slot, index) => {
           const log = gym.slots[slot.id];
           if (log == null) return null;
-          const movement = movementFor(slot, log.choice);
+          const movement = movementOf(slot, log);
           return (
             <li key={slot.id} className="rounded-xl border p-3">
               <div className="flex items-center justify-between gap-2">
@@ -345,6 +350,38 @@ function Overview({ day, gym, act, onDelete, onBack }: ScreenProps) {
       <DeleteButton day={day} onDelete={onDelete} />
     </div>
   );
+}
+
+/**
+ * Keeps the screen on while a session is in progress, so the rest timer is
+ * there when you look at the phone (iPhone home-screen apps need iOS 18.4+).
+ * The lock drops when the app is hidden; it is asked for again on return.
+ */
+function useWakeLock(active: boolean) {
+  useEffect(() => {
+    if (!active || !("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let cancelled = false;
+    const request = () => {
+      if (document.visibilityState !== "visible" || (lock != null && !lock.released)) return;
+      navigator.wakeLock
+        .request("screen")
+        .then((sentinel) => {
+          if (cancelled) void sentinel.release();
+          else lock = sentinel;
+        })
+        .catch(() => {
+          // Low battery mode or an unsupported browser: the screen just locks as usual.
+        });
+    };
+    request();
+    document.addEventListener("visibilitychange", request);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", request);
+      void lock?.release();
+    };
+  }, [active]);
 }
 
 function useRestTimer() {
@@ -385,11 +422,14 @@ function setText(set: { weight: number; reps: number }): string {
 function LoggedSet({
   index,
   set,
+  met,
   onSave,
   onRemove,
 }: {
   index: number;
   set: { weight: number; reps: number };
+  /** Reached the target's reps and weight: green. Short of it: amber. */
+  met: boolean;
   onSave: (set: { weight: number; reps: number }) => void;
   onRemove: () => void;
 }) {
@@ -399,13 +439,19 @@ function LoggedSet({
       <button
         type="button"
         onClick={() => setEditing(true)}
-        className="flex w-full items-center justify-between rounded-lg bg-green-600/15 px-3 py-3 text-left"
+        className={cn(
+          "flex w-full items-center justify-between rounded-lg px-3 py-3 text-left",
+          met ? "bg-green-600/15" : "bg-amber-500/15",
+        )}
         aria-label={`Corregir serie ${index + 1}`}
       >
-        <span>Serie {index + 1}</span>
+        <span>
+          Serie {index + 1}
+          {!met && <span className="ml-2 text-xs text-amber-500">debajo de la meta</span>}
+        </span>
         <span className="flex items-center gap-2 font-semibold">
           {setText(set)}
-          <Check className="h-5 w-5 text-green-600" />
+          <Check className={cn("h-5 w-5", met ? "text-green-600" : "text-amber-500")} />
         </span>
       </button>
     );
@@ -428,15 +474,151 @@ function LoggedSet({
   );
 }
 
+type SwitchState = { choice: GymChoice; customName?: string; step: "name" | "confirm" };
+
+/** Picking another exercise by name, and, when sets were already logged, where those sets belong. */
+function SwitchPanel({
+  state,
+  current,
+  setCount,
+  suggestions,
+  targetLabel,
+  onName,
+  onConfirm,
+  onCancel,
+}: {
+  state: SwitchState;
+  current: string;
+  setCount: number;
+  suggestions: string[];
+  targetLabel: (choice: GymChoice, customName?: string) => string;
+  onName: (name: string) => void;
+  onConfirm: (moveSets: boolean) => void;
+  onCancel: () => void;
+}) {
+  const [text, setText] = useState(state.customName ?? "");
+  if (state.step === "name") {
+    const submit = () => {
+      if (text.trim() !== "") onName(text.trim());
+    };
+    return (
+      <div className="space-y-2 rounded-xl border p-3">
+        <label className="block text-sm font-medium" htmlFor="other-exercise">
+          ¿Qué hacés en lugar de {current.toLowerCase()}?
+        </label>
+        <input
+          id="other-exercise"
+          list="other-exercise-names"
+          value={text}
+          autoFocus
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") submit();
+          }}
+          placeholder="Press inclinado con barra"
+          className="w-full rounded-lg border bg-background px-3 py-2"
+        />
+        <datalist id="other-exercise-names">
+          {[...new Set(suggestions)].sort().map((suggestion) => (
+            <option key={suggestion} value={suggestion} />
+          ))}
+        </datalist>
+        <p className="text-xs text-muted-foreground">
+          Con el mismo nombre que la vez pasada, sigue su progresión; si es nuevo, la primera vez elegís el peso.
+        </p>
+        <div className="flex gap-2">
+          <Button className="flex-1" disabled={text.trim() === ""} onClick={submit}>
+            Usar este
+          </Button>
+          <Button variant="ghost" onClick={onCancel}>
+            Cancelar
+          </Button>
+        </div>
+      </div>
+    );
+  }
+  const target = targetLabel(state.choice, state.customName);
+  return (
+    <div className="space-y-2 rounded-xl border border-amber-500/60 p-3">
+      <p className="text-sm">
+        Ya anotaste {setCount} {setCount === 1 ? "serie" : "series"} en {current}. ¿Eran de {target}?
+      </p>
+      <Button className="h-auto w-full whitespace-normal py-2" onClick={() => onConfirm(true)}>
+        Sí, pasarlas
+      </Button>
+      <Button variant="outline" className="h-auto w-full whitespace-normal py-2" onClick={() => onConfirm(false)}>
+        No, dejarlas donde están
+      </Button>
+      <Button variant="ghost" className="w-full" onClick={onCancel}>
+        Cancelar
+      </Button>
+    </div>
+  );
+}
+
+/** Every exercise of the session at a glance: what's done (green, amber if short), skipped, left, and which one is now. */
+function SessionMap({
+  day,
+  gym,
+  current,
+  onPick,
+}: {
+  day: FreeTrainingDay;
+  gym: GymSessionLog;
+  current: string | null;
+  onPick: (slotId: string, label: string) => void;
+}) {
+  return (
+    <ol className="grid grid-cols-3 gap-1.5">
+      {GYM_PLANS[gym.letter].slots.map((slot, index) => {
+        const log = gym.slots[slot.id];
+        if (log == null) return null;
+        const label = movementOf(slot, log).label.split(/[(,]/)[0].trim();
+        const outcome = slotOutcome(day, slot.id);
+        const isCurrent = slot.id === current;
+        const state =
+          isCurrent ? "ahora" : log.status === "done" ? (outcome === "met" ? "hecho" : "por debajo") : log.status === "skipped" ? "salteado" : outcome === "none" ? "falta" : "a medias";
+        return (
+          <li key={slot.id}>
+            <button
+              type="button"
+              disabled={isCurrent}
+              onClick={() => onPick(slot.id, label)}
+              aria-label={`${index + 1}. ${label}: ${state}`}
+              className={cn(
+                "flex h-full w-full flex-col items-start rounded-lg border px-2 py-1.5 text-left",
+                isCurrent && "border-2 border-primary",
+                !isCurrent && log.status === "done" && outcome === "met" && "border-green-600/40 bg-green-600/15",
+                !isCurrent && (outcome === "under" || (log.status !== "done" && outcome !== "none")) && "border-amber-500/40 bg-amber-500/15",
+                !isCurrent && log.status === "skipped" && outcome === "none" && "opacity-50",
+              )}
+            >
+              <span className="flex w-full items-center justify-between text-[11px] text-muted-foreground">
+                <span>{index + 1}</span>
+                <span className={cn(state === "hecho" && "text-green-500", (state === "por debajo" || state === "a medias") && "text-amber-500", state === "ahora" && "font-semibold text-primary")}>
+                  {state}
+                </span>
+              </span>
+              <span className={cn("line-clamp-2 text-xs leading-tight", log.status === "skipped" && "line-through")}>{label}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExercises, onDelete, onBack }: ScreenProps) {
   const slotId = gym.queue[0];
   const planSlot = slotById(gym.letter, slotId);
   const log = gym.slots[slotId];
   const timer = useRestTimer();
   const [repsDraft, setRepsDraft] = useState<Record<number, number>>({});
+  const [switching, setSwitching] = useState<SwitchState | null>(null);
   useEffect(() => {
     setRepsDraft({});
-  }, [slotId, log?.choice]);
+    setSwitching(null);
+  }, [slotId, log?.choice, log?.customName]);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [slotId]);
@@ -445,7 +627,7 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
   const order = useMemo(() => GYM_PLANS[gym.letter].slots.map((slot) => slot.id), [gym.letter]);
   if (planSlot == null || log == null) return null;
 
-  const movement = movementFor(planSlot, log.choice);
+  const movement = movementOf(planSlot, log);
   const now = () => new Date().toISOString();
   const position = order.indexOf(slotId) + 1;
   const doneCount = Object.values(gym.slots).filter((slot) => slot.status === "done").length;
@@ -456,10 +638,18 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
   const name = movement.label;
   const plan = planSlot;
 
-  function switchTo(choice: "primary" | "alternative") {
-    const result = chooseMovement(day, slotId, choice, freeTrainingDays, exercises, now());
+  function switchTo(choice: GymChoice, customName?: string, moveSets = false) {
+    const result = chooseMovement(day, slotId, choice, freeTrainingDays, exercises, now(), { customName, moveSets });
     if (result.newExercises.length > 0) onAddExercises(result.newExercises);
-    act(result.day, choice === "alternative" ? `Cambiaste a ${movementFor(plan, "alternative").label}` : `Volviste a ${plan.primary.label}`);
+    setSwitching(null);
+    const to = movementFor(plan, choice, customName).label;
+    act(result.day, choice === "primary" ? `Volviste a ${to}` : `Cambiaste a ${to}${moveSets ? " (con las series)" : ""}`);
+  }
+
+  /** With sets already logged, ask whether they belong to the new exercise; otherwise switch now. */
+  function ask(choice: GymChoice, customName?: string) {
+    if (done.length === 0) switchTo(choice, customName);
+    else setSwitching({ choice, customName, step: "confirm" });
   }
 
   function markSet(index: number) {
@@ -478,6 +668,8 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 pb-24 pt-6">
       <Header gym={gym} onBack={onBack} right={`${doneCount}/${order.length}`} />
+      <SessionMap day={day} gym={gym} current={slotId}
+        onPick={(id, label) => leave(doNow(day, id, now()), `${label}: ahora`)} />
 
       {rest != null && (
         <button
@@ -539,6 +731,7 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
                   <LoggedSet
                     index={index}
                     set={logged}
+                    met={setMeetsTarget(log.target, logged, index)}
                     onSave={(set) => act(updateSet(day, slotId, index, set), `Serie ${index + 1} corregida`)}
                     onRemove={() => act(removeSet(day, slotId, index), `Borraste la serie ${index + 1}`)}
                   />
@@ -575,18 +768,27 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
         </Button>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        {planSlot.alternative != null ? (
-          <Button variant="outline" className="h-auto flex-col py-2"
-            onClick={() => switchTo(log.choice === "alternative" ? "primary" : "alternative")}>
+      <div className="grid grid-cols-2 gap-2">
+        {planSlot.alternative != null && log.choice !== "alternative" ? (
+          <Button variant="outline" className="h-auto flex-col whitespace-normal py-2 text-center" onClick={() => ask("alternative")}>
             <Repeat className="h-4 w-4" />
-            <span className="text-xs">{log.choice === "alternative" ? "Volver al original" : "Ocupado: alternativa"}</span>
+            <span className="text-xs">Ocupado: {planSlot.alternative.label.toLowerCase()}</span>
+          </Button>
+        ) : log.choice !== "primary" ? (
+          <Button variant="outline" className="h-auto flex-col whitespace-normal py-2 text-center" onClick={() => ask("primary")}>
+            <Repeat className="h-4 w-4" />
+            <span className="text-xs">Volver a {planSlot.primary.label.toLowerCase()}</span>
           </Button>
         ) : (
-          <div className="rounded-lg border border-dashed p-2 text-center text-[11px] text-muted-foreground">
+          <div className="flex items-center rounded-lg border border-dashed p-2 text-center text-[11px] text-muted-foreground">
             {planSlot.ifBusy}
           </div>
         )}
+        <Button variant="outline" className="h-auto flex-col py-2"
+          onClick={() => setSwitching(switching == null ? { choice: "custom", step: "name" } : null)}>
+          <PenLine className="h-4 w-4" />
+          <span className="text-xs">Otro ejercicio</span>
+        </Button>
         <Button variant="outline" className="h-auto flex-col py-2" disabled={gym.queue.length < 2}
           onClick={() => leave(doLater(day, slotId, now()), `${name}: más tarde`)}>
           <ArrowDown className="h-4 w-4" />
@@ -599,7 +801,20 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
         </Button>
       </div>
 
-      {log.choice === "alternative" && planSlot.alternative != null && (
+      {switching != null && (
+        <SwitchPanel
+          state={switching}
+          current={name}
+          setCount={done.length}
+          suggestions={Object.values(exercises).map((exercise) => exercise.name)}
+          targetLabel={(choice, customName) => movementFor(plan, choice, customName).label}
+          onName={(customName) => ask("custom", customName)}
+          onConfirm={(moveSets) => switchTo(switching.choice, switching.customName, moveSets)}
+          onCancel={() => setSwitching(null)}
+        />
+      )}
+
+      {log.choice !== "primary" && (
         <p className="text-xs text-muted-foreground">Original: {planSlot.primary.label} ({planSlot.primary.floor}).</p>
       )}
 
@@ -635,7 +850,7 @@ function SlotList({
     const slot = slotById(gym.letter, slotId);
     const log = gym.slots[slotId];
     if (slot == null || log == null) return null;
-    const movement = movementFor(slot, log.choice);
+    const movement = movementOf(slot, log);
     const sets = setsForSlot(day, slotId);
     return (
       <li key={slotId} className="flex items-center justify-between gap-2 px-3 py-2">
@@ -643,7 +858,7 @@ function SlotList({
           {movement.label} <FloorTag floor={movement.floor} />
           {note != null && <span className="block text-xs text-muted-foreground">{note}</span>}
           {note == null && (
-            <span className="block text-xs tabular-nums text-muted-foreground">
+            <span className={cn("block text-xs tabular-nums", slotOutcome(day, slotId) === "under" ? "text-amber-500" : "text-muted-foreground")}>
               {sets.length > 0
                 ? sets.map(setText).join(", ")
                 : targetText({ ...log.target, weight: log.weight ?? log.target.weight }, movement)}
@@ -663,7 +878,7 @@ function SlotList({
   const nameOf = (slotId: string) => {
     const slot = slotById(gym.letter, slotId);
     const log = gym.slots[slotId];
-    return slot == null || log == null ? slotId : movementFor(slot, log.choice).label;
+    return slot == null || log == null ? slotId : movementOf(slot, log).label;
   };
 
   return (
@@ -718,8 +933,9 @@ function Summary({ day, gym, act, onDelete, onBack }: ScreenProps) {
         {slots.map((slot) => {
           const log = gym.slots[slot.id];
           if (log == null) return null;
-          const movement = movementFor(slot, log.choice);
+          const movement = movementOf(slot, log);
           const sets = setsForSlot(day, slot.id);
+          const outcome = slotOutcome(day, slot.id);
           return (
             <li key={slot.id}>
               <button
@@ -731,9 +947,9 @@ function Summary({ day, gym, act, onDelete, onBack }: ScreenProps) {
               >
                 <div className="flex justify-between gap-2 text-sm">
                   <span className="font-medium">{movement.label}</span>
-                  <span className="text-muted-foreground">
+                  <span className={cn(outcome === "under" ? "text-amber-500" : log.status === "done" ? "text-green-500" : "text-muted-foreground")}>
                     {log.status === "done"
-                      ? "hecho"
+                      ? outcome === "under" ? "hecho, debajo de la meta" : "hecho"
                       : sets.length > 0
                         ? `${sets.length} de ${log.target.reps.length} series`
                         : log.status === "skipped"

@@ -226,9 +226,14 @@ export interface GymTarget {
   reason: string;
 }
 
+/** primary / alternative: the plan's movements. custom: anything else, named by the lifter. */
+export type GymChoice = "primary" | "alternative" | "custom";
+
 export interface GymSlotLog {
   slotId: string;
-  choice: "primary" | "alternative";
+  choice: GymChoice;
+  /** Name of the exercise when choice is "custom" («Press inclinado con barra»). */
+  customName?: string;
   exerciseId: string;
   status: GymSlotStatus;
   target: GymTarget;
@@ -240,6 +245,7 @@ export type GymEventKind =
   | "start"
   | "alternative"
   | "primary"
+  | "custom"
   | "later"
   | "now"
   | "skip"
