@@ -642,8 +642,12 @@ function SlotList({
         <span className="min-w-0 text-sm">
           {movement.label} <FloorTag floor={movement.floor} />
           {note != null && <span className="block text-xs text-muted-foreground">{note}</span>}
-          {sets.length > 0 && note == null && (
-            <span className="block text-xs text-muted-foreground">{sets.map(setText).join(", ")}</span>
+          {note == null && (
+            <span className="block text-xs tabular-nums text-muted-foreground">
+              {sets.length > 0
+                ? sets.map(setText).join(", ")
+                : targetText({ ...log.target, weight: log.weight ?? log.target.weight }, movement)}
+            </span>
           )}
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1">

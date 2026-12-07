@@ -4,7 +4,9 @@ import { ChevronRight, Trash2 } from "lucide-react";
 import type { ExerciseDefinition, FreeTrainingDay } from "../types";
 import { GYM_PLANS, WEEKLY_TARGET } from "../gym/gymPlan";
 import { gymLogOf, loggedSetCount } from "../gym/gymSession";
-import { formatWeight } from "../trainingText";
+import { setsSummary } from "../gym/gymProgress";
+import { useSearchParams } from "react-router-dom";
+import { ProgressView } from "./ProgressView";
 import { cn } from "@/lib/utils";
 
 interface HistoryPageProps {
@@ -39,26 +41,18 @@ function weekTitle(monday: string): string {
 }
 
 function exerciseLines(day: FreeTrainingDay, exercises: Record<string, ExerciseDefinition>) {
-  return day.exerciseLogs
-    .map((log) => {
-      const sets = log.setLogs.filter((set) => set.actualReps != null);
-      if (sets.length === 0) return null;
-      const weights = new Set(sets.map((set) => set.actualWeight ?? 0));
-      const reps = sets.map((set) => set.actualReps ?? 0);
-      const repsText = reps.every((r) => r === reps[0]) ? `${reps.length}×${reps[0]}` : reps.join("-");
-      const only = [...weights][0];
-      const text =
-        weights.size === 1
-          ? only > 0
-            ? `${repsText} · ${formatWeight(only)} kg`
-            : `${repsText} reps`
-          : sets.map((set) => `${formatWeight(set.actualWeight ?? 0)}×${set.actualReps}`).join(" · ");
-      return { id: log.exerciseId, name: exercises[log.exerciseId]?.name ?? log.exerciseId, text };
-    })
-    .filter((line): line is { id: string; name: string; text: string } => line != null);
+  return day.exerciseLogs.flatMap((log) => {
+    const sets = log.setLogs.flatMap((set) =>
+      set.actualReps != null ? [{ weight: set.actualWeight ?? 0, reps: set.actualReps }] : [],
+    );
+    if (sets.length === 0) return [];
+    return [{ id: log.exerciseId, name: exercises[log.exerciseId]?.name ?? log.exerciseId, text: setsSummary(sets) }];
+  });
 }
 
 export function HistoryPage({ freeTrainingDays, exercises, onOpen, onDelete, onArchive }: HistoryPageProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = searchParams.get("vista") === "ejercicios" ? "ejercicios" : "entrenamientos";
   const days = freeTrainingDays
     .filter(shown)
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
@@ -74,11 +68,26 @@ export function HistoryPage({ freeTrainingDays, exercises, onOpen, onDelete, onA
     <div className="mx-auto max-w-lg space-y-6 px-4 pb-28 pt-6">
       <h1 className="text-2xl font-bold">Historial</h1>
 
-      {weeks.length === 0 && (
+      <div className="grid grid-cols-2 rounded-lg bg-muted p-1 text-sm font-medium">
+        {(["entrenamientos", "ejercicios"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            onClick={() => setSearchParams(option === "ejercicios" ? { vista: option } : {}, { replace: true })}
+            className={cn("rounded-md py-1.5", view === option ? "bg-background shadow-sm" : "text-muted-foreground")}
+          >
+            {option === "entrenamientos" ? "Entrenamientos" : "Por ejercicio"}
+          </button>
+        ))}
+      </div>
+
+      {view === "ejercicios" && <ProgressView freeTrainingDays={freeTrainingDays} />}
+
+      {view === "entrenamientos" && weeks.length === 0 && (
         <p className="text-muted-foreground">Todavía no hay entrenamientos anotados.</p>
       )}
 
-      {weeks.map((week) => {
+      {view === "entrenamientos" && weeks.map((week) => {
         const gymCount = week.days.filter((day) => gymLogOf(day) != null && loggedSetCount(day) > 0).length;
         return (
           <section key={week.monday} className="space-y-2">
