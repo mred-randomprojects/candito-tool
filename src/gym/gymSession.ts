@@ -421,6 +421,39 @@ export function removeSet(day: FreeTrainingDay, slotId: string, index: number): 
   return withGym(day, (gym) => gym, { exerciseLogs });
 }
 
+/** Correct a set already logged (the weight or the reps typed by hand). */
+export function updateSet(
+  day: FreeTrainingDay,
+  slotId: string,
+  index: number,
+  set: { weight: number; reps: number },
+): FreeTrainingDay {
+  const slot = gymLogOf(day)?.slots[slotId];
+  if (slot == null) return day;
+  const exerciseLogs = day.exerciseLogs.map((log) =>
+    log.exerciseId === slot.exerciseId
+      ? {
+          ...log,
+          setLogs: log.setLogs.map((setLog, i) =>
+            i === index ? { ...setLog, actualWeight: set.weight, actualReps: set.reps } : setLog,
+          ),
+        }
+      : log,
+  );
+  return withGym(day, (gym) => gym, { exerciseLogs });
+}
+
+/** A skipped or finished slot goes back to the end of the list, pending again. */
+export function backToList(day: FreeTrainingDay, slotId: string, now: string): FreeTrainingDay {
+  return withGym(day, (gym) => ({
+    ...gym,
+    finishedAt: null,
+    queue: [...gym.queue.filter((id) => id !== slotId), slotId],
+    slots: setSlot(gym, slotId, { status: "pending" }),
+    events: event(gym, "back", now, slotId),
+  }));
+}
+
 export function setsForSlot(day: FreeTrainingDay, slotId: string): { weight: number; reps: number }[] {
   const slot = gymLogOf(day)?.slots[slotId];
   if (slot == null) return [];

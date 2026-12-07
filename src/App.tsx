@@ -73,11 +73,12 @@ import { AppStatusBar } from "./components/AppStatusBar";
 import { ExerciseLibrary } from "./components/ExerciseLibrary";
 import { FreeTrainingPage } from "./components/FreeTrainingPage";
 import { GymHome } from "./components/GymPage";
-import { createGymDay } from "./gym/gymSession";
+import { HistoryPage } from "./components/HistoryPage";
+import { createGymDay, gymLogOf } from "./gym/gymSession";
 import type { GymLetter } from "./types";
 import { ROUTINE_TEMPLATES, templateText } from "./routineTemplates";
 import type { RoutineTemplate } from "./routineTemplates";
-import { localDateString } from "./trainingDate";
+import { formatTrainingDate, localDateString } from "./trainingDate";
 import { withLinearIncrement } from "./linearProgram";
 import { recalculateIncompleteWorkoutLogs } from "./recalculateCycle";
 import { markWeekCompleteLogs } from "./weekCompletion";
@@ -181,6 +182,7 @@ function AuthenticatedApp() {
   const isReadOnly = viewingArchive != null;
   const showBottomTabs = [
     "/gym",
+    "/historial",
     "/history",
     "/overview",
     "/free-training",
@@ -939,8 +941,12 @@ function AuthenticatedApp() {
     (dayId: string) => {
       const deleted = appDataRef.current.freeTrainingDays.find((day) => day.id === dayId);
       if (deleted != null) {
+        const gym = gymLogOf(deleted);
         setUndoDelete({
-          label: "Deleted the free-training day.",
+          label:
+            gym != null
+              ? `Borraste el entrenamiento ${gym.letter} del ${formatTrainingDate(deleted.date)}.`
+              : "Deleted the free-training day.",
           backup: ensureExerciseData({ freeTrainingDays: [deleted] }),
         });
       }
@@ -1109,6 +1115,23 @@ function AuthenticatedApp() {
               freeTrainingDays={freeTrainingDays}
               onStart={handleStartGymSession}
               onOpen={(dayId) => navigate(`/gym/${dayId}`)}
+              onDelete={handleDeleteFreeTrainingDay}
+              onHistory={() => navigate("/historial")}
+            />
+          }
+        />
+
+        <Route
+          path="/historial"
+          element={
+            <HistoryPage
+              freeTrainingDays={freeTrainingDays}
+              exercises={exercises}
+              onOpen={(day) =>
+                navigate(gymLogOf(day) != null ? `/gym/${day.id}` : `/free-training/${day.id}`)
+              }
+              onDelete={handleDeleteFreeTrainingDay}
+              onArchive={(path) => navigate(path)}
             />
           }
         />
@@ -1242,13 +1265,13 @@ function AuthenticatedApp() {
             <div className="border-b bg-card p-3 text-center text-sm">
               {undoDelete.label}
               <button className="ml-3 font-semibold text-primary underline" onClick={undoLastDelete}>
-                Undo
+                Deshacer
               </button>
               <button
                 className="ml-3 text-muted-foreground underline"
                 onClick={() => setUndoDelete(null)}
               >
-                Dismiss
+                Cerrar
               </button>
             </div>
           )}
@@ -1264,7 +1287,7 @@ function AuthenticatedApp() {
         aboveTabs={showBottomTabs}
       />
 
-      {showBottomTabs && <BottomTabs hasProgram={activeCycle != null} />}
+      {showBottomTabs && <BottomTabs />}
     </>
   );
 }

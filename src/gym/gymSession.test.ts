@@ -16,6 +16,9 @@ import {
   startSession,
   finishSession,
   reopenSession,
+  setsForSlot,
+  updateSet,
+  backToList,
 } from "./gymSession";
 import type { GymLetter } from "../types";
 
@@ -182,5 +185,19 @@ describe("approachSets", () => {
       { weight: 32.5, reps: 3 },
     ]);
     expect(approachSets(null)).toEqual([]);
+  });
+});
+
+describe("corrections", () => {
+  it("edits a logged set and brings a skipped slot back to the list", () => {
+    let { day } = newSession("A", [], "2026-12-07");
+    day = logSet(day, "A1", { weight: 70, reps: 6 });
+    day = updateSet(day, "A1", 0, { weight: 72.5, reps: 5 });
+    expect(setsForSlot(day, "A1")).toEqual([{ weight: 72.5, reps: 5 }]);
+    day = skipSlot(day, "A2", NOW);
+    day = backToList(day, "A2", NOW);
+    const gym = gymLogOf(day)!;
+    expect(gym.slots.A2.status).toBe("pending");
+    expect(gym.queue[gym.queue.length - 1]).toBe("A2");
   });
 });

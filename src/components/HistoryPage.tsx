@@ -1,0 +1,176 @@
+import { addDays, format, parseISO, startOfWeek } from "date-fns";
+import { es } from "date-fns/locale";
+import { ChevronRight, Trash2 } from "lucide-react";
+import type { ExerciseDefinition, FreeTrainingDay } from "../types";
+import { GYM_PLANS, WEEKLY_TARGET } from "../gym/gymPlan";
+import { gymLogOf, loggedSetCount } from "../gym/gymSession";
+import { formatWeight } from "../trainingText";
+import { cn } from "@/lib/utils";
+
+interface HistoryPageProps {
+  freeTrainingDays: FreeTrainingDay[];
+  exercises: Record<string, ExerciseDefinition>;
+  onOpen: (day: FreeTrainingDay) => void;
+  onDelete: (dayId: string) => void;
+  onArchive: (path: string) => void;
+}
+
+const ARCHIVE = [
+  { path: "/history", label: "Ciclos de Candito" },
+  { path: "/overview", label: "Programa del ciclo" },
+  { path: "/free-training", label: "Entrenamiento libre" },
+  { path: "/exercises", label: "Ejercicios y máximos" },
+];
+
+function shown(day: FreeTrainingDay): boolean {
+  const gym = gymLogOf(day);
+  return loggedSetCount(day) > 0 || (gym != null && gym.startedAt != null);
+}
+
+function weekKey(date: string): string {
+  return format(startOfWeek(parseISO(date), { weekStartsOn: 1 }), "yyyy-MM-dd");
+}
+
+function weekTitle(monday: string): string {
+  const start = parseISO(monday);
+  const end = addDays(start, 6);
+  const sameMonth = start.getMonth() === end.getMonth();
+  return `${format(start, sameMonth ? "d" : "d MMM", { locale: es })} al ${format(end, "d MMM", { locale: es })}`;
+}
+
+function exerciseLines(day: FreeTrainingDay, exercises: Record<string, ExerciseDefinition>) {
+  return day.exerciseLogs
+    .map((log) => {
+      const sets = log.setLogs.filter((set) => set.actualReps != null);
+      if (sets.length === 0) return null;
+      const weights = new Set(sets.map((set) => set.actualWeight ?? 0));
+      const reps = sets.map((set) => set.actualReps ?? 0);
+      const repsText = reps.every((r) => r === reps[0]) ? `${reps.length}×${reps[0]}` : reps.join("-");
+      const only = [...weights][0];
+      const text =
+        weights.size === 1
+          ? only > 0
+            ? `${repsText} · ${formatWeight(only)} kg`
+            : `${repsText} reps`
+          : sets.map((set) => `${formatWeight(set.actualWeight ?? 0)}×${set.actualReps}`).join(" · ");
+      return { id: log.exerciseId, name: exercises[log.exerciseId]?.name ?? log.exerciseId, text };
+    })
+    .filter((line): line is { id: string; name: string; text: string } => line != null);
+}
+
+export function HistoryPage({ freeTrainingDays, exercises, onOpen, onDelete, onArchive }: HistoryPageProps) {
+  const days = freeTrainingDays
+    .filter(shown)
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  const weeks: { monday: string; days: FreeTrainingDay[] }[] = [];
+  for (const day of days) {
+    const monday = weekKey(day.date);
+    const last = weeks[weeks.length - 1];
+    if (last?.monday === monday) last.days.push(day);
+    else weeks.push({ monday, days: [day] });
+  }
+
+  return (
+    <div className="mx-auto max-w-lg space-y-6 px-4 pb-28 pt-6">
+      <h1 className="text-2xl font-bold">Historial</h1>
+
+      {weeks.length === 0 && (
+        <p className="text-muted-foreground">Todavía no hay entrenamientos anotados.</p>
+      )}
+
+      {weeks.map((week) => {
+        const gymCount = week.days.filter((day) => gymLogOf(day) != null && loggedSetCount(day) > 0).length;
+        return (
+          <section key={week.monday} className="space-y-2">
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                Semana del {weekTitle(week.monday)}
+              </h2>
+              <span
+                className={cn(
+                  "text-sm font-semibold",
+                  gymCount >= WEEKLY_TARGET ? "text-green-500" : "text-muted-foreground",
+                )}
+              >
+                {gymCount} de {WEEKLY_TARGET}
+              </span>
+            </div>
+            <ul className="space-y-2">
+              {week.days.map((day) => {
+                const gym = gymLogOf(day);
+                const lines = exerciseLines(day, exercises);
+                const alternatives = gym == null ? 0 : Object.values(gym.slots).filter((slot) => slot.choice === "alternative").length;
+                return (
+                  <li key={day.id} className="flex overflow-hidden rounded-xl border bg-card">
+                    <button type="button" onClick={() => onOpen(day)} className="flex flex-1 gap-3 p-3 text-left">
+                      <span
+                        className={cn(
+                          "flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-xl font-bold",
+                          gym != null ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                        )}
+                      >
+                        {gym?.letter ?? "L"}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="font-semibold">
+                            {gym != null ? GYM_PLANS[gym.letter].title : "Entrenamiento libre"}
+                          </span>
+                          <span className="shrink-0 text-xs capitalize text-muted-foreground">
+                            {format(parseISO(day.date), "EEE d MMM", { locale: es })}
+                          </span>
+                        </span>
+                        {lines.length === 0 ? (
+                          <span className="block text-sm text-muted-foreground">Sin series anotadas</span>
+                        ) : (
+                          <span className="mt-1 block space-y-0.5">
+                            {lines.map((line) => (
+                              <span key={line.id} className="block text-sm leading-snug">
+                                {line.name}{" "}
+                                <span className="tabular-nums text-muted-foreground">{line.text}</span>
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                        {alternatives > 0 && (
+                          <span className="mt-1 block text-xs text-muted-foreground">
+                            {alternatives} con alternativa
+                          </span>
+                        )}
+                      </span>
+                      <ChevronRight className="mt-3 h-4 w-4 shrink-0 text-muted-foreground" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Borrar entrenamiento"
+                      onClick={() => onDelete(day.id)}
+                      className="border-l px-3 text-muted-foreground"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+
+      <section className="space-y-2 border-t pt-4">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Archivo</h2>
+        <p className="text-xs text-muted-foreground">Lo de antes del modo A/B: los ciclos de Candito y el entrenamiento libre.</p>
+        <ul className="divide-y rounded-xl border">
+          {ARCHIVE.map((item) => (
+            <li key={item.path}>
+              <button type="button" onClick={() => onArchive(item.path)}
+                className="flex w-full items-center justify-between px-3 py-2 text-left text-sm">
+                {item.label}
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

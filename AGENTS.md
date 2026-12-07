@@ -9,8 +9,9 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 
 | Subsystem | What it does | Where |
 |---|---|---|
-| A/B gym mode (home screen) | Max's current plan: «Nuevo entrenamiento» → A or B → overview → one exercise at a time with today's target, approach sets in kg, rest timer, «Ocupado: alternativa», «Más tarde», «Saltear», «Hacer ahora». | `src/gym/gymPlan.ts` (the plan), `src/gym/gymSession.ts` (progression, actions), `src/components/GymPage.tsx` (screens), routes `/gym`, `/gym/:dayId` |
-| Candito programs (cycles) | 6-week and linear programs generated from 1RMs. | `programEngine.ts`, `linearProgram.ts`, `components/WorkoutView.tsx`, `ActiveWorkout.tsx` |
+| A/B gym mode (home screen, tabs Gym · Historial · Cuenta) | Max's current plan: «Nuevo entrenamiento» → A or B → overview → one exercise at a time with today's target, approach sets in kg, rest timer, «Ocupado: alternativa», «Más tarde», «Saltear», «Hacer ahora». | `src/gym/gymPlan.ts` (the plan), `src/gym/gymSession.ts` (progression, actions), `src/components/GymPage.tsx` (screens), routes `/gym`, `/gym/:dayId` |
+| History | Every training (gym and free) by week, with sets and a delete (the app's undo banner brings it back); the «Archivo» links at the bottom lead to cycles, program, free training and exercises, which no longer have tabs. | `src/components/HistoryPage.tsx`, route `/historial` |
+| Candito programs (cycles, archived) | 6-week and linear programs generated from 1RMs. | `programEngine.ts`, `linearProgram.ts`, `components/WorkoutView.tsx`, `ActiveWorkout.tsx` |
 | Free training | Days logged as text or set by set. | `components/FreeTrainingPage.tsx`, `trainingText.ts`, `routineTemplates.ts` (October Mon/Wed/Fri templates, superseded by the A/B mode) |
 | Storage and sync | localStorage keys, cloud merge, deletions, safety copy. | `storage.ts`, `useCloudSync.ts`, `mergeAppData.ts`, `cloudPayload.ts`, `firestore.rules` |
 | Exercise catalog | Exercise ids and names, maxes. | `exerciseCatalog.ts`, `components/ExerciseLibrary.tsx` |
@@ -29,6 +30,7 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
   days, so it starts from the plan's start weights. Rules per movement: linear (exercises 1–2),
   reps (+1 rep per set up to target + 2, then +increment), ladder (B pull-ups 5×3 → 5×5),
   fixed. The original and its alternative keep separate histories (different exercise ids).
+- Every decision in a session (set logged or corrected, alternative, later, skip, done, finish) goes through `act` in `GymSessionPage`, which keeps the previous day for the «Deshacer» bar (20 steps, lost when leaving the screen). Skipped and done exercises also stay in the list with «Hacer ahora», «Volver a la lista», «Corregir». Weight and reps are `NumberField`s: free text committed on blur or Enter, so «72,5» types fine.
 - Exercises are matched to the catalog by normalized name (`resolveMovementExercise`), and
   created when missing.
 - The plan mirrors Max's Diary `Personal/Training/plan-gym.md` section 5: change both

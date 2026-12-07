@@ -405,7 +405,7 @@ export function GymSessionRoute({
       exercises={exercises}
       onUpdate={updateTrainingDay}
       onAddExercises={addExercises}
-      onDiscard={(id) => {
+      onDelete={(id) => {
         deleteTrainingDay(id);
         navigate("/gym");
       }}

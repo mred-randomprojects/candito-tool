@@ -243,6 +243,7 @@ export type GymEventKind =
   | "later"
   | "now"
   | "skip"
+  | "back"
   | "done"
   | "finish"
   | "reopen";
