@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { CalendarPlus, Dumbbell, History, List, User } from "lucide-react";
+import { BicepsFlexed, CalendarPlus, Dumbbell, History, List, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface BottomTabsProps {
@@ -11,11 +11,12 @@ const tabBase =
   "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-2 py-2 text-[11px] font-medium transition-colors";
 
 const TAB_ITEMS = [
-  { path: "/history", label: "Cycles", shortcut: "1", icon: History },
-  { path: "/overview", label: "Program", shortcut: "2", icon: Dumbbell },
-  { path: "/free-training", label: "Free", shortcut: "3", icon: CalendarPlus },
-  { path: "/exercises", label: "Exercises", shortcut: "4", icon: List },
-  { path: "/account", label: "Account", shortcut: "5", icon: User },
+  { path: "/gym", label: "Gym", shortcut: "1", icon: BicepsFlexed },
+  { path: "/history", label: "Cycles", shortcut: "2", icon: History },
+  { path: "/overview", label: "Program", shortcut: "3", icon: Dumbbell },
+  { path: "/free-training", label: "Free", shortcut: "4", icon: CalendarPlus },
+  { path: "/exercises", label: "Exercises", shortcut: "5", icon: List },
+  { path: "/account", label: "Account", shortcut: "6", icon: User },
 ] as const;
 
 function shouldIgnoreTabShortcut(event: KeyboardEvent) {

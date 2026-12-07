@@ -1,0 +1,49 @@
+# Candito Training Tool: index for agents
+
+React + Vite + TypeScript tracker, published to GitHub Pages at
+`https://mred-randomprojects.github.io/candito-tool/`, data in `localStorage`
+synced to Firestore (`users/{uid}/data/appData`). User-facing manual: `README.md`.
+Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `CLAUDE.md`.
+
+## Subsystems
+
+| Subsystem | What it does | Where |
+|---|---|---|
+| A/B gym mode (home screen) | Max's current plan: «Nuevo entrenamiento» → A or B → overview → one exercise at a time with today's target, approach sets in kg, rest timer, «Ocupado: alternativa», «Más tarde», «Saltear», «Hacer ahora». | `src/gym/gymPlan.ts` (the plan), `src/gym/gymSession.ts` (progression, actions), `src/components/GymPage.tsx` (screens), routes `/gym`, `/gym/:dayId` |
+| Candito programs (cycles) | 6-week and linear programs generated from 1RMs. | `programEngine.ts`, `linearProgram.ts`, `components/WorkoutView.tsx`, `ActiveWorkout.tsx` |
+| Free training | Days logged as text or set by set. | `components/FreeTrainingPage.tsx`, `trainingText.ts`, `routineTemplates.ts` (October Mon/Wed/Fri templates, superseded by the A/B mode) |
+| Storage and sync | localStorage keys, cloud merge, deletions, safety copy. | `storage.ts`, `useCloudSync.ts`, `mergeAppData.ts`, `cloudPayload.ts`, `firestore.rules` |
+| Exercise catalog | Exercise ids and names, maxes. | `exerciseCatalog.ts`, `components/ExerciseLibrary.tsx` |
+
+## A/B gym mode: how it works
+
+- A session is a `FreeTrainingDay` with a `gym` field (`GymSessionLog` in `types.ts`), so it syncs
+  and merges like any free-training day; no new top-level `AppData` field, no rules change.
+- `gym.queue` is the order still to do (first = current). `gym.slots[slotId]` keeps the choice
+  (primary/alternative), the exercise id, the status and the target with its reason.
+  `exerciseLogs` are appended in the order exercises were actually done.
+- `gym.events` (start, alternative, primary, later, now, skip, done, finish, reopen, with times)
+  is the record of what was busy and what was reordered: read it to learn which stations
+  are usually taken. It lives in Firestore under `freeTrainingDays[].gym.events`.
+- Progression (`computeTarget`) reads only earlier **gym** days, never older free-training
+  days, so it starts from the plan's start weights. Rules per movement: linear (exercises 1–2),
+  reps (+1 rep per set up to target + 2, then +increment), ladder (B pull-ups 5×3 → 5×5),
+  fixed. The original and its alternative keep separate histories (different exercise ids).
+- Exercises are matched to the catalog by normalized name (`resolveMovementExercise`), and
+  created when missing.
+- The plan mirrors Max's Diary `Personal/Training/plan-gym.md` section 5: change both
+  together and bump `GYM_PLAN_VERSION`.
+
+## Commands
+
+- `npm run check`: typecheck, lint, tests. `npm run dev`: dev server (base `/candito-tool/`).
+- Deploy: push to `main` (`.github/workflows/deploy.yml`), or `./deploy.sh` to check, push and follow it.
+- Looking at screens without signing in: the app needs Google sign-in; build a throwaway
+  harness page that renders `GymHome`/`GymSessionPage` with in-memory state, serve the
+  build with `python3 -m http.server` (the sandbox blocks `vite` dev from `~/Documents`),
+  and delete it after.
+
+## Gotchas
+
+- `useEffect(() => window.scrollTo(0, 0))` crashed the screen in the preview browser
+  ("n is not a function"): give effects a block body so they never return a value.

@@ -37,6 +37,7 @@ import {
 } from "./WorkoutView";
 import { ActiveWorkout } from "./ActiveWorkout";
 import { FreeTrainingDayPage } from "./FreeTrainingPage";
+import { GymSessionPage } from "./GymPage";
 
 function workoutLogHasContent(log: WorkoutLog): boolean {
   if (log.completed || log.startedAt != null || log.notes.trim().length > 0) {
@@ -374,6 +375,41 @@ export function EditCycleRoute({
         onSubmit(cycle.id, inputs, name, updatedProfile)
       }
       onCancel={onCancel}
+    />
+  );
+}
+
+export function GymSessionRoute({
+  freeTrainingDays,
+  exercises,
+  updateTrainingDay,
+  deleteTrainingDay,
+  addExercises,
+  navigate,
+}: {
+  freeTrainingDays: FreeTrainingDay[];
+  exercises: AppData["exercises"];
+  updateTrainingDay: (day: FreeTrainingDay) => void;
+  deleteTrainingDay: (dayId: string) => void;
+  addExercises: (exercises: ExerciseDefinition[]) => void;
+  navigate: ReturnType<typeof useNavigate>;
+}) {
+  const { dayId } = useParams();
+  const day = freeTrainingDays.find((trainingDay) => trainingDay.id === dayId);
+  if (day == null) return <Navigate to="/gym" replace />;
+
+  return (
+    <GymSessionPage
+      day={day}
+      freeTrainingDays={freeTrainingDays}
+      exercises={exercises}
+      onUpdate={updateTrainingDay}
+      onAddExercises={addExercises}
+      onDiscard={(id) => {
+        deleteTrainingDay(id);
+        navigate("/gym");
+      }}
+      onBack={() => navigate("/gym")}
     />
   );
 }

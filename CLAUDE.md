@@ -1,6 +1,6 @@
 # Candito Training Tool
 
-What this is and how to run it: `README.md`. This file is for what is easy to get wrong.
+What this is and how to run it: `README.md`. Index of subsystems: @AGENTS.md. This file is for what is easy to get wrong.
 
 ## Shared browser origin
 

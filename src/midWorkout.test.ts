@@ -9,6 +9,8 @@ describe("isMidWorkoutHash", () => {
 
   it("defers updates while a free-training day is open", () => {
     expect(isMidWorkoutHash("#/free-training/ft-123")).toBe(true);
+    expect(isMidWorkoutHash("#/gym/abc")).toBe(true);
+    expect(isMidWorkoutHash("#/gym")).toBe(false);
   });
 
   it("applies updates everywhere else", () => {

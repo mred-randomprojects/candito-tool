@@ -7,6 +7,10 @@ Supported programs:
 - **6-Week Strength Program** — the fixed six-week cycle with accessory selection
 - **Linear Program** — open-ended weekly progression with Control, Power, Hypertrophy, and 3-Day variants; add weeks as you go
 
+## A/B gym mode (home screen)
+
+The app opens on **Gym**: tap **A** or **B** (the one that's next is highlighted), read the overview, tap **Empezar**. Then it shows one exercise at a time: where it is (upstairs or downstairs), today's target and why, approach sets in kg, a rest timer after each set, and three buttons for when the station is busy: **Ocupado: alternativa**, **Más tarde**, **Saltear**. **Hacer ahora** in the list below changes the order on the spot. Every change is recorded with its time. Developer notes: `AGENTS.md`.
+
 ## Features
 
 - Generates all programming from your 1RM inputs

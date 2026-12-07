@@ -61,6 +61,7 @@ import {
   ActiveWorkoutRoute,
   EditCycleRoute,
   FreeTrainingDayRoute,
+  GymSessionRoute,
   WorkoutRoute,
 } from "./components/appRoutes";
 import { CycleHistory } from "./components/CycleHistory";
@@ -71,6 +72,9 @@ import { BottomTabs } from "./components/BottomTabs";
 import { AppStatusBar } from "./components/AppStatusBar";
 import { ExerciseLibrary } from "./components/ExerciseLibrary";
 import { FreeTrainingPage } from "./components/FreeTrainingPage";
+import { GymHome } from "./components/GymPage";
+import { createGymDay } from "./gym/gymSession";
+import type { GymLetter } from "./types";
 import { ROUTINE_TEMPLATES, templateText } from "./routineTemplates";
 import type { RoutineTemplate } from "./routineTemplates";
 import { localDateString } from "./trainingDate";
@@ -176,6 +180,7 @@ function AuthenticatedApp() {
   const activeCycle = viewingArchive ?? cycleData;
   const isReadOnly = viewingArchive != null;
   const showBottomTabs = [
+    "/gym",
     "/history",
     "/overview",
     "/free-training",
@@ -883,6 +888,34 @@ function AuthenticatedApp() {
     [withQuotaGuard, navigate, freeTrainingDays, exercises],
   );
 
+  const handleStartGymSession = useCallback(
+    (letter: GymLetter) => {
+      const now = new Date().toISOString();
+      const { day, newExercises } = createGymDay(
+        letter,
+        freeTrainingDays,
+        exercises,
+        localDateString(),
+        now,
+        crypto.randomUUID(),
+      );
+      withQuotaGuard(() => {
+        if (newExercises.length > 0) {
+          setExercises((prev) => {
+            const next = { ...prev };
+            newExercises.forEach((exercise) => {
+              if (next[exercise.id] == null) next[exercise.id] = exercise;
+            });
+            return next;
+          });
+        }
+        setFreeTrainingDays((prev) => [day, ...prev]);
+      });
+      navigate(`/gym/${day.id}`);
+    },
+    [withQuotaGuard, navigate, freeTrainingDays, exercises],
+  );
+
   const handleUpdateFreeTrainingDay = useCallback(
     (day: FreeTrainingDay) => {
       withQuotaGuard(() => {
@@ -947,9 +980,9 @@ function AuthenticatedApp() {
     );
   }
 
-  // Opening the app should land on the cycle being trained, not on the list of
-  // cycles — the list is one tap away on the tab bar.
-  const homePath = cycleData != null ? "/overview" : "/history";
+  // Opening the app lands on the A/B gym mode: one tap to start a session.
+  // Cycles and free training are one tap away on the tab bar.
+  const homePath = "/gym";
 
   return (
     <>
@@ -1061,6 +1094,31 @@ function AuthenticatedApp() {
               freeTrainingDays={freeTrainingDays}
               exercises={exercises}
               preferredUnit={preferredUnitFromData(appData)}
+              updateTrainingDay={handleUpdateFreeTrainingDay}
+              deleteTrainingDay={handleDeleteFreeTrainingDay}
+              addExercises={handleAddExerciseDefinitions}
+              navigate={navigate}
+            />
+          }
+        />
+
+        <Route
+          path="/gym"
+          element={
+            <GymHome
+              freeTrainingDays={freeTrainingDays}
+              onStart={handleStartGymSession}
+              onOpen={(dayId) => navigate(`/gym/${dayId}`)}
+            />
+          }
+        />
+
+        <Route
+          path="/gym/:dayId"
+          element={
+            <GymSessionRoute
+              freeTrainingDays={freeTrainingDays}
+              exercises={exercises}
               updateTrainingDay={handleUpdateFreeTrainingDay}
               deleteTrainingDay={handleDeleteFreeTrainingDay}
               addExercises={handleAddExerciseDefinitions}

@@ -214,12 +214,66 @@ export interface FreeTrainingExerciseLog {
   notes: string;
 }
 
+export type GymLetter = "A" | "B";
+
+export type GymSlotStatus = "pending" | "done" | "skipped";
+
+export interface GymTarget {
+  /** null: no history and no start weight, the lifter picks it. */
+  weight: number | null;
+  reps: number[];
+  /** Why this target, in words ("La vez pasada salió 3×6 con 70 → +5"). */
+  reason: string;
+}
+
+export interface GymSlotLog {
+  slotId: string;
+  choice: "primary" | "alternative";
+  exerciseId: string;
+  status: GymSlotStatus;
+  target: GymTarget;
+  /** Working weight right now (starts at the target, the lifter can change it). */
+  weight: number | null;
+}
+
+export type GymEventKind =
+  | "start"
+  | "alternative"
+  | "primary"
+  | "later"
+  | "now"
+  | "skip"
+  | "done"
+  | "finish"
+  | "reopen";
+
+/** What happened and when: the record of busy stations and reorders. */
+export interface GymEvent {
+  at: string;
+  kind: GymEventKind;
+  slotId?: string;
+}
+
+export interface GymSessionLog {
+  letter: GymLetter;
+  /** Version of the plan in src/gym/gymPlan.ts this session followed. */
+  planVersion: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  /** Slots still to do, in the order they will be done; the first is the current one. */
+  queue: string[];
+  slots: Record<string, GymSlotLog>;
+  events: GymEvent[];
+}
+
 export interface FreeTrainingDay {
   id: string;
   date: string;
   exerciseLogs: FreeTrainingExerciseLog[];
   /** Raw log text, one exercise per line; source of truth for exerciseLogs when present. */
   text?: string;
+  /** Present when the day is an A/B gym session (see src/gym/). */
+  gym?: GymSessionLog;
   notes: string;
   createdAt: string;
   updatedAt: string;
