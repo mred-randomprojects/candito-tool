@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { format, parseISO } from "date-fns";
+import { es } from "date-fns/locale";
 import {
   ArrowDown,
   ArrowLeft,
   Check,
   ChevronRight,
   Minus,
+  NotebookPen,
   PenLine,
   Plus,
   Repeat,
@@ -40,7 +43,13 @@ import {
   reopenSession,
   restText,
   sessionsThisWeek,
+  pastChoicesForSlot,
   setMeetsTarget,
+  setNotesForSlot,
+  setSessionNote,
+  setSetNote,
+  setSlotNote,
+  slotsInDoneOrder,
   setWorkingWeight,
   setsForSlot,
   slotOutcome,
@@ -52,6 +61,63 @@ import {
 import { formatWeight } from "../trainingText";
 import { formatTrainingDate, localDateString } from "../trainingDate";
 import { Button } from "./ui/button";
+
+/**
+ * Done and short of the target. Its own color, far from the app's yellow,
+ * which means pending and actions («Hacer ahora», the current exercise).
+ */
+const UNDER = { text: "text-rose-400", fill: "bg-rose-500/15", border: "border-rose-500/40" };
+const MET = { text: "text-green-500", fill: "bg-green-600/15", border: "border-green-600/40" };
+
+/** A note that opens on tap and saves when you leave the field. */
+function NoteField({
+  value,
+  label,
+  placeholder,
+  onCommit,
+}: {
+  value: string | undefined;
+  label: string;
+  placeholder: string;
+  onCommit: (note: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(value ?? "");
+  useEffect(() => {
+    setDraft(value ?? "");
+  }, [value]);
+  if (!open && (value ?? "") === "") {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="flex items-center gap-1 text-xs text-muted-foreground">
+        <NotebookPen className="h-3.5 w-3.5" /> {label}
+      </button>
+    );
+  }
+  return (
+    <label className="block space-y-1">
+    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+      <NotebookPen className="h-3.5 w-3.5" /> {label}
+    </span>
+    <textarea
+      aria-label={label}
+      rows={2}
+      autoFocus={open}
+      value={draft}
+      placeholder={placeholder}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => {
+        if (draft.trim() !== (value ?? "")) onCommit(draft);
+        setOpen(false);
+      }}
+      className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
+    />
+    </label>
+  );
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 import { cn } from "@/lib/utils";
 
 // ------------------------------------------------------------ number field
@@ -423,14 +489,18 @@ function LoggedSet({
   index,
   set,
   met,
+  note,
   onSave,
+  onNote,
   onRemove,
 }: {
   index: number;
   set: { weight: number; reps: number };
-  /** Reached the target's reps and weight: green. Short of it: amber. */
+  /** Reached the target's reps and weight: green. Short of it: rose. */
   met: boolean;
+  note: string;
   onSave: (set: { weight: number; reps: number }) => void;
+  onNote: (note: string) => void;
   onRemove: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -440,24 +510,28 @@ function LoggedSet({
         type="button"
         onClick={() => setEditing(true)}
         className={cn(
-          "flex w-full items-center justify-between rounded-lg px-3 py-3 text-left",
-          met ? "bg-green-600/15" : "bg-amber-500/15",
+          "flex w-full flex-col rounded-lg px-3 py-3 text-left",
+          met ? MET.fill : UNDER.fill,
         )}
         aria-label={`Corregir serie ${index + 1}`}
       >
-        <span>
-          Serie {index + 1}
-          {!met && <span className="ml-2 text-xs text-amber-500">debajo de la meta</span>}
+        <span className="flex w-full items-center justify-between">
+          <span>
+            Serie {index + 1}
+            {!met && <span className={cn("ml-2 text-xs", UNDER.text)}>debajo de la meta</span>}
+          </span>
+          <span className="flex items-center gap-2 font-semibold">
+            {setText(set)}
+            <Check className={cn("h-5 w-5", met ? MET.text : UNDER.text)} />
+          </span>
         </span>
-        <span className="flex items-center gap-2 font-semibold">
-          {setText(set)}
-          <Check className={cn("h-5 w-5", met ? "text-green-600" : "text-amber-500")} />
-        </span>
+        {note !== "" && <span className="mt-1 text-xs text-muted-foreground">{note}</span>}
       </button>
     );
   }
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-green-600/50 px-2 py-2">
+    <div className="space-y-2 rounded-lg border border-green-600/50 px-2 py-2">
+    <div className="flex items-center gap-2">
       <span className="shrink-0 whitespace-nowrap pr-1 text-sm">Serie {index + 1}</span>
       <NumberField label="Peso de la serie" value={set.weight} className="w-16 py-1 text-lg"
         onCommit={(weight) => onSave({ ...set, weight: weight ?? 0 })} />
@@ -471,6 +545,8 @@ function LoggedSet({
         Listo
       </Button>
     </div>
+    <NoteField value={note} label="Nota de la serie" placeholder="Por qué salió así, cómo se sintió…" onCommit={onNote} />
+    </div>
   );
 }
 
@@ -482,6 +558,7 @@ function SwitchPanel({
   current,
   setCount,
   suggestions,
+  options,
   targetLabel,
   onName,
   onConfirm,
@@ -491,6 +568,8 @@ function SwitchPanel({
   current: string;
   setCount: number;
   suggestions: string[];
+  /** This exercise's own choices first: the plan's movements and what was typed here before. */
+  options: { label: string; note: string; run: () => void }[];
   targetLabel: (choice: GymChoice, customName?: string) => string;
   onName: (name: string) => void;
   onConfirm: (moveSets: boolean) => void;
@@ -503,8 +582,22 @@ function SwitchPanel({
     };
     return (
       <div className="space-y-2 rounded-xl border p-3">
-        <label className="block text-sm font-medium" htmlFor="other-exercise">
-          ¿Qué hacés en lugar de {current.toLowerCase()}?
+        <p className="text-sm font-medium">¿Qué hacés en lugar de {current.toLowerCase()}?</p>
+        {options.length > 0 && (
+          <ul className="space-y-1.5">
+            {options.map((option) => (
+              <li key={option.label}>
+                <button type="button" onClick={option.run}
+                  className="flex w-full items-baseline justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm">
+                  <span>{option.label}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">{option.note}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <label className="block text-xs text-muted-foreground" htmlFor="other-exercise">
+          {options.length > 0 ? "Otro, por nombre:" : "Por nombre:"}
         </label>
         <input
           id="other-exercise"
@@ -556,7 +649,7 @@ function SwitchPanel({
   );
 }
 
-/** Every exercise of the session at a glance: what's done (green, amber if short), skipped, left, and which one is now. */
+/** Every exercise of the session at a glance: what's done (green, rose if short), skipped, left, and which one is now. */
 function SessionMap({
   day,
   gym,
@@ -588,14 +681,16 @@ function SessionMap({
               className={cn(
                 "flex h-full w-full flex-col items-start rounded-lg border px-2 py-1.5 text-left",
                 isCurrent && "border-2 border-primary",
-                !isCurrent && log.status === "done" && outcome === "met" && "border-green-600/40 bg-green-600/15",
-                !isCurrent && (outcome === "under" || (log.status !== "done" && outcome !== "none")) && "border-amber-500/40 bg-amber-500/15",
+                !isCurrent && log.status === "done" && outcome === "met" && cn(MET.border, MET.fill),
+                !isCurrent && log.status === "done" && outcome === "under" && cn(UNDER.border, UNDER.fill),
+                !isCurrent && log.status !== "done" && outcome !== "none" && "border-dashed border-muted-foreground/50",
                 !isCurrent && log.status === "skipped" && outcome === "none" && "opacity-50",
               )}
             >
               <span className="flex w-full items-center justify-between text-[11px] text-muted-foreground">
                 <span>{index + 1}</span>
-                <span className={cn(state === "hecho" && "text-green-500", (state === "por debajo" || state === "a medias") && "text-amber-500", state === "ahora" && "font-semibold text-primary")}>
+                <span className={cn("flex items-center gap-0.5", state === "hecho" && MET.text, state === "por debajo" && UNDER.text, state === "ahora" && "font-semibold text-primary")}>
+                  {log.status === "done" && !isCurrent && <Check className="h-3 w-3" />}
                   {state}
                 </span>
               </span>
@@ -624,6 +719,7 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
   }, [slotId]);
 
   const done = setsForSlot(day, slotId);
+  const setNotes = setNotesForSlot(day, slotId);
   const order = useMemo(() => GYM_PLANS[gym.letter].slots.map((slot) => slot.id), [gym.letter]);
   if (planSlot == null || log == null) return null;
 
@@ -663,6 +759,18 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
     act(next, label);
   }
 
+  const switchOptions: { label: string; note: string; run: () => void }[] = [];
+  if (log.choice !== "primary") switchOptions.push({ label: plan.primary.label, note: "del plan", run: () => ask("primary") });
+  if (plan.alternative != null && log.choice !== "alternative") {
+    switchOptions.push({ label: plan.alternative.label, note: "alternativa del plan", run: () => ask("alternative") });
+  }
+  for (const past of pastChoicesForSlot(freeTrainingDays, gym.letter, slotId)) {
+    if (past.choice !== "custom" || past.customName == null) continue;
+    if (log.choice === "custom" && log.customName === past.customName) continue;
+    const name = past.customName;
+    switchOptions.push({ label: name, note: `lo hiciste el ${format(parseISO(past.date), "d MMM", { locale: es })}`, run: () => ask("custom", name) });
+  }
+
   const rest = timer.remaining;
 
   return (
@@ -698,6 +806,8 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
         </div>
         <p className="text-xs text-muted-foreground">{log.target.reason}</p>
         {movement.cue != null && <p className="text-sm">{movement.cue}</p>}
+        <NoteField value={log.note} label="Nota del ejercicio" placeholder="El banco se movía, dos barras en el rack…"
+          onCommit={(note) => onUpdate(setSlotNote(day, slotId, note))} />
 
         {approach.length > 0 && (
           <div className="rounded-lg bg-muted/60 px-3 py-2 text-sm">
@@ -732,6 +842,8 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
                     index={index}
                     set={logged}
                     met={setMeetsTarget(log.target, logged, index)}
+                    note={setNotes[index] ?? ""}
+                    onNote={(note) => onUpdate(setSetNote(day, slotId, index, note))}
                     onSave={(set) => act(updateSet(day, slotId, index, set), `Serie ${index + 1} corregida`)}
                     onRemove={() => act(removeSet(day, slotId, index), `Borraste la serie ${index + 1}`)}
                   />
@@ -807,6 +919,7 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
           current={name}
           setCount={done.length}
           suggestions={Object.values(exercises).map((exercise) => exercise.name)}
+          options={switchOptions}
           targetLabel={(choice, customName) => movementFor(plan, choice, customName).label}
           onName={(customName) => ask("custom", customName)}
           onConfirm={(moveSets) => switchTo(switching.choice, switching.customName, moveSets)}
@@ -858,7 +971,7 @@ function SlotList({
           {movement.label} <FloorTag floor={movement.floor} />
           {note != null && <span className="block text-xs text-muted-foreground">{note}</span>}
           {note == null && (
-            <span className={cn("block text-xs tabular-nums", slotOutcome(day, slotId) === "under" ? "text-amber-500" : "text-muted-foreground")}>
+            <span className={cn("block text-xs tabular-nums", log.status === "done" && slotOutcome(day, slotId) === "under" ? UNDER.text : "text-muted-foreground")}>
               {sets.length > 0
                 ? sets.map(setText).join(", ")
                 : targetText({ ...log.target, weight: log.weight ?? log.target.weight }, movement)}
@@ -920,21 +1033,27 @@ function SlotList({
   );
 }
 
-function Summary({ day, gym, act, onDelete, onBack }: ScreenProps) {
-  const slots: GymSlot[] = GYM_PLANS[gym.letter].slots;
+function Summary({ day, gym, act, onUpdate, onDelete, onBack }: ScreenProps) {
+  const slots = slotsInDoneOrder(day)
+    .map((id) => slotById(gym.letter, id))
+    .filter((slot): slot is GymSlot => slot != null);
   const at = () => new Date().toISOString();
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 pb-24 pt-6">
       <Header gym={gym} onBack={onBack} />
       <p className="text-lg font-semibold">
-        {gym.finishedAt != null ? "Entrenamiento terminado." : "No queda nada en la lista."} {formatTrainingDate(day.date)}
+        {gym.finishedAt != null ? "Entrenamiento terminado" : "No queda nada en la lista"}
+        <span className="block text-sm font-normal text-muted-foreground">
+          {capitalize(format(parseISO(day.date), "EEEE d 'de' MMMM", { locale: es }))}
+        </span>
       </p>
       <ul className="divide-y rounded-xl border">
-        {slots.map((slot) => {
+        {slots.map((slot, index) => {
           const log = gym.slots[slot.id];
           if (log == null) return null;
           const movement = movementOf(slot, log);
           const sets = setsForSlot(day, slot.id);
+          const setNotes = setNotesForSlot(day, slot.id);
           const outcome = slotOutcome(day, slot.id);
           return (
             <li key={slot.id}>
@@ -946,8 +1065,10 @@ function Summary({ day, gym, act, onDelete, onBack }: ScreenProps) {
                 }
               >
                 <div className="flex justify-between gap-2 text-sm">
-                  <span className="font-medium">{movement.label}</span>
-                  <span className={cn(outcome === "under" ? "text-amber-500" : log.status === "done" ? "text-green-500" : "text-muted-foreground")}>
+                  <span className="font-medium">
+                    {index + 1}. {movement.label}
+                  </span>
+                  <span className={cn(log.status === "done" ? (outcome === "under" ? UNDER.text : MET.text) : "text-muted-foreground")}>
                     {log.status === "done"
                       ? outcome === "under" ? "hecho, debajo de la meta" : "hecho"
                       : sets.length > 0
@@ -960,12 +1081,22 @@ function Summary({ day, gym, act, onDelete, onBack }: ScreenProps) {
                 {sets.length > 0 && (
                   <div className="text-xs text-muted-foreground">{sets.map(setText).join(", ")}</div>
                 )}
+                {log.note != null && <div className="mt-0.5 text-xs italic text-muted-foreground">{log.note}</div>}
+                {setNotes.map((note, i) =>
+                  note === "" ? null : (
+                    <div key={i} className="text-xs italic text-muted-foreground">
+                      Serie {i + 1}: {note}
+                    </div>
+                  ),
+                )}
               </button>
             </li>
           );
         })}
       </ul>
-      <p className="text-xs text-muted-foreground">Tocá un ejercicio para volver a hacerlo o corregirlo.</p>
+      <p className="text-xs text-muted-foreground">En el orden en que los hiciste. Tocá uno para volver a hacerlo o corregirlo.</p>
+      <NoteField value={gym.note} label="Nota del entrenamiento" placeholder="Cómo te sentiste, qué cambiar la próxima…"
+        onCommit={(note) => onUpdate(setSessionNote(day, note))} />
       {gym.finishedAt == null ? (
         <Button size="lg" className="w-full" onClick={() => act(finishSession(day, at()), "Terminaste el entrenamiento")}>
           Terminar

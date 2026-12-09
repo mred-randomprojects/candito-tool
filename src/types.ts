@@ -239,6 +239,8 @@ export interface GymSlotLog {
   target: GymTarget;
   /** Working weight right now (starts at the target, the lifter can change it). */
   weight: number | null;
+  /** The lifter's note about this exercise today («el banco se movía»). Set notes live in SetLog.notes. */
+  note?: string;
 }
 
 export type GymEventKind =
@@ -267,6 +269,8 @@ export interface GymSessionLog {
   planVersion: string;
   startedAt: string | null;
   finishedAt: string | null;
+  /** The lifter's note about the whole session. */
+  note?: string;
   /** Slots still to do, in the order they will be done; the first is the current one. */
   queue: string[];
   slots: Record<string, GymSlotLog>;

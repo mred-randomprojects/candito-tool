@@ -207,6 +207,22 @@ export function computeTarget(
           reason: `Dos veces sin salir con ${kg(weight)} → −10 %.`,
         };
       }
+      // Far from the goal (2 reps or more short in the best set): the weight
+      // that the best set says gives the goal reps (Epley), rounded down.
+      const best = Math.max(...lastReps);
+      const goalReps = Math.max(...goal);
+      if (goalReps - best >= 2 && weight > 0) {
+        const step = movement.barbell ? 2.5 : movement.increment > 0 ? movement.increment : 2.5;
+        const estimate = (weight * (1 + best / 30)) / (1 + goalReps / 30);
+        const next = Math.max(step, Math.floor(estimate / step + ROUNDING_SLACK) * step);
+        if (next < weight) {
+          return {
+            weight: next,
+            reps: plan,
+            reason: `La vez pasada ${lastText}, lejos de ${goalReps}: con ${kg(next)} deberían salir.`,
+          };
+        }
+      }
       return {
         weight,
         reps: plan,
@@ -625,4 +641,87 @@ export function targetText(target: GymTarget, movement: GymMovement): string {
 
 export function restText(seconds: number): string {
   return seconds >= 60 && seconds % 60 === 0 ? `${seconds / 60}'` : `${seconds}"`;
+}
+
+// ---------------------------------------------------------------- notes and order
+
+/** The note about one exercise of the session (empty text removes it). */
+export function setSlotNote(day: FreeTrainingDay, slotId: string, note: string): FreeTrainingDay {
+  return withGym(day, (gym) => ({ ...gym, slots: setSlot(gym, slotId, { note: note.trim() === "" ? undefined : note.trim() }) }));
+}
+
+/** The note about the whole session. */
+export function setSessionNote(day: FreeTrainingDay, note: string): FreeTrainingDay {
+  return withGym(day, (gym) => ({ ...gym, note: note.trim() === "" ? undefined : note.trim() }));
+}
+
+/** The note on one logged set of a slot (index among its complete sets). */
+export function setSetNote(day: FreeTrainingDay, slotId: string, index: number, note: string): FreeTrainingDay {
+  const slot = gymLogOf(day)?.slots[slotId];
+  if (slot == null) return day;
+  const exerciseLogs = day.exerciseLogs.map((log) =>
+    log.exerciseId === slot.exerciseId
+      ? { ...log, setLogs: noteOnCompleteSet(log.setLogs, index, note.trim()) }
+      : log,
+  );
+  return withGym(day, (gym) => gym, { exerciseLogs });
+}
+
+/** Counts only complete sets, the same ones setsForSlot and setNotesForSlot list. */
+function noteOnCompleteSet(setLogs: SetLog[], index: number, note: string): SetLog[] {
+  let complete = -1;
+  return setLogs.map((setLog) => {
+    if (setLog.actualWeight === null || setLog.actualReps === null) return setLog;
+    complete += 1;
+    return complete === index ? { ...setLog, notes: note } : setLog;
+  });
+}
+
+/** The notes of a slot's logged sets, in order (empty string: no note). */
+export function setNotesForSlot(day: FreeTrainingDay, slotId: string): string[] {
+  const slot = gymLogOf(day)?.slots[slotId];
+  const log = slot == null ? null : day.exerciseLogs.find((candidate) => candidate.exerciseId === slot.exerciseId);
+  return log == null ? [] : log.setLogs.filter((set) => set.actualWeight !== null && set.actualReps !== null).map((set) => set.notes ?? "");
+}
+
+/**
+ * Slots in the order they were really done: by the first time each was
+ * finished or skipped (a later reopen to correct it does not move it), then
+ * the ones never closed, in plan order.
+ */
+export function slotsInDoneOrder(day: FreeTrainingDay): string[] {
+  const gym = gymLogOf(day);
+  if (gym == null) return [];
+  const firstClose = new Map<string, number>();
+  gym.events.forEach((entry, index) => {
+    if ((entry.kind === "done" || entry.kind === "skip") && entry.slotId != null && !firstClose.has(entry.slotId)) {
+      firstClose.set(entry.slotId, index);
+    }
+  });
+  const plan = GYM_PLANS[gym.letter].slots.map((slot) => slot.id).filter((id) => gym.slots[id] != null);
+  return [...plan].sort((a, b) => (firstClose.get(a) ?? Infinity) - (firstClose.get(b) ?? Infinity) || plan.indexOf(a) - plan.indexOf(b));
+}
+
+/**
+ * What else has been done in this slot before (newest first): the plan's
+ * movements and the names typed in «Otro ejercicio», so the list offers
+ * those first instead of the whole catalog.
+ */
+export function pastChoicesForSlot(
+  days: FreeTrainingDay[],
+  letter: GymLetter,
+  slotId: string,
+): { choice: GymChoice; customName?: string; date: string }[] {
+  const seen = new Set<string>();
+  const out: { choice: GymChoice; customName?: string; date: string }[] = [];
+  for (const day of [...days].sort(byRecency)) {
+    const gym = gymLogOf(day);
+    const slot = gym?.letter === letter ? gym.slots[slotId] : undefined;
+    if (slot == null || setsForSlot(day, slotId).length === 0) continue;
+    const key = slot.choice === "custom" ? `custom:${normalizeName(slot.customName ?? "")}` : slot.choice;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ choice: slot.choice, customName: slot.customName, date: day.date });
+  }
+  return out;
 }

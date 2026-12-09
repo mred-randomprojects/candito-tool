@@ -20,6 +20,13 @@ import {
   updateSet,
   backToList,
   slotOutcome,
+  slotsInDoneOrder,
+  pastChoicesForSlot,
+  setSlotNote,
+  setSetNote,
+  setNotesForSlot,
+  setSessionNote,
+  computeTarget,
 } from "./gymSession";
 import type { GymLetter } from "../types";
 
@@ -245,5 +252,66 @@ describe("another exercise and outcomes", () => {
     expect(slotOutcome(day, "A1")).toBe("under");
     for (const reps of [8, 8, 8]) day = logSet(day, "A2", { weight: 50, reps });
     expect(slotOutcome(day, "A2")).toBe("under");
+  });
+});
+
+describe("feedback of the first B", () => {
+  it("lowers the weight with Epley when the miss was big, keeps it when it was close", () => {
+    const militar = (reps: number[]) =>
+      doSession("B", [], "2026-12-09", (slotId, target) => (slotId === "B2" ? reps : target));
+    // 42,5×4 → Epley ≈ 48 → 6 reps with 40
+    const far = gymLogOf(newSession("B", [militar([4, 4, 4])], "2026-12-11").day)!.slots.B2.target;
+    expect(far.weight).toBe(40);
+    expect(far.reason).toContain("lejos");
+    // Max's real session: 40×4 → 37,5
+    let real = startSession(newSession("B", [], "2026-12-09").day, NOW);
+    for (let i = 0; i < 3; i++) real = logSet(real, "B2", { weight: 40, reps: 4 });
+    expect(gymLogOf(newSession("B", [finishSession(real, NOW)], "2026-12-11").day)!.slots.B2.target.weight).toBe(37.5);
+    const close = newSession("B", [militar([5, 5, 5])], "2026-12-11").day;
+    expect(gymLogOf(close)!.slots.B2.target.weight).toBe(42.5);
+    void computeTarget;
+  });
+
+  it("orders the summary by when each exercise was first closed", () => {
+    let { day } = newSession("B", [], "2026-12-09");
+    day = startSession(day, NOW);
+    day = logSet(day, "B1", { weight: 140, reps: 8 });
+    day = completeSlot(day, "B1", NOW);
+    day = logSet(day, "B2", { weight: 40, reps: 4 });
+    day = completeSlot(day, "B2", NOW);
+    day = doLater(day, "B3", NOW);
+    for (const id of ["B4", "B5", "B6"]) day = completeSlot(day, id, NOW);
+    day = doNow(day, "B3", NOW);
+    day = skipSlot(day, "B3", NOW);
+    day = doNow(day, "B2", NOW);
+    day = completeSlot(day, "B2", NOW);
+    expect(slotsInDoneOrder(day)).toEqual(["B1", "B2", "B4", "B5", "B6", "B3"]);
+  });
+
+  it("keeps notes on the session, the exercise and each set", () => {
+    let { day } = newSession("B", [], "2026-12-09");
+    day = startSession(day, NOW);
+    day = logSet(day, "B1", { weight: 140, reps: 8 });
+    day = logSet(day, "B1", { weight: 140, reps: 8 });
+    day = setSlotNote(day, "B1", " El banco se movía ");
+    day = setSetNote(day, "B1", 1, "la última, lenta");
+    day = setSessionNote(day, "Dos barras en el rack");
+    expect(gymLogOf(day)!.slots.B1.note).toBe("El banco se movía");
+    expect(setNotesForSlot(day, "B1")).toEqual(["", "la última, lenta"]);
+    expect(gymLogOf(day)!.note).toBe("Dos barras en el rack");
+    expect(gymLogOf(setSlotNote(day, "B1", "  "))!.slots.B1.note).toBeUndefined();
+  });
+
+  it("offers what was done before in the slot, newest first, without repeats", () => {
+    const first = doSession("B", [], "2026-12-09");
+    let { day } = newSession("B", [first], "2026-12-11");
+    day = startSession(day, NOW);
+    day = chooseMovement(day, "B1", "custom", [first], {}, NOW, { customName: "Empuje de cadera desde el piso" }).day;
+    day = logSet(day, "B1", { weight: 140, reps: 8 });
+    const past = pastChoicesForSlot([first, day], "B", "B1");
+    expect(past).toEqual([
+      { choice: "custom", customName: "Empuje de cadera desde el piso", date: "2026-12-11" },
+      { choice: "primary", customName: undefined, date: "2026-12-09" },
+    ]);
   });
 });

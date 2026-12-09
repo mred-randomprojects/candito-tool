@@ -141,6 +141,9 @@ export function HistoryPage({ freeTrainingDays, exercises, onOpen, onDelete, onA
                             ))}
                           </span>
                         )}
+                        {gym?.note != null && (
+                          <span className="mt-1 block text-xs italic text-muted-foreground">{gym.note}</span>
+                        )}
                         {alternatives > 0 && (
                           <span className="mt-1 block text-xs text-muted-foreground">
                             {alternatives} {alternatives === 1 ? "cambiado" : "cambiados"} por otro ejercicio

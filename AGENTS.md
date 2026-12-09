@@ -23,7 +23,7 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 - `gym.queue` is the order still to do (first = current). `gym.slots[slotId]` keeps the choice
   (primary/alternative/custom), the exercise id, the status and the target with its reason.
   `exerciseLogs` are appended in the order exercises were actually done.
-- `gym.events` (start, alternative, primary, later, now, skip, done, finish, reopen, with times)
+- `gym.events` (start, alternative, primary, custom, later, now, skip, done, finish, reopen, with times)
   is the record of what was busy and what was reordered: read it to learn which stations
   are usually taken. It lives in Firestore under `freeTrainingDays[].gym.events`.
 - Progression (`computeTarget`) reads only earlier **gym** days, never older free-training
@@ -36,9 +36,19 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
   no start weight). Always get a slot's movement with `movementOf(slot, log)`, which reads the name.
   `chooseMovement(..., { moveSets: true })` moves the sets already logged in the slot to the new
   exercise (they were logged under the wrong one); without it they stay where they were.
-- **Green or amber:** `setMeetsTarget` / `slotOutcome` compare logged sets with the target's reps
+- **Green or rose:** `setMeetsTarget` / `slotOutcome` compare logged sets with the target's reps
   and weight; the sets, the session map (`SessionMap`, top of the step screen), the lists and the
-  summary go amber when short of it.
+  summary go rose (`UNDER` in `GymPage.tsx`) when short of it. Never amber or yellow for that:
+  the app's primary yellow means pending and actions, and Max mixed them up (9 Dec 2026).
+- **Notes:** per session `gym.note`, per exercise `gym.slots[id].note`, per set `SetLog.notes`
+  (`setSlotNote`, `setSessionNote`, `setSetNote`; the set index counts complete sets only).
+  Max writes them for Claude to analyze: the nightly Diary task reads them.
+- **Order:** the summary lists slots by when each was first closed (`slotsInDoneOrder`, from
+  `gym.events`), not plan order.
+- **«Otro ejercicio» suggests this slot's own choices first:** the plan's primary and alternative
+  and every name typed there before (`pastChoicesForSlot`), then a free name field.
+- **Big miss:** on a linear movement, 2 or more reps short in the best set lowers the next target
+  to the weight Epley says gives the goal reps (militar 40×4 → 37,5); a smaller miss keeps it.
 - **Screen stays on** during a session (`useWakeLock`, Screen Wake Lock API; iPhone home-screen
   apps need iOS 18.4+). `navigator.vibrate` does nothing on iPhone: the timer's end only shows.
 - Exercises are matched to the catalog by normalized name (`resolveMovementExercise`), and

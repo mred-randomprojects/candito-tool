@@ -79,6 +79,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
           increment: 5,
           progression: "linear",
           barbell: true,
+          cue: "Si hay otra barra en el rack, sacala antes de empezar.",
         },
         alternative: null,
         ifBusy: "Tocá «Más tarde» y seguí con lo que esté libre.",
@@ -213,6 +214,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
           increment: 5,
           progression: "linear",
           barbell: true,
+          cue: "El banco contra una pared o un rack, que no se corra. Si no hay dónde, «Ocupado» → en el piso.",
         },
         alternative: {
           name: "Hip thrust en el piso",
@@ -240,7 +242,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
           increment: 2.5,
           progression: "linear",
           barbell: true,
-          cue: "Cuello neutro, sin torcer. Exhalá en cada rep.",
+          cue: "Si hay otra barra en el rack, sacala. Sacá la barra y alejate dos pasos de los parantes antes de empujar. Cuello neutro, exhalá en cada rep.",
         },
         alternative: {
           name: "Press de hombros en máquina",
@@ -363,6 +365,7 @@ export const SESSION_RULES = [
   "Sesión mínima: calentamiento + 1 y 2. Cuenta.",
   "Ninguna rep es una pelea: si sale muy lenta o fea, cortá.",
   "Cabeza neutra bajo carga. Mareo → cortá la serie y sentate.",
+  "Rack con dos barras: sacá la que no usás antes de empezar.",
 ];
 
 export function slotById(letter: GymLetter, slotId: string): GymSlot | null {
