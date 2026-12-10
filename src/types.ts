@@ -322,6 +322,11 @@ export interface DeletedCycle {
 export interface DeletedFreeTrainingDay {
   dayId: string;
   deletedAt: string;
+  /**
+   * The day as it was when deleted, so the trash can bring it back (see
+   * trash.ts). Dropped after TRASH_DAYS; the tombstone itself stays forever.
+   */
+  day?: FreeTrainingDay;
 }
 
 export interface DeletedDateOverride {

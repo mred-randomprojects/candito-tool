@@ -77,12 +77,17 @@ export function sessionsThisWeek(days: FreeTrainingDay[], today: string): number
 }
 
 /** A gym day that was not finished, to resume instead of starting another. */
-export function openGymDay(days: FreeTrainingDay[]): FreeTrainingDay | null {
+/**
+ * Today's unfinished session, the one the Gym screen offers to continue. Only
+ * today's: a past session reopened to correct it (from History) is not «in
+ * progress», and offering it next to a trash button cost the A of 7 Dec 2026.
+ */
+export function openGymDay(days: FreeTrainingDay[], today: string): FreeTrainingDay | null {
   return (
     days
       .filter((day) => {
         const gym = gymLogOf(day);
-        return gym != null && gym.finishedAt == null;
+        return gym != null && gym.finishedAt == null && day.date === today;
       })
       .sort(byRecency)[0] ?? null
   );

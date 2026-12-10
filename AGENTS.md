@@ -49,6 +49,16 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
   every name typed there before (`pastChoicesForSlot`), and the slot's `similar` list in
   `gymPlan.ts` (same movement and muscles: a press never offers a pull). Any other name sits
   behind «Otro distinto…», on purpose (Max, 10 Dec 2026: the catalog popping up was the problem).
+- **Deleting never loses data** (10 Dec 2026: one tap on the «Seguir» card's trash deleted the A
+  of 7 Dec; only Firestore's one-hour version history had it, and it was put back as
+  `23351fff-…~r1`). Every delete goes through `handleDeleteFreeTrainingDay` in `App.tsx`:
+  a day with logged sets asks first (`window.confirm`), and its tombstone keeps the whole day
+  in `day` for 30 days (`trash.ts`); History → «Papelera» brings it back as `<id>~rN`, the
+  backup-restore rule, since a tombstone re-deletes its old id on every sync. The «Seguir»
+  card only offers today's unfinished session (`openGymDay(days, today)`) and only shows a
+  trash for an empty start. A past session reopened to correct it is finished again when its
+  screen closes. Firestore here keeps versions for one hour only (no point-in-time recovery):
+  `get_document` with `readTime` within that hour is the last resort.
 - **Locked unless today**, like NutriApp: a training from another day opens as a read-only
   summary; the lock next to the title or the E key opens it (`LockContext`, in memory per
   screen). Today's is open.

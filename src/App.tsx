@@ -73,8 +73,9 @@ import { AppStatusBar } from "./components/AppStatusBar";
 import { ExerciseLibrary } from "./components/ExerciseLibrary";
 import { FreeTrainingPage } from "./components/FreeTrainingPage";
 import { GymHome } from "./components/GymPage";
+import { pruneTrash, restoredDay, trashedDays, TRASH_DAYS, type TrashedDay } from "./trash";
 import { HistoryPage } from "./components/HistoryPage";
-import { createGymDay, gymLogOf } from "./gym/gymSession";
+import { createGymDay, gymLogOf, loggedSetCount } from "./gym/gymSession";
 import type { GymLetter } from "./types";
 import { ROUTINE_TEMPLATES, templateText } from "./routineTemplates";
 import type { RoutineTemplate } from "./routineTemplates";
@@ -940,6 +941,18 @@ function AuthenticatedApp() {
   const handleDeleteFreeTrainingDay = useCallback(
     (dayId: string) => {
       const deleted = appDataRef.current.freeTrainingDays.find((day) => day.id === dayId);
+      // Every delete goes through here (the Gym card, the session, History):
+      // anything with logged sets asks first, and keeps its data in the trash.
+      if (deleted != null && loggedSetCount(deleted) > 0) {
+        const gymLog = gymLogOf(deleted);
+        const what = gymLog != null
+          ? `el entrenamiento ${gymLog.letter} del ${formatTrainingDate(deleted.date)}`
+          : `el entrenamiento del ${formatTrainingDate(deleted.date)}`;
+        const ok = window.confirm(
+          `¿Borrar ${what}? Tiene ${loggedSetCount(deleted)} series anotadas. Queda ${TRASH_DAYS} días en la papelera del Historial.`,
+        );
+        if (!ok) return;
+      }
       if (deleted != null) {
         const gym = gymLogOf(deleted);
         setUndoDelete({
@@ -952,13 +965,23 @@ function AuthenticatedApp() {
       }
       withQuotaGuard(() => {
         setDeletedFreeTrainingDays((prev) =>
-          upsertDeletedFreeTrainingDay(prev, {
+          upsertDeletedFreeTrainingDay(pruneTrash(prev), {
             dayId,
             deletedAt: new Date().toISOString(),
+            ...(deleted != null ? { day: deleted } : {}),
           }),
         );
         setFreeTrainingDays((prev) => prev.filter((day) => day.id !== dayId));
       });
+    },
+    [withQuotaGuard],
+  );
+
+  const handleRestoreTrashed = useCallback(
+    (trashed: TrashedDay) => {
+      const { freeTrainingDays: days, deletedFreeTrainingDays: deleted } = appDataRef.current;
+      const back = restoredDay(trashed, deleted, days, new Date().toISOString());
+      withQuotaGuard(() => setFreeTrainingDays((prev) => [...prev, back]));
     },
     [withQuotaGuard],
   );
@@ -1131,6 +1154,8 @@ function AuthenticatedApp() {
                 navigate(gymLogOf(day) != null ? `/gym/${day.id}` : `/free-training/${day.id}`)
               }
               onDelete={handleDeleteFreeTrainingDay}
+              trash={trashedDays(deletedFreeTrainingDays, freeTrainingDays)}
+              onRestore={handleRestoreTrashed}
               onArchive={(path) => navigate(path)}
             />
           }

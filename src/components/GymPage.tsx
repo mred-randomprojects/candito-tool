@@ -59,6 +59,7 @@ import {
   startSession,
   targetText,
   updateSet,
+  loggedSetCount,
 } from "../gym/gymSession";
 import { formatWeight, normalizeName } from "../trainingText";
 import { formatTrainingDate, localDateString } from "../trainingDate";
@@ -195,7 +196,7 @@ export function GymHome({ freeTrainingDays, onStart, onOpen, onDelete, onHistory
   const today = localDateString();
   const next = nextLetter(freeTrainingDays);
   const weekCount = sessionsThisWeek(freeTrainingDays, today);
-  const open = openGymDay(freeTrainingDays);
+  const open = openGymDay(freeTrainingDays, today);
   const openGym = open == null ? null : gymLogOf(open);
 
   return (
@@ -225,14 +226,17 @@ export function GymHome({ freeTrainingDays, onStart, onOpen, onDelete, onHistory
             </span>
             <ChevronRight className="h-5 w-5" />
           </button>
-          <button
-            type="button"
-            aria-label="Borrar este entrenamiento"
-            onClick={() => onDelete(open.id)}
-            className="border-l border-primary/40 px-4 text-muted-foreground"
-          >
-            <Trash2 className="h-5 w-5" />
-          </button>
+          {/* Only an empty start can be thrown away from here; one with sets is deleted from inside it, with a confirmation. */}
+          {loggedSetCount(open) === 0 && (
+            <button
+              type="button"
+              aria-label="Descartar este entrenamiento vacío"
+              onClick={() => onDelete(open.id)}
+              className="border-l border-primary/40 px-4 text-muted-foreground"
+            >
+              <Trash2 className="h-5 w-5" />
+            </button>
+          )}
         </div>
       )}
 
@@ -315,6 +319,29 @@ export function GymSessionPage(props: GymSessionPageProps) {
   useEffect(() => {
     setUnlocked(null);
   }, [day.id]);
+  // A past session reopened to correct it is closed again when you leave it,
+  // so it never sits as «in progress» (it was finished before: it has a finish event).
+  // Updated after each commit (not during render), so the cleanup below still
+  // sees the day being left when the screen switches to another day.
+  const latest = useRef({ day, onUpdate });
+  useEffect(() => {
+    latest.current = { day, onUpdate };
+  });
+  useEffect(
+    () => () => {
+      const { day: last, onUpdate: update } = latest.current;
+      const lastGym = gymLogOf(last);
+      if (
+        lastGym != null &&
+        lastGym.finishedAt == null &&
+        last.date !== format(new Date(), "yyyy-MM-dd") &&
+        lastGym.events.some((entry) => entry.kind === "finish")
+      ) {
+        update(finishSession(last, new Date().toISOString()));
+      }
+    },
+    [day.id],
+  );
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== "e" || event.metaKey || event.ctrlKey || event.altKey) return;

@@ -1,6 +1,6 @@
 import { addDays, format, parseISO, startOfWeek } from "date-fns";
 import { es } from "date-fns/locale";
-import { ChevronRight, Trash2 } from "lucide-react";
+import { ChevronRight, RotateCcw, Trash2 } from "lucide-react";
 import type { ExerciseDefinition, FreeTrainingDay } from "../types";
 import { GYM_PLANS, WEEKLY_TARGET } from "../gym/gymPlan";
 import { gymLogOf, loggedSetCount } from "../gym/gymSession";
@@ -8,12 +8,16 @@ import { setsSummary } from "../gym/gymProgress";
 import { useSearchParams } from "react-router-dom";
 import { ProgressView } from "./ProgressView";
 import { cn } from "@/lib/utils";
+import { TRASH_DAYS, type TrashedDay } from "../trash";
 
 interface HistoryPageProps {
   freeTrainingDays: FreeTrainingDay[];
   exercises: Record<string, ExerciseDefinition>;
   onOpen: (day: FreeTrainingDay) => void;
   onDelete: (dayId: string) => void;
+  /** Deleted trainings that still carry their data (trash.ts). */
+  trash: TrashedDay[];
+  onRestore: (trashed: TrashedDay) => void;
   onArchive: (path: string) => void;
 }
 
@@ -50,7 +54,7 @@ function exerciseLines(day: FreeTrainingDay, exercises: Record<string, ExerciseD
   });
 }
 
-export function HistoryPage({ freeTrainingDays, exercises, onOpen, onDelete, onArchive }: HistoryPageProps) {
+export function HistoryPage({ freeTrainingDays, exercises, onOpen, onDelete, trash, onRestore, onArchive }: HistoryPageProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const view = searchParams.get("vista") === "ejercicios" ? "ejercicios" : "entrenamientos";
   const days = freeTrainingDays
@@ -167,6 +171,34 @@ export function HistoryPage({ freeTrainingDays, exercises, onOpen, onDelete, onA
           </section>
         );
       })}
+
+      {trash.length > 0 && (
+        <section className="space-y-2 border-t pt-4">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Papelera</h2>
+          <p className="text-xs text-muted-foreground">Lo que borraste en los últimos {TRASH_DAYS} días.</p>
+          <ul className="divide-y rounded-xl border">
+            {trash.map((entry) => {
+              const gym = gymLogOf(entry.day);
+              const sets = loggedSetCount(entry.day);
+              return (
+                <li key={entry.dayId} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
+                  <span>
+                    {gym != null ? `${gym.letter} · ${GYM_PLANS[gym.letter].title}` : "Entrenamiento libre"}
+                    <span className="block text-xs text-muted-foreground">
+                      {format(parseISO(entry.day.date), "EEE d MMM", { locale: es })} · {sets} series · borrado el{" "}
+                      {format(parseISO(entry.deletedAt), "d MMM HH:mm", { locale: es })}
+                    </span>
+                  </span>
+                  <button type="button" onClick={() => onRestore(entry)}
+                    className="flex shrink-0 items-center gap-1 text-xs font-medium text-primary">
+                    <RotateCcw className="h-3.5 w-3.5" /> Recuperar
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className="space-y-2 border-t pt-4">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Archivo</h2>

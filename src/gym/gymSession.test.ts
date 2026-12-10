@@ -177,7 +177,12 @@ describe("week and sequence", () => {
     expect(nextLetter(days)).toBe("A");
     expect(sessionsThisWeek(days, "2026-12-13")).toBe(2);
     expect(sessionsThisWeek(days, "2026-12-14")).toBe(0);
-    expect(openGymDay(days)?.id).toBe(empty.id);
+    expect(openGymDay(days, "2026-12-10")?.id).toBe(empty.id);
+    // a past session reopened to correct it is not offered as «Seguir»
+    const reopenedA = reopenSession(a, NOW);
+    expect(gymLogOf(reopenedA)!.finishedAt).toBeNull();
+    expect(openGymDay([reopenedA, b], "2026-12-10")).toBeNull();
+    expect(openGymDay([reopenedA, b], "2026-12-07")?.id).toBe(a.id);
   });
 });
 
