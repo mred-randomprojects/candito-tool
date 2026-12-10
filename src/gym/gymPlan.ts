@@ -5,7 +5,7 @@ import type { ExerciseCategory, GymChoice, GymLetter } from "../types";
  * Personal/Training/plan-gym.md (section 5). Change both together, and bump
  * GYM_PLAN_VERSION so old sessions still say which plan they followed.
  */
-export const GYM_PLAN_VERSION = "2026-12-07.2";
+export const GYM_PLAN_VERSION = "2026-12-10";
 
 export const WEEKLY_TARGET = 3;
 
@@ -50,6 +50,12 @@ export interface GymSlot {
   alternative: GymMovement | null;
   /** What to do when the station is busy and there is no alternative. */
   ifBusy?: string;
+  /**
+   * Other exercises that do the same job (same movement and muscles), offered
+   * first in «Otro ejercicio» so the whole catalog is not in the way. A press
+   * is never replaced by a pull: the list stays inside the movement.
+   */
+  similar: string[];
 }
 
 export interface GymSessionPlan {
@@ -68,6 +74,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
     slots: [
       {
         id: "A1",
+        similar: ["Sentadilla en Smith", "Prensa de piernas", "Sentadilla hack en máquina", "Sentadilla goblet"],
         primary: {
           name: "Sentadilla",
           label: "Sentadilla",
@@ -86,6 +93,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
       },
       {
         id: "A2",
+        similar: ["Press inclinado con barra", "Press plano con mancuernas", "Press inclinado con mancuernas", "Press banca en Smith", "Fondos en paralelas"],
         primary: {
           name: "Press banca",
           label: "Press banca (banco de press)",
@@ -113,6 +121,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
       },
       {
         id: "A3",
+        similar: ["Peso muerto rumano con mancuernas", "Curl femoral sentado", "Curl nórdico"],
         primary: {
           name: "Curl femoral",
           label: "Curl femoral en máquina",
@@ -138,6 +147,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
       },
       {
         id: "A4",
+        similar: ["Remo con mancuerna a un brazo", "Remo en polea baja", "Remo con barra", "Remo invertido en el rack"],
         primary: {
           name: "Remo con pecho apoyado",
           label: "Remo con pecho apoyado (máquina nueva)",
@@ -163,6 +173,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
       },
       {
         id: "A5",
+        similar: ["Jalón al pecho en polea", "Dominadas asistidas en máquina", "Dominadas con agarre supino"],
         primary: {
           name: "Dominadas",
           label: "Dominadas",
@@ -180,6 +191,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
       },
       {
         id: "A6",
+        similar: ["Elevaciones laterales en polea", "Elevaciones laterales en máquina"],
         primary: {
           name: "Elevaciones laterales",
           label: "Elevaciones laterales",
@@ -203,6 +215,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
     slots: [
       {
         id: "B1",
+        similar: ["Hip thrust en Smith", "Hip thrust en máquina", "Peso muerto rumano con barra"],
         primary: {
           name: "Hip thrust",
           label: "Hip thrust, espalda en el banco",
@@ -217,8 +230,8 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
           cue: "El banco contra una pared o un rack, que no se corra. Si no hay dónde, «Ocupado» → en el piso.",
         },
         alternative: {
-          name: "Hip thrust en el piso",
-          label: "Hip thrust con la espalda en el piso",
+          name: "Puente de glúteos con barra",
+          label: "Puente de glúteos con barra (hip thrust con la espalda en el piso)",
           category: "lower",
           floor: "abajo",
           reps: [8, 8, 8],
@@ -231,6 +244,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
       },
       {
         id: "B2",
+        similar: ["Press de hombros con mancuernas, sentado", "Press militar en Smith", "Landmine press"],
         primary: {
           name: "Press militar",
           label: "Press militar con barra, de pie",
@@ -258,6 +272,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
       },
       {
         id: "B3",
+        similar: ["Aducción en polea baja", "Sentadilla cosaca"],
         primary: {
           name: "Copenhague",
           label: "Plancha Copenhague, palanca corta",
@@ -284,6 +299,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
       },
       {
         id: "B4",
+        similar: ["Subida al cajón con mancuernas", "Zancada caminando con mancuernas", "Sentadilla búlgara en Smith"],
         primary: {
           name: "Sentadilla búlgara",
           label: "Sentadilla búlgara",
@@ -313,6 +329,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
       },
       {
         id: "B5",
+        similar: ["Jalón al pecho en polea", "Dominadas asistidas en máquina", "Dominadas con agarre supino"],
         primary: {
           name: "Dominadas",
           label: "Dominadas",
@@ -330,6 +347,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
       },
       {
         id: "B6",
+        similar: ["Curl en polea", "Curl martillo con mancuernas"],
         primary: {
           name: "Curl mancuernas",
           label: "Curl con mancuernas",

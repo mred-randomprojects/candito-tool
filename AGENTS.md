@@ -45,8 +45,16 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
   Max writes them for Claude to analyze: the nightly Diary task reads them.
 - **Order:** the summary lists slots by when each was first closed (`slotsInDoneOrder`, from
   `gym.events`), not plan order.
-- **«Otro ejercicio» suggests this slot's own choices first:** the plan's primary and alternative
-  and every name typed there before (`pastChoicesForSlot`), then a free name field.
+- **«Otro ejercicio» is a short list, never the catalog:** the plan's primary and alternative,
+  every name typed there before (`pastChoicesForSlot`), and the slot's `similar` list in
+  `gymPlan.ts` (same movement and muscles: a press never offers a pull). Any other name sits
+  behind «Otro distinto…», on purpose (Max, 10 Dec 2026: the catalog popping up was the problem).
+- **Locked unless today**, like NutriApp: a training from another day opens as a read-only
+  summary; the lock next to the title or the E key opens it (`LockContext`, in memory per
+  screen). Today's is open.
+- **Beep at the end of each rest:** `beepIn` schedules three 880 Hz beeps on the Web Audio
+  clock when a set is logged; audio session type «transient» (lowers music, does not stop it;
+  silent mode mutes it). Nothing plays with the phone locked: iPhone suspends web apps.
 - **Big miss:** on a linear movement, 2 or more reps short in the best set lowers the next target
   to the weight Epley says gives the goal reps (militar 40×4 → 37,5); a smaller miss keeps it.
 - **Screen stays on** during a session (`useWakeLock`, Screen Wake Lock API; iPhone home-screen
@@ -58,7 +66,7 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 
 ## Commands
 
-- `npm run check`: typecheck, lint, tests. `npm run dev`: dev server (base `/candito-tool/`).
+- `npm run check`: typecheck, lint, tests. A quick typecheck is `npx tsc --noEmit -p tsconfig.app.json` (`-p .` checks nothing: the root tsconfig only has references). `npm run dev`: dev server (base `/candito-tool/`).
 - Deploy: push to `main` (`.github/workflows/deploy.yml`), or `./deploy.sh` to check, push and follow it.
 - Looking at screens without signing in: the app needs Google sign-in; build a throwaway
   harness page that renders `GymHome`/`GymSessionPage` with in-memory state, serve the

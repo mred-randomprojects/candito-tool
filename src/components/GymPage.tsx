@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import {
@@ -6,6 +6,8 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
+  Lock,
+  LockOpen,
   Minus,
   NotebookPen,
   PenLine,
@@ -58,7 +60,7 @@ import {
   targetText,
   updateSet,
 } from "../gym/gymSession";
-import { formatWeight } from "../trainingText";
+import { formatWeight, normalizeName } from "../trainingText";
 import { formatTrainingDate, localDateString } from "../trainingDate";
 import { Button } from "./ui/button";
 
@@ -277,6 +279,17 @@ interface UndoEntry {
   previous: FreeTrainingDay;
 }
 
+/**
+ * A training from another day opens locked, as in NutriApp: read-only until
+ * the lock next to the title (or the E key) opens it. Today's is open. The
+ * choice lasts while the screen is open.
+ */
+const LockContext = createContext<{ locked: boolean; toggle: () => void }>({ locked: false, toggle: () => undefined });
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+}
+
 /** What every screen gets: the day, plus `act` for a decision that can be undone. */
 type ScreenProps = GymSessionPageProps & {
   gym: GymSessionLog;
@@ -295,7 +308,22 @@ export function GymSessionPage(props: GymSessionPageProps) {
           ? "summary"
           : "step";
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
-  useWakeLock(screen === "step");
+  const [unlocked, setUnlocked] = useState<boolean | null>(null);
+  const locked = !(unlocked ?? day.date === format(new Date(), "yyyy-MM-dd"));
+  const toggleLock = () => setUnlocked(locked);
+  useWakeLock(screen === "step" && !locked);
+  useEffect(() => {
+    setUnlocked(null);
+  }, [day.id]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== "e" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (isTypingTarget(event.target)) return;
+      setUnlocked((current) => !(current ?? day.date === format(new Date(), "yyyy-MM-dd")));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [day.date]);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [screen]);
@@ -327,11 +355,12 @@ export function GymSessionPage(props: GymSessionPageProps) {
 
   const screenProps: ScreenProps = { ...props, gym, act };
   return (
-    <>
-      {screen === "overview" && <Overview {...screenProps} />}
-      {screen === "summary" && <Summary {...screenProps} />}
-      {screen === "step" && <Step {...screenProps} />}
-      {last != null && (
+    <LockContext.Provider value={{ locked, toggle: toggleLock }}>
+      {locked && <Summary {...screenProps} />}
+      {!locked && screen === "overview" && <Overview {...screenProps} />}
+      {!locked && screen === "summary" && <Summary {...screenProps} />}
+      {!locked && screen === "step" && <Step {...screenProps} />}
+      {last != null && !locked && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 backdrop-blur-sm">
           <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
             <span className="truncate text-sm">{last.label}</span>
@@ -341,18 +370,28 @@ export function GymSessionPage(props: GymSessionPageProps) {
           </div>
         </div>
       )}
-    </>
+    </LockContext.Provider>
   );
 }
 
 function Header({ gym, onBack, right }: { gym: GymSessionLog; onBack: () => void; right?: ReactNode }) {
+  const lock = useContext(LockContext);
   return (
     <div className="flex items-center justify-between">
       <button type="button" onClick={onBack} className="flex items-center gap-1 text-sm text-muted-foreground">
         <ArrowLeft className="h-4 w-4" /> Gym
       </button>
-      <span className="text-lg font-bold">
+      <span className="flex items-center gap-2 text-lg font-bold">
         {gym.letter} · {GYM_PLANS[gym.letter].title}
+        <button
+          type="button"
+          onClick={lock.toggle}
+          className="text-muted-foreground hover:text-foreground"
+          aria-label={lock.locked ? "Habilitar cambios en este entrenamiento" : "Bloquear este entrenamiento"}
+          title="Bloquear o habilitar cambios (E)"
+        >
+          {lock.locked ? <Lock className="h-4 w-4" /> : <LockOpen className="h-4 w-4" />}
+        </button>
       </span>
       <span className="min-w-12 text-right text-sm text-muted-foreground">{right}</span>
     </div>
@@ -450,8 +489,52 @@ function useWakeLock(active: boolean) {
   }, [active]);
 }
 
+/**
+ * The beep at the end of a rest. Scheduled on the audio clock when the rest
+ * starts (a tap, which is what lets a page make sound on iPhone), so it plays
+ * on time even if the page's timers are slowed down. It needs the screen on:
+ * iPhone stops a web app's sound once the phone is locked. The session type
+ * "transient" lowers the music for the beep instead of stopping it; with that
+ * type iPhone's silent mode mutes it.
+ */
+let audio: AudioContext | null = null;
+
+function beepIn(seconds: number): () => void {
+  if (typeof AudioContext !== "function") return () => undefined;
+  const session: unknown = Reflect.get(navigator, "audioSession");
+  if (typeof session === "object" && session !== null) Reflect.set(session, "type", "transient");
+  audio ??= new AudioContext();
+  if (audio.state === "suspended") void audio.resume();
+  const context = audio;
+  const start = context.currentTime + seconds;
+  const nodes = [0, 0.25, 0.5].map((offset) => {
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, start + offset);
+    gain.gain.exponentialRampToValueAtTime(0.4, start + offset + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.18);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start(start + offset);
+    oscillator.stop(start + offset + 0.2);
+    return oscillator;
+  });
+  return () => {
+    for (const oscillator of nodes) {
+      try {
+        oscillator.stop();
+      } catch {
+        // already stopped
+      }
+      oscillator.disconnect();
+    }
+  };
+}
+
 function useRestTimer() {
   const [endsAt, setEndsAt] = useState<number | null>(null);
+  const cancelBeep = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelBeep.current?.(), []);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (endsAt == null) return;
@@ -469,10 +552,16 @@ function useRestTimer() {
   return {
     remaining,
     start: (seconds: number) => {
+      cancelBeep.current?.();
+      cancelBeep.current = beepIn(seconds);
       setNow(Date.now());
       setEndsAt(Date.now() + seconds * 1000);
     },
-    stop: () => setEndsAt(null),
+    stop: () => {
+      cancelBeep.current?.();
+      cancelBeep.current = null;
+      setEndsAt(null);
+    },
   };
 }
 
@@ -568,7 +657,7 @@ function SwitchPanel({
   current: string;
   setCount: number;
   suggestions: string[];
-  /** This exercise's own choices first: the plan's movements and what was typed here before. */
+  /** This exercise's own short list: the plan's movements, what was done here before, and similar ones. */
   options: { label: string; note: string; run: () => void }[];
   targetLabel: (choice: GymChoice, customName?: string) => string;
   onName: (name: string) => void;
@@ -576,6 +665,7 @@ function SwitchPanel({
   onCancel: () => void;
 }) {
   const [text, setText] = useState(state.customName ?? "");
+  const [typing, setTyping] = useState(options.length === 0);
   if (state.step === "name") {
     const submit = () => {
       if (text.trim() !== "") onName(text.trim());
@@ -596,8 +686,19 @@ function SwitchPanel({
             ))}
           </ul>
         )}
+        {!typing ? (
+          <div className="flex gap-2">
+            <Button variant="outline" className="flex-1" onClick={() => setTyping(true)}>
+              Otro distinto…
+            </Button>
+            <Button variant="ghost" onClick={onCancel}>
+              Cancelar
+            </Button>
+          </div>
+        ) : (
+          <>
         <label className="block text-xs text-muted-foreground" htmlFor="other-exercise">
-          {options.length > 0 ? "Otro, por nombre:" : "Por nombre:"}
+          Cualquier otro ejercicio, por nombre:
         </label>
         <input
           id="other-exercise"
@@ -608,7 +709,7 @@ function SwitchPanel({
           onKeyDown={(e) => {
             if (e.key === "Enter") submit();
           }}
-          placeholder="Press inclinado con barra"
+          placeholder="Nombre del ejercicio"
           className="w-full rounded-lg border bg-background px-3 py-2"
         />
         <datalist id="other-exercise-names">
@@ -627,6 +728,8 @@ function SwitchPanel({
             Cancelar
           </Button>
         </div>
+          </>
+        )}
       </div>
     );
   }
@@ -769,6 +872,12 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
     if (log.choice === "custom" && log.customName === past.customName) continue;
     const name = past.customName;
     switchOptions.push({ label: name, note: `lo hiciste el ${format(parseISO(past.date), "d MMM", { locale: es })}`, run: () => ask("custom", name) });
+  }
+  const offered = new Set([movement.name, movement.label, ...switchOptions.map((option) => option.label)].map(normalizeName));
+  for (const name of plan.similar) {
+    if (offered.has(normalizeName(name))) continue;
+    offered.add(normalizeName(name));
+    switchOptions.push({ label: name, note: "parecido", run: () => ask("custom", name) });
   }
 
   const rest = timer.remaining;
@@ -1038,11 +1147,12 @@ function Summary({ day, gym, act, onUpdate, onDelete, onBack }: ScreenProps) {
     .map((id) => slotById(gym.letter, id))
     .filter((slot): slot is GymSlot => slot != null);
   const at = () => new Date().toISOString();
+  const { locked } = useContext(LockContext);
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 pb-24 pt-6">
       <Header gym={gym} onBack={onBack} />
       <p className="text-lg font-semibold">
-        {gym.finishedAt != null ? "Entrenamiento terminado" : "No queda nada en la lista"}
+        {gym.finishedAt != null ? "Entrenamiento terminado" : locked ? "Entrenamiento sin terminar" : "No queda nada en la lista"}
         <span className="block text-sm font-normal text-muted-foreground">
           {capitalize(format(parseISO(day.date), "EEEE d 'de' MMMM", { locale: es }))}
         </span>
@@ -1059,7 +1169,8 @@ function Summary({ day, gym, act, onUpdate, onDelete, onBack }: ScreenProps) {
             <li key={slot.id}>
               <button
                 type="button"
-                className="w-full px-3 py-2 text-left"
+                className="w-full px-3 py-2 text-left disabled:cursor-default"
+                disabled={locked}
                 onClick={() =>
                   act(doNow(gym.finishedAt != null ? reopenSession(day, at()) : day, slot.id, at()), `Volviste a ${movement.label}`)
                 }
@@ -1094,25 +1205,39 @@ function Summary({ day, gym, act, onUpdate, onDelete, onBack }: ScreenProps) {
           );
         })}
       </ul>
-      <p className="text-xs text-muted-foreground">En el orden en que los hiciste. Tocá uno para volver a hacerlo o corregirlo.</p>
-      <NoteField value={gym.note} label="Nota del entrenamiento" placeholder="Cómo te sentiste, qué cambiar la próxima…"
-        onCommit={(note) => onUpdate(setSessionNote(day, note))} />
-      {gym.finishedAt == null ? (
-        <Button size="lg" className="w-full" onClick={() => act(finishSession(day, at()), "Terminaste el entrenamiento")}>
-          Terminar
-        </Button>
+      {locked ? (
+        <>
+          <p className="text-xs text-muted-foreground">
+            En el orden en que los hiciste. Bloqueado: para cambiar algo, tocá el candado de arriba (o la tecla E).
+          </p>
+          {gym.note != null && <p className="rounded-lg border px-3 py-2 text-sm">{gym.note}</p>}
+          <Button size="lg" className="w-full" onClick={onBack}>
+            Listo
+          </Button>
+        </>
       ) : (
-        <Button size="lg" className="w-full" onClick={onBack}>
-          Listo
-        </Button>
+        <>
+        <p className="text-xs text-muted-foreground">En el orden en que los hiciste. Tocá uno para volver a hacerlo o corregirlo.</p>
+        <NoteField value={gym.note} label="Nota del entrenamiento" placeholder="Cómo te sentiste, qué cambiar la próxima…"
+          onCommit={(note) => onUpdate(setSessionNote(day, note))} />
+        {gym.finishedAt == null ? (
+          <Button size="lg" className="w-full" onClick={() => act(finishSession(day, at()), "Terminaste el entrenamiento")}>
+            Terminar
+          </Button>
+        ) : (
+          <Button size="lg" className="w-full" onClick={onBack}>
+            Listo
+          </Button>
+        )}
+        {gym.finishedAt != null && (
+          <Button variant="ghost" className="w-full text-muted-foreground"
+            onClick={() => act(reopenSession(day, at()), "Reabriste el entrenamiento")}>
+            Reabrir para seguir anotando
+          </Button>
+        )}
+          <DeleteButton day={day} onDelete={onDelete} />
+        </>
       )}
-      {gym.finishedAt != null && (
-        <Button variant="ghost" className="w-full text-muted-foreground"
-          onClick={() => act(reopenSession(day, at()), "Reabriste el entrenamiento")}>
-          Reabrir para seguir anotando
-        </Button>
-      )}
-      <DeleteButton day={day} onDelete={onDelete} />
     </div>
   );
 }
