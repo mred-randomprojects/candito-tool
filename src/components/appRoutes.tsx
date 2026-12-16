@@ -385,6 +385,7 @@ export function GymSessionRoute({
   updateTrainingDay,
   deleteTrainingDay,
   addExercises,
+  setExerciseSetup,
   navigate,
 }: {
   freeTrainingDays: FreeTrainingDay[];
@@ -392,6 +393,7 @@ export function GymSessionRoute({
   updateTrainingDay: (day: FreeTrainingDay) => void;
   deleteTrainingDay: (dayId: string) => void;
   addExercises: (exercises: ExerciseDefinition[]) => void;
+  setExerciseSetup: (exerciseId: string, setup: string) => void;
   navigate: ReturnType<typeof useNavigate>;
 }) {
   const { dayId } = useParams();
@@ -405,6 +407,7 @@ export function GymSessionRoute({
       exercises={exercises}
       onUpdate={updateTrainingDay}
       onAddExercises={addExercises}
+      onSetExerciseSetup={setExerciseSetup}
       onDelete={(id) => {
         deleteTrainingDay(id);
         navigate("/gym");

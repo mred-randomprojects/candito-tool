@@ -275,6 +275,7 @@ interface GymSessionPageProps {
   exercises: Record<string, ExerciseDefinition>;
   onUpdate: (day: FreeTrainingDay) => void;
   onAddExercises: (exercises: ExerciseDefinition[]) => void;
+  onSetExerciseSetup: (exerciseId: string, setup: string) => void;
   onDelete: (dayId: string) => void;
   onBack: () => void;
 }
@@ -842,7 +843,7 @@ function SessionMap({
   );
 }
 
-function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExercises, onDelete, onBack }: ScreenProps) {
+function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExercises, onSetExerciseSetup, onDelete, onBack }: ScreenProps) {
   const slotId = gym.queue[0];
   const planSlot = slotById(gym.letter, slotId);
   const log = gym.slots[slotId];
@@ -958,6 +959,9 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
           </div>
         )}
         {movement.cue != null && <p className="text-sm">{movement.cue}</p>}
+        <NoteField value={exercises[log.exerciseId]?.setup} label="Ajuste de la máquina (queda para la próxima)"
+          placeholder="Asiento en 3, eje de arriba en el pin 4…"
+          onCommit={(setup) => onSetExerciseSetup(log.exerciseId, setup)} />
         <NoteField value={log.note} label="Nota del ejercicio" placeholder="El banco se movía, dos barras en el rack…"
           onCommit={(note) => onUpdate(setSlotNote(day, slotId, note))} />
 

@@ -361,3 +361,16 @@ describe("last notes for an exercise", () => {
     expect(lastNotesForExercise(gymLogOf(day)!.slots.A1.exerciseId, [day, next], next.id)).toBeNull();
   });
 });
+
+describe("lateral raises: 12 up to 15, then +1 kg", () => {
+  it("goes up a kilo once 3×15 is done and back to 3×12", () => {
+    // 9 kg × 15 ×3 (16 Dec 2026): no start weight, so the helper logs 10 kg; the rule is the same.
+    const first = doSession("A", [], "2026-12-16", (slotId, target) => (slotId === "A6" ? [15, 15, 15] : target));
+    const weight = gymLogOf(first)!.slots.A6.weight ?? 10;
+    const next = gymLogOf(newSession("A", [first], "2026-12-18").day)!.slots.A6.target;
+    expect(next.weight).toBe(weight + 1);
+    expect(next.reps).toEqual([12, 12, 12]);
+    const short = doSession("A", [], "2026-12-16", (slotId, target) => (slotId === "A6" ? [13, 13, 12] : target));
+    expect(gymLogOf(newSession("A", [short], "2026-12-18").day)!.slots.A6.target.reps).toEqual([14, 14, 13]);
+  });
+});

@@ -837,6 +837,22 @@ function AuthenticatedApp() {
     [withQuotaGuard],
   );
 
+  const handleSetExerciseSetup = useCallback(
+    (exerciseId: string, setup: string) => {
+      withQuotaGuard(() => {
+        setExercises((prev) => {
+          const current = prev[exerciseId];
+          if (current == null) return prev;
+          const trimmed = setup.trim();
+          const next: ExerciseDefinition = { ...current, setup: trimmed };
+          if (trimmed === "") delete next.setup;
+          return { ...prev, [exerciseId]: next };
+        });
+      });
+    },
+    [withQuotaGuard],
+  );
+
   const handleAddExerciseMax = useCallback(
     (
       exerciseId: string,
@@ -1170,6 +1186,7 @@ function AuthenticatedApp() {
               updateTrainingDay={handleUpdateFreeTrainingDay}
               deleteTrainingDay={handleDeleteFreeTrainingDay}
               addExercises={handleAddExerciseDefinitions}
+              setExerciseSetup={handleSetExerciseSetup}
               navigate={navigate}
             />
           }

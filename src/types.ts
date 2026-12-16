@@ -35,6 +35,8 @@ export interface ExerciseDefinition {
   category: ExerciseCategory;
   createdAt: string;
   archived?: boolean;
+  /** How Max sets the machine up (seat, pins), shown on every gym step of this exercise. */
+  setup?: string;
 }
 
 export type ExerciseMaxSource = "manual" | "cycle" | "workout";

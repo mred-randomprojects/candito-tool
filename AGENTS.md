@@ -41,6 +41,10 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
   body-weight targets compare reps only); the sets, the session map (`SessionMap`, top of the step screen), the lists and the
   summary go rose (`UNDER` in `GymPage.tsx`) when short of it. Never amber or yellow for that:
   the app's primary yellow means pending and actions, and Max mixed them up (9 Dec 2026).
+- **Machine setup:** `ExerciseDefinition.setup` (seat, pins), edited on the step screen («Ajuste de la máquina»)
+  through `onSetExerciseSetup` → `handleSetExerciseSetup` in `App.tsx`; it belongs to the exercise, so it
+  shows every session until changed.
+- **Reps progression top:** `topReps` on a movement (laterals: 12 → 15, then +1 kg); default goal + 2.
 - **Notes:** per session `gym.note`, per exercise `gym.slots[id].note`, per set `SetLog.notes`
   (`setSlotNote`, `setSessionNote`, `setSetNote`; the set index counts complete sets only).
   Max writes them for Claude to analyze: the nightly Diary task reads them.

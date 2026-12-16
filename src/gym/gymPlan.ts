@@ -5,7 +5,7 @@ import type { ExerciseCategory, GymChoice, GymLetter } from "../types";
  * Personal/Training/plan-gym.md (section 5). Change both together, and bump
  * GYM_PLAN_VERSION so old sessions still say which plan they followed.
  */
-export const GYM_PLAN_VERSION = "2026-12-10";
+export const GYM_PLAN_VERSION = "2026-12-16";
 
 export const WEEKLY_TARGET = 3;
 
@@ -39,6 +39,8 @@ export interface GymMovement {
   startWeight: number | null;
   increment: number;
   progression: Progression;
+  /** "reps" progression: the reps per set where the weight goes up. Default: the goal + 2. */
+  topReps?: number;
   /** Barbell lift: show approach sets in kg. */
   barbell?: boolean;
   cue?: string;
@@ -64,8 +66,11 @@ export interface GymSessionPlan {
   slots: GymSlot[];
 }
 
-/** The dumbbells at Max's gym go 2 kg at a time (6 → 8, 7 dic 2026). They are only upstairs. */
-const DUMBBELL_STEP = 2;
+/**
+ * Max's gym has dumbbells 1 kg apart at least up to 10 (he used 9 kg on
+ * 16 Dec 2026; whether there is an 11 is not known yet). They are only upstairs.
+ */
+const DUMBBELL_STEP = 1;
 
 export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
   A: {
@@ -197,7 +202,8 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
           label: "Elevaciones laterales",
           category: "accessory",
           floor: "arriba",
-          reps: [15, 15, 15],
+          reps: [12, 12, 12],
+          topReps: 15,
           weightNote: "por mano",
           restSeconds: 90,
           startWeight: null,

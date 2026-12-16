@@ -236,7 +236,7 @@ export function computeTarget(
     }
 
     case "reps": {
-      const top = plan[0] + 2;
+      const top = movement.topReps ?? plan[0] + 2;
       if (lastReps.length >= plan.length && lastReps.slice(0, plan.length).every((r) => r >= top)) {
         if (movement.increment > 0) {
           return {
