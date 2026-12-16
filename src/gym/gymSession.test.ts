@@ -27,6 +27,8 @@ import {
   setNotesForSlot,
   setSessionNote,
   computeTarget,
+  setMeetsTarget,
+  lastNotesForExercise,
 } from "./gymSession";
 import type { GymLetter } from "../types";
 
@@ -318,5 +320,44 @@ describe("feedback of the first B", () => {
       { choice: "custom", customName: "Empuje de cadera desde el piso", date: "2026-12-11" },
       { choice: "primary", customName: undefined, date: "2026-12-09" },
     ]);
+  });
+});
+
+describe("heavier than the target", () => {
+  const target = { weight: 8, reps: [16, 16, 15], reason: "" };
+  it("meets it with enough estimated strength (9 kg × 15 against 8 kg × 16)", () => {
+    expect(setMeetsTarget(target, { weight: 9, reps: 15 }, 0)).toBe(true);
+    expect(setMeetsTarget(target, { weight: 9, reps: 15 }, 2)).toBe(true);
+  });
+  it("is still short with far fewer reps", () => {
+    expect(setMeetsTarget(target, { weight: 9, reps: 10 }, 0)).toBe(false);
+  });
+  it("same weight needs the reps, lighter never meets", () => {
+    expect(setMeetsTarget(target, { weight: 8, reps: 15 }, 0)).toBe(false);
+    expect(setMeetsTarget(target, { weight: 7, reps: 20 }, 0)).toBe(false);
+  });
+  it("body weight compares reps only", () => {
+    const bodyweight = { weight: 0, reps: [5], reason: "" };
+    expect(setMeetsTarget(bodyweight, { weight: 2.5, reps: 3 }, 0)).toBe(false);
+    expect(setMeetsTarget(bodyweight, { weight: 2.5, reps: 5 }, 0)).toBe(true);
+  });
+});
+
+describe("last notes for an exercise", () => {
+  it("brings the exercise and set notes of the last session that did it", () => {
+    let { day } = newSession("A", [], "2026-12-16");
+    day = startSession(day, NOW);
+    day = logSet(day, "A3", { weight: 35, reps: 10 });
+    day = logSet(day, "A3", { weight: 35, reps: 10 });
+    day = setSetNote(day, "A3", 1, "pin 4 arriba y abajo");
+    day = setSlotNote(day, "A3", "palanca un pin más cerca");
+    day = finishSession(day, NOW);
+    const exerciseId = gymLogOf(day)!.slots.A3.exerciseId;
+    const next = newSession("A", [day], "2026-12-18").day;
+    expect(lastNotesForExercise(exerciseId, [day, next], next.id)).toEqual({
+      date: "2026-12-16",
+      notes: ["palanca un pin más cerca", "Serie 2: pin 4 arriba y abajo"],
+    });
+    expect(lastNotesForExercise(gymLogOf(day)!.slots.A1.exerciseId, [day, next], next.id)).toBeNull();
   });
 });

@@ -563,7 +563,13 @@ export function slotOutcome(day: FreeTrainingDay, slotId: string): "met" | "unde
   return slot.target.reps.every((_, index) => setMeetsTarget(slot.target, sets[index], index)) ? "met" : "under";
 }
 
-/** Whether one logged set reached the target's reps (and weight, when there is one) for its position. */
+/**
+ * Whether one logged set reached the target for its position: the target's
+ * reps at the target's weight or more, or, with more weight than the target,
+ * at least the target's estimated strength (Epley), so 9 kg × 15 meets
+ * 8 kg × 16 (16 Dec 2026: going up in weight showed as rose). Body-weight
+ * targets (weight 0) compare reps only: Epley without the body means nothing.
+ */
 export function setMeetsTarget(
   target: GymTarget,
   set: { weight: number; reps: number } | undefined,
@@ -571,7 +577,12 @@ export function setMeetsTarget(
 ): boolean {
   if (set == null) return false;
   const reps = target.reps[index] ?? target.reps[target.reps.length - 1] ?? 0;
-  return set.reps >= reps && (target.weight == null || set.weight >= target.weight);
+  if (target.weight == null) return set.reps >= reps;
+  if (set.weight < target.weight) return false;
+  if (set.reps >= reps) return true;
+  if (target.weight === 0 || set.weight === target.weight) return false;
+  const strength = (weight: number, count: number) => weight * (1 + count / 30);
+  return strength(set.weight, set.reps) >= strength(target.weight, reps) - 1e-9;
 }
 
 export function doLater(day: FreeTrainingDay, slotId: string, now: string): FreeTrainingDay {
@@ -687,6 +698,33 @@ export function setNotesForSlot(day: FreeTrainingDay, slotId: string): string[] 
   const slot = gymLogOf(day)?.slots[slotId];
   const log = slot == null ? null : day.exerciseLogs.find((candidate) => candidate.exerciseId === slot.exerciseId);
   return log == null ? [] : log.setLogs.filter((set) => set.actualWeight !== null && set.actualReps !== null).map((set) => set.notes ?? "");
+}
+
+/**
+ * The notes Max wrote for this exercise the last gym day it was done before
+ * `excludeDayId` (exercise note first, then each set's, numbered), so a
+ * machine's pin or seat setting written once is there next time
+ * (16 Dec 2026: «el eje de arriba en el pin 4»). Null when there are none.
+ */
+export function lastNotesForExercise(
+  exerciseId: string,
+  days: FreeTrainingDay[],
+  excludeDayId: string | null,
+): { date: string; notes: string[] } | null {
+  for (const day of [...days].filter((d) => d.id !== excludeDayId).sort(byRecency)) {
+    const gym = gymLogOf(day);
+    const log = day.exerciseLogs.find((candidate) => candidate.exerciseId === exerciseId);
+    if (gym == null || log == null || completeSets(log).length === 0) continue;
+    const slot = Object.values(gym.slots).find((candidate) => candidate.exerciseId === exerciseId);
+    const notes = [
+      ...(slot?.note?.trim() ? [slot.note.trim()] : []),
+      ...log.setLogs
+        .filter((set) => set.actualWeight !== null && set.actualReps !== null)
+        .flatMap((set, index) => (set.notes?.trim() ? [`Serie ${index + 1}: ${set.notes.trim()}`] : [])),
+    ];
+    return notes.length === 0 ? null : { date: day.date, notes };
+  }
+  return null;
 }
 
 /**

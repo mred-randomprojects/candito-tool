@@ -37,12 +37,15 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
   `chooseMovement(..., { moveSets: true })` moves the sets already logged in the slot to the new
   exercise (they were logged under the wrong one); without it they stay where they were.
 - **Green or rose:** `setMeetsTarget` / `slotOutcome` compare logged sets with the target's reps
-  and weight; the sets, the session map (`SessionMap`, top of the step screen), the lists and the
+  and weight (a heavier set also counts when its Epley strength reaches the target's: 9×15 meets 8×16;
+  body-weight targets compare reps only); the sets, the session map (`SessionMap`, top of the step screen), the lists and the
   summary go rose (`UNDER` in `GymPage.tsx`) when short of it. Never amber or yellow for that:
   the app's primary yellow means pending and actions, and Max mixed them up (9 Dec 2026).
 - **Notes:** per session `gym.note`, per exercise `gym.slots[id].note`, per set `SetLog.notes`
   (`setSlotNote`, `setSessionNote`, `setSetNote`; the set index counts complete sets only).
   Max writes them for Claude to analyze: the nightly Diary task reads them.
+  The step screen shows the notes of the last session of that exercise (`lastNotesForExercise`), so a
+  machine's pin setting written once is there next time.
 - **Order:** the summary lists slots by when each was first closed (`slotsInDoneOrder`, from
   `gym.events`), not plan order.
 - **«Otro ejercicio» is a short list, never the catalog:** the plan's primary and alternative,

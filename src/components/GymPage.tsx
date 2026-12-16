@@ -48,6 +48,7 @@ import {
   pastChoicesForSlot,
   setMeetsTarget,
   setNotesForSlot,
+  lastNotesForExercise,
   setSessionNote,
   setSetNote,
   setSlotNote,
@@ -592,6 +593,14 @@ function useRestTimer() {
   };
 }
 
+const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+/** «9 dic» from "2026-12-09". */
+function shortDay(date: string): string {
+  const [, month, dayOfMonth] = date.split("-").map(Number);
+  return `${dayOfMonth} ${MONTHS[month - 1]}`;
+}
+
 function clock(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
@@ -837,6 +846,7 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
   const slotId = gym.queue[0];
   const planSlot = slotById(gym.letter, slotId);
   const log = gym.slots[slotId];
+  const lastNotes = log == null ? null : lastNotesForExercise(log.exerciseId, freeTrainingDays, day.id);
   const timer = useRestTimer();
   const [repsDraft, setRepsDraft] = useState<Record<number, number>>({});
   const [switching, setSwitching] = useState<SwitchState | null>(null);
@@ -941,6 +951,12 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
           <strong>{targetText(log.target, movement)}</strong> · descanso {restText(movement.restSeconds)}
         </div>
         <p className="text-xs text-muted-foreground">{log.target.reason}</p>
+        {lastNotes != null && (
+          <div className="rounded-lg bg-muted/60 px-3 py-2 text-xs">
+            <span className="text-muted-foreground">Anotaste la vez pasada ({shortDay(lastNotes.date)}):</span>
+            {lastNotes.notes.map((note) => <p key={note}>{note}</p>)}
+          </div>
+        )}
         {movement.cue != null && <p className="text-sm">{movement.cue}</p>}
         <NoteField value={log.note} label="Nota del ejercicio" placeholder="El banco se movía, dos barras en el rack…"
           onCommit={(note) => onUpdate(setSlotNote(day, slotId, note))} />
