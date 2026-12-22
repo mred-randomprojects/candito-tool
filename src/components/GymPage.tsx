@@ -62,6 +62,10 @@ import {
   updateSet,
   loggedSetCount,
 } from "../gym/gymSession";
+import { rememberOpenSession } from "../gym/openSession";
+import { startRest, stopRest, useRestRemaining } from "../gym/restTimer";
+import { sameContent } from "../canonicalJson";
+import { useFlushOnHide } from "../useFlushOnHide";
 import { formatWeight, normalizeName } from "../trainingText";
 import { formatTrainingDate, localDateString } from "../trainingDate";
 import { Button } from "./ui/button";
@@ -73,7 +77,10 @@ import { Button } from "./ui/button";
 const UNDER = { text: "text-rose-400", fill: "bg-rose-500/15", border: "border-rose-500/40" };
 const MET = { text: "text-green-500", fill: "bg-green-600/15", border: "border-green-600/40" };
 
-/** A note that opens on tap and saves when you leave the field. */
+/** How long after the last key a note is saved while you are still in the field. */
+const NOTE_SAVE_MS = 800;
+
+/** A note that opens on tap and saves as you type, when you leave the field and when the app closes. */
 function NoteField({
   value,
   label,
@@ -87,13 +94,29 @@ function NoteField({
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value ?? "");
+  const saved = value ?? "";
+  // While you type, the field is yours: a save (which trims the text) or a sync never rewrites it.
   useEffect(() => {
-    setDraft(value ?? "");
-  }, [value]);
-  if (!open && (value ?? "") === "") {
+    if (!open) setDraft(saved);
+  }, [saved, open]);
+  const save = () => {
+    if (open && draft.trim() !== saved) onCommit(draft);
+  };
+  const latestSave = useRef(save);
+  useEffect(() => {
+    latestSave.current = save;
+  });
+  useEffect(() => {
+    if (!open) return;
+    const id = window.setTimeout(() => latestSave.current(), NOTE_SAVE_MS);
+    return () => window.clearTimeout(id);
+  }, [draft, open]);
+  useFlushOnHide(save);
+  if (!open && saved === "") {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="flex items-center gap-1 text-xs text-muted-foreground">
-        <NotebookPen className="h-3.5 w-3.5" /> {label}
+      <button type="button" onClick={() => setOpen(true)}
+        className="-my-1.5 flex min-h-11 w-full items-center gap-1.5 text-left text-xs text-muted-foreground">
+        <NotebookPen className="h-3.5 w-3.5 shrink-0" /> {label}
       </button>
     );
   }
@@ -108,9 +131,10 @@ function NoteField({
       autoFocus={open}
       value={draft}
       placeholder={placeholder}
+      onFocus={() => setOpen(true)}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => {
-        if (draft.trim() !== (value ?? "")) onCommit(draft);
+        save();
         setOpen(false);
       }}
       className="w-full rounded-lg border bg-background px-3 py-2 text-sm"
@@ -159,6 +183,7 @@ function NumberField({
     setDraft(null);
     onCommit(parsed == null ? null : integer ? Math.round(parsed) : parsed);
   }
+  useFlushOnHide(commit);
   return (
     <input
       inputMode={integer ? "numeric" : "decimal"}
@@ -204,7 +229,7 @@ export function GymHome({ freeTrainingDays, onStart, onOpen, onDelete, onHistory
     <div className="mx-auto max-w-lg space-y-5 px-4 pb-28 pt-6">
       <div className="flex items-baseline justify-between">
         <h1 className="text-2xl font-bold">Gym</h1>
-        <button type="button" onClick={onHistory} className="text-sm text-muted-foreground">
+        <button type="button" onClick={onHistory} className="-my-3 min-h-11 text-sm text-muted-foreground">
           Semana: <strong className="text-foreground">{weekCount} de {WEEKLY_TARGET}</strong>
         </button>
       </div>
@@ -286,6 +311,16 @@ interface UndoEntry {
 }
 
 /**
+ * The undo steps of the last session open, kept when you go to another tab and
+ * come back. They only apply to the day exactly as it was left.
+ */
+let leftSession: { day: FreeTrainingDay; undoStack: UndoEntry[] } | null = null;
+
+function undoStackFor(day: FreeTrainingDay): UndoEntry[] {
+  return leftSession != null && sameContent(leftSession.day, day) ? leftSession.undoStack : [];
+}
+
+/**
  * A training from another day opens locked, as in NutriApp: read-only until
  * the lock next to the title (or the E key) opens it. Today's is open. The
  * choice lasts while the screen is open.
@@ -313,7 +348,7 @@ export function GymSessionPage(props: GymSessionPageProps) {
         : gym.finishedAt != null || gym.queue.length === 0
           ? "summary"
           : "step";
-  const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
+  const [undoStack, setUndoStack] = useState<UndoEntry[]>(() => undoStackFor(day));
   const [unlocked, setUnlocked] = useState<boolean | null>(null);
   const locked = !(unlocked ?? day.date === format(new Date(), "yyyy-MM-dd"));
   const toggleLock = () => setUnlocked(locked);
@@ -325,13 +360,14 @@ export function GymSessionPage(props: GymSessionPageProps) {
   // so it never sits as «in progress» (it was finished before: it has a finish event).
   // Updated after each commit (not during render), so the cleanup below still
   // sees the day being left when the screen switches to another day.
-  const latest = useRef({ day, onUpdate });
+  const latest = useRef({ day, onUpdate, undoStack });
   useEffect(() => {
-    latest.current = { day, onUpdate };
+    latest.current = { day, onUpdate, undoStack };
   });
   useEffect(
     () => () => {
-      const { day: last, onUpdate: update } = latest.current;
+      const { day: last, onUpdate: update, undoStack: steps } = latest.current;
+      leftSession = { day: last, undoStack: steps };
       const lastGym = gymLogOf(last);
       if (
         lastGym != null &&
@@ -356,8 +392,15 @@ export function GymSessionPage(props: GymSessionPageProps) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [screen]);
+  const undoDayId = useRef(day.id);
   useEffect(() => {
+    if (undoDayId.current === day.id) return;
+    undoDayId.current = day.id;
     setUndoStack([]);
+  }, [day.id]);
+  useEffect(() => {
+    rememberOpenSession(day.id);
+    return () => rememberOpenSession(null);
   }, [day.id]);
 
   if (gym == null) {
@@ -393,7 +436,7 @@ export function GymSessionPage(props: GymSessionPageProps) {
         <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 backdrop-blur-sm">
           <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
             <span className="truncate text-sm">{last.label}</span>
-            <Button variant="outline" size="sm" onClick={undo}>
+            <Button variant="outline" className="h-11" onClick={undo}>
               <Undo2 className="mr-1 h-4 w-4" /> Deshacer
             </Button>
           </div>
@@ -407,15 +450,15 @@ function Header({ gym, onBack, right }: { gym: GymSessionLog; onBack: () => void
   const lock = useContext(LockContext);
   return (
     <div className="flex items-center justify-between">
-      <button type="button" onClick={onBack} className="flex items-center gap-1 text-sm text-muted-foreground">
+      <button type="button" onClick={onBack} className="-ml-2 flex min-h-11 min-w-11 items-center gap-1 px-2 text-sm text-muted-foreground">
         <ArrowLeft className="h-4 w-4" /> Gym
       </button>
-      <span className="flex items-center gap-2 text-lg font-bold">
+      <span className="flex items-center text-lg font-bold">
         {gym.letter} · {GYM_PLANS[gym.letter].title}
         <button
           type="button"
           onClick={lock.toggle}
-          className="text-muted-foreground hover:text-foreground"
+          className="flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-foreground"
           aria-label={lock.locked ? "Habilitar cambios en este entrenamiento" : "Bloquear este entrenamiento"}
           title="Bloquear o habilitar cambios (E)"
         >
@@ -518,82 +561,6 @@ function useWakeLock(active: boolean) {
   }, [active]);
 }
 
-/**
- * The beep at the end of a rest. Scheduled on the audio clock when the rest
- * starts (a tap, which is what lets a page make sound on iPhone), so it plays
- * on time even if the page's timers are slowed down. It needs the screen on:
- * iPhone stops a web app's sound once the phone is locked. The session type
- * "transient" lowers the music for the beep instead of stopping it; with that
- * type iPhone's silent mode mutes it.
- */
-let audio: AudioContext | null = null;
-
-function beepIn(seconds: number): () => void {
-  if (typeof AudioContext !== "function") return () => undefined;
-  const session: unknown = Reflect.get(navigator, "audioSession");
-  if (typeof session === "object" && session !== null) Reflect.set(session, "type", "transient");
-  audio ??= new AudioContext();
-  if (audio.state === "suspended") void audio.resume();
-  const context = audio;
-  const start = context.currentTime + seconds;
-  const nodes = [0, 0.25, 0.5].map((offset) => {
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.frequency.value = 880;
-    gain.gain.setValueAtTime(0.0001, start + offset);
-    gain.gain.exponentialRampToValueAtTime(0.4, start + offset + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + offset + 0.18);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start(start + offset);
-    oscillator.stop(start + offset + 0.2);
-    return oscillator;
-  });
-  return () => {
-    for (const oscillator of nodes) {
-      try {
-        oscillator.stop();
-      } catch {
-        // already stopped
-      }
-      oscillator.disconnect();
-    }
-  };
-}
-
-function useRestTimer() {
-  const [endsAt, setEndsAt] = useState<number | null>(null);
-  const cancelBeep = useRef<(() => void) | null>(null);
-  useEffect(() => () => cancelBeep.current?.(), []);
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (endsAt == null) return;
-    const id = window.setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-      if (current >= endsAt) {
-        window.clearInterval(id);
-        if (typeof navigator.vibrate === "function") navigator.vibrate([200, 100, 200]);
-      }
-    }, 500);
-    return () => window.clearInterval(id);
-  }, [endsAt]);
-  const remaining = endsAt == null ? null : Math.max(0, Math.ceil((endsAt - now) / 1000));
-  return {
-    remaining,
-    start: (seconds: number) => {
-      cancelBeep.current?.();
-      cancelBeep.current = beepIn(seconds);
-      setNow(Date.now());
-      setEndsAt(Date.now() + seconds * 1000);
-    },
-    stop: () => {
-      cancelBeep.current?.();
-      cancelBeep.current = null;
-      setEndsAt(null);
-    },
-  };
-}
-
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 /** «9 dic» from "2026-12-09". */
@@ -667,7 +634,7 @@ function LoggedSet({
       <Button variant="ghost" size="icon" aria-label="Borrar serie" onClick={onRemove}>
         <Trash2 className="h-4 w-4" />
       </Button>
-      <Button size="sm" onClick={() => setEditing(false)}>
+      <Button className="h-11" onClick={() => setEditing(false)}>
         Listo
       </Button>
     </div>
@@ -848,7 +815,7 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
   const planSlot = slotById(gym.letter, slotId);
   const log = gym.slots[slotId];
   const lastNotes = log == null ? null : lastNotesForExercise(log.exerciseId, freeTrainingDays, day.id);
-  const timer = useRestTimer();
+  const rest = useRestRemaining(day.id, slotId);
   const [repsDraft, setRepsDraft] = useState<Record<number, number>>({});
   const [switching, setSwitching] = useState<SwitchState | null>(null);
   useEffect(() => {
@@ -892,11 +859,11 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
   function markSet(index: number) {
     const reps = repsDraft[index] ?? log.target.reps[index] ?? log.target.reps[log.target.reps.length - 1];
     act(logSet(day, slotId, { weight: log.weight ?? 0, reps }), `Serie ${index + 1} anotada`);
-    timer.start(movement.restSeconds);
+    startRest(day.id, slotId, movement.restSeconds);
   }
 
   function leave(next: FreeTrainingDay, label: string) {
-    timer.stop();
+    stopRest();
     act(next, label);
   }
 
@@ -918,8 +885,6 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
     switchOptions.push({ label: name, note: "parecido", run: () => ask("custom", name) });
   }
 
-  const rest = timer.remaining;
-
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 pb-24 pt-6">
       <Header gym={gym} onBack={onBack} right={`${doneCount}/${order.length}`} />
@@ -929,9 +894,10 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
       {rest != null && (
         <button
           type="button"
-          onClick={timer.stop}
+          onClick={stopRest}
           className={cn(
-            "flex w-full items-center justify-center gap-2 rounded-xl py-2 text-lg font-semibold",
+            // Stays in view while you scroll down to the sets.
+            "sticky top-[calc(env(safe-area-inset-top)+0.5rem)] z-20 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl py-2 text-lg font-semibold tabular-nums shadow-lg shadow-black/50",
             rest > 0 ? "bg-muted" : "bg-green-600 text-white",
           )}
         >
@@ -959,10 +925,10 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
           </div>
         )}
         {movement.cue != null && <p className="text-sm">{movement.cue}</p>}
-        <NoteField value={exercises[log.exerciseId]?.setup} label="Ajuste de la máquina (queda para la próxima)"
+        <NoteField key={`setup-${log.exerciseId}`} value={exercises[log.exerciseId]?.setup} label="Ajuste de la máquina (queda para la próxima)"
           placeholder="Asiento en 3, eje de arriba en el pin 4…"
           onCommit={(setup) => onSetExerciseSetup(log.exerciseId, setup)} />
-        <NoteField value={log.note} label="Nota del ejercicio" placeholder="El banco se movía, dos barras en el rack…"
+        <NoteField key={`note-${slotId}`} value={log.note} label="Nota del ejercicio" placeholder="El banco se movía, dos barras en el rack…"
           onCommit={(note) => onUpdate(setSlotNote(day, slotId, note))} />
 
         {approach.length > 0 && (
@@ -1122,7 +1088,7 @@ function SlotList({
     const movement = movementOf(slot, log);
     const sets = setsForSlot(day, slotId);
     return (
-      <li key={slotId} className="flex items-center justify-between gap-2 px-3 py-2">
+      <li key={slotId} className="flex items-center justify-between gap-2 py-1 pl-3">
         <span className="min-w-0 text-sm">
           {movement.label} <FloorTag floor={movement.floor} />
           {note != null && <span className="block text-xs text-muted-foreground">{note}</span>}
@@ -1134,9 +1100,9 @@ function SlotList({
             </span>
           )}
         </span>
-        <span className="flex shrink-0 flex-col items-end gap-1">
+        <span className="flex shrink-0 flex-col items-stretch">
           {actions.map((action) => (
-            <button key={action.label} type="button" onClick={action.run} className="text-xs font-medium text-primary">
+            <button key={action.label} type="button" onClick={action.run} className="min-h-11 px-3 text-right text-sm font-medium text-primary">
               {action.label}
             </button>
           ))}

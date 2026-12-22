@@ -254,7 +254,7 @@ export function CycleHistory({
   return (
     <div className="min-h-dvh pb-24">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-background/90 backdrop-blur-sm border-b px-4 py-4">
+      <div className="sticky top-[env(safe-area-inset-top)] z-10 bg-background/90 backdrop-blur-sm border-b px-4 py-4">
         <div className="max-w-lg mx-auto flex items-center justify-between">
           <h1 className="text-xl font-bold">Candito Tracker</h1>
           <Button variant="outline" size="sm" onClick={onNewCycle}>

@@ -1,9 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: "class",
+  // On a touch screen a tapped button kept its hover color until the next tap.
+  future: { hoverOnlyWhenSupported: true },
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      // The body already leaves room for the iPhone's status bar (index.css).
+      minHeight: { dvh: "calc(100dvh - env(safe-area-inset-top))" },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

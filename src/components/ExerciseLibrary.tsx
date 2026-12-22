@@ -183,7 +183,7 @@ export function ExerciseLibrary({
 
   return (
     <div className="min-h-dvh pb-24">
-      <div className="sticky top-0 z-10 border-b bg-background/90 px-4 py-4 backdrop-blur-sm">
+      <div className="sticky top-[env(safe-area-inset-top)] z-10 border-b bg-background/90 px-4 py-4 backdrop-blur-sm">
         <div className="mx-auto flex max-w-lg items-center justify-between">
           <div>
             <h1 className="text-xl font-bold">Exercises</h1>

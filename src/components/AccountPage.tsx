@@ -28,7 +28,7 @@ export function AccountPage({
   if (user == null) {
     return (
       <div className="min-h-dvh pb-24">
-        <div className="sticky top-0 z-10 border-b bg-background/90 px-4 py-4 backdrop-blur-sm">
+        <div className="sticky top-[env(safe-area-inset-top)] z-10 border-b bg-background/90 px-4 py-4 backdrop-blur-sm">
           <div className="mx-auto max-w-lg">
             <h1 className="text-xl font-bold">Account</h1>
           </div>
@@ -57,7 +57,7 @@ export function AccountPage({
 
   return (
     <div className="min-h-dvh pb-24">
-      <div className="sticky top-0 z-10 border-b bg-background/90 px-4 py-4 backdrop-blur-sm">
+      <div className="sticky top-[env(safe-area-inset-top)] z-10 border-b bg-background/90 px-4 py-4 backdrop-blur-sm">
         <div className="mx-auto max-w-lg">
           <h1 className="text-xl font-bold">Account</h1>
         </div>

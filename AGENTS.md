@@ -30,7 +30,7 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
   days, so it starts from the plan's start weights. Rules per movement: linear (exercises 1–2),
   reps (+1 rep per set up to target + 2, then +increment), ladder (B pull-ups 5×3 → 5×5),
   fixed. The original and its alternative keep separate histories (different exercise ids).
-- Every decision in a session (set logged or corrected, alternative, later, skip, done, finish) goes through `act` in `GymSessionPage`, which keeps the previous day for the «Deshacer» bar (20 steps, lost when leaving the screen). Skipped and done exercises also stay in the list with «Hacer ahora», «Volver a la lista», «Corregir». Weight and reps are `NumberField`s: free text committed on blur or Enter, so «72,5» types fine.
+- Every decision in a session (set logged or corrected, alternative, later, skip, done, finish) goes through `act` in `GymSessionPage`, which keeps the previous day for the «Deshacer» bar (20 steps, kept until the app closes). Skipped and done exercises also stay in the list with «Hacer ahora», «Volver a la lista», «Corregir». Weight and reps are `NumberField`s: free text committed on blur or Enter, so «72,5» types fine.
 - **Another exercise** (choice `custom`, name in `customName`): `movementFor(slot, "custom", name)`
   builds a movement from the slot's primary (same reps, rest and progression; a ladder becomes reps;
   no start weight). Always get a slot's movement with `movementOf(slot, log)`, which reads the name.
@@ -69,9 +69,15 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 - **Locked unless today**, like NutriApp: a training from another day opens as a read-only
   summary; the lock next to the title or the E key opens it (`LockContext`, in memory per
   screen). Today's is open.
-- **Beep at the end of each rest:** `beepIn` schedules three 880 Hz beeps on the Web Audio
-  clock when a set is logged; audio session type «transient» (lowers music, does not stop it;
-  silent mode mutes it). Nothing plays with the phone locked: iPhone suspends web apps.
+- **Rest timer** (`gym/restTimer.ts`, key `candito-rest`): outside the screens and in localStorage, so it
+  survives changing tabs and iPhone closing the app. Always start it from the tap (`startRest`), stop it with `stopRest`.
+- **Beep at the end of each rest** (`gym/restBeep.ts`): three 880 Hz beeps on the Web Audio clock, scheduled again
+  from the wall clock whenever iPhone interrupts the audio (call, Siri, lock). Audio session type «transient», which
+  WebKit maps to the iPhone's «ambient» category: music or podcasts keep playing at their own volume and the beep
+  sounds over them; silent mode mutes it. Nothing plays with the phone locked or another app in front.
+- **Closed by iPhone mid-session:** `gym/openSession.ts` (key `candito-open-session`) reopens the app on today's
+  unfinished session if it was on screen. Undo steps are kept in memory only (`leftSession` in `GymPage.tsx`).
+- **Text being typed** is saved after 0.8 s, on leaving the field and when the app is hidden (`useFlushOnHide`).
 - **Big miss:** on a linear movement, 2 or more reps short in the best set lowers the next target
   to the weight Epley says gives the goal reps (militar 40×4 → 37,5); a smaller miss keeps it.
 - **Screen stays on** during a session (`useWakeLock`, Screen Wake Lock API; iPhone home-screen
@@ -92,5 +98,10 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 
 ## Gotchas
 
+- **iPhone home-screen app:** the page is drawn under the clock and Dynamic Island. `body` pads
+  `env(safe-area-inset-top)`, `min-h-dvh` already subtracts it (`tailwind.config.js`), and anything stuck or fixed at the
+  top uses `top-[env(safe-area-inset-top)]`, never `top-0`. To check without a phone: headless Chromium with CDP
+  `Emulation.setSafeAreaInsetsOverride`, `candito-signed-in` in localStorage and `navigator.onLine` false opens the
+  real app with no sign-in. Buttons are 44 px tall at least (`min-h-11`).
 - `useEffect(() => window.scrollTo(0, 0))` crashed the screen in the preview browser
   ("n is not a function"): give effects a block body so they never return a value.

@@ -206,7 +206,7 @@ export function FreeTrainingPage({
 
   return (
     <div className="min-h-dvh pb-24">
-      <div className="sticky top-0 z-10 border-b bg-background/90 px-4 py-4 backdrop-blur-sm">
+      <div className="sticky top-[env(safe-area-inset-top)] z-10 border-b bg-background/90 px-4 py-4 backdrop-blur-sm">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
           <div>
             <h1 className="text-xl font-bold">Free Training</h1>
@@ -858,10 +858,10 @@ export function FreeTrainingDayPage({
 
   return (
     <div
-      className="min-h-[100svh] pb-[calc(8rem+env(safe-area-inset-bottom))]"
+      className="min-h-dvh pb-[calc(8rem+env(safe-area-inset-bottom))]"
       onBlurCapture={flushSave}
     >
-      <div className="sticky top-0 z-10 border-b bg-background/90 px-4 py-3 backdrop-blur-sm">
+      <div className="sticky top-[env(safe-area-inset-top)] z-10 border-b bg-background/90 px-4 py-3 backdrop-blur-sm">
         <div className="mx-auto max-w-lg">
           <Button
             variant="ghost"

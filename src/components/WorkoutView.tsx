@@ -674,7 +674,7 @@ export const WorkoutView = memo(function WorkoutView({
   return (
     <div className="min-h-dvh pb-8">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-background/90 backdrop-blur-sm border-b px-4 py-3">
+      <div className="sticky top-[env(safe-area-inset-top)] z-10 bg-background/90 backdrop-blur-sm border-b px-4 py-3">
         <div className="max-w-lg mx-auto">
           <Button
             variant="ghost"

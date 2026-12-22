@@ -76,6 +76,8 @@ import { GymHome } from "./components/GymPage";
 import { pruneTrash, restoredDay, trashedDays, TRASH_DAYS, type TrashedDay } from "./trash";
 import { HistoryPage } from "./components/HistoryPage";
 import { createGymDay, gymLogOf, loggedSetCount } from "./gym/gymSession";
+import { launchPath } from "./gym/openSession";
+import { stopRestOf } from "./gym/restTimer";
 import type { GymLetter } from "./types";
 import { ROUTINE_TEMPLATES, templateText } from "./routineTemplates";
 import type { RoutineTemplate } from "./routineTemplates";
@@ -93,9 +95,19 @@ import { submitClosestForm } from "./formSubmit";
 function App() {
   return (
     <AuthProvider>
+      <StatusBarBackdrop />
       <AuthGate />
     </AuthProvider>
   );
+}
+
+/**
+ * As an iPhone home-screen app the page is drawn under the clock and the
+ * Dynamic Island. index.css keeps every page below them; this strip keeps what
+ * scrolls past from showing behind the clock. Zero height everywhere else.
+ */
+function StatusBarBackdrop() {
+  return <div aria-hidden className="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-background" />;
 }
 
 function AuthGate() {
@@ -159,6 +171,8 @@ function AuthenticatedApp() {
     DeletedDateOverride[]
   >(() => initialAppData.deletedDateOverrides);
   const appDataRef = useRef<AppData>(initialAppData);
+  // Back to today's session if it was on screen when iPhone closed the app.
+  const [firstPath] = useState(() => launchPath(initialAppData.freeTrainingDays, localDateString()));
   const [, startTransition] = useTransition();
   const [safetyCopy, setSafetyCopyState] = useState<
     (SafetyCopy & { persisted: boolean }) | null
@@ -969,6 +983,7 @@ function AuthenticatedApp() {
         );
         if (!ok) return;
       }
+      stopRestOf(dayId);
       if (deleted != null) {
         const gym = gymLogOf(deleted);
         setUndoDelete({
@@ -1032,7 +1047,7 @@ function AuthenticatedApp() {
   return (
     <>
       <Routes>
-        <Route path="/" element={<Navigate to={homePath} replace />} />
+        <Route path="/" element={<Navigate to={firstPath} replace />} />
 
         <Route
           path="/setup"
@@ -1261,7 +1276,7 @@ function AuthenticatedApp() {
         safetyCopyLoss != null ||
         undoDelete != null ||
         (cloudDocNotice != null && cloudError == null)) && (
-        <div className="fixed left-0 right-0 top-0 z-50 flex flex-col">
+        <div className="fixed left-0 right-0 top-[env(safe-area-inset-top)] z-50 flex flex-col">
           {cloudError != null && (
             <div className="bg-destructive p-3 text-center text-sm text-destructive-foreground">
               {cloudError}
@@ -1326,7 +1341,7 @@ function AuthenticatedApp() {
         cloudSyncing={cloudSyncing}
         updateReady={updateReady}
         onApplyUpdate={applyAppUpdate}
-        aboveTabs={showBottomTabs}
+        aboveBar={showBottomTabs || location.pathname.startsWith("/gym/")}
       />
 
       {showBottomTabs && <BottomTabs />}
