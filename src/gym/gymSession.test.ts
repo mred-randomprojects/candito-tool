@@ -29,6 +29,10 @@ import {
   computeTarget,
   setMeetsTarget,
   lastNotesForExercise,
+  gymDaysInARowBefore,
+  recentSetsForExercise,
+  setTiredLegs,
+  startMinimumSession,
 } from "./gymSession";
 import type { GymLetter } from "../types";
 
@@ -94,7 +98,7 @@ describe("progression", () => {
     const first = doSession("A", [], "2026-12-07");
     const { day } = newSession("A", [first], "2026-12-09");
     const gym = gymLogOf(day)!;
-    expect(gym.slots.A1.target.weight).toBe(75);
+    expect(gym.slots.A1.target.weight).toBe(72.5);
     expect(gym.slots.A2.target.weight).toBe(62.5);
   });
 
@@ -372,5 +376,85 @@ describe("lateral raises: 12 up to 15, then +1 kg", () => {
     expect(next.reps).toEqual([12, 12, 12]);
     const short = doSession("A", [], "2026-12-16", (slotId, target) => (slotId === "A6" ? [13, 13, 12] : target));
     expect(gymLogOf(newSession("A", [short], "2026-12-18").day)!.slots.A6.target.reps).toEqual([14, 14, 13]);
+  });
+});
+
+describe("days in a row and tired legs", () => {
+  const target = (day: FreeTrainingDay, slotId: string) => gymLogOf(day)!.slots[slotId].target;
+
+  it("holds exercises 1 and 2 the day after another session, and only those", () => {
+    const a = doSession("A", [], "2026-12-16");
+    const b = doSession("B", [a], "2026-12-17");
+    const { day } = newSession("A", [a, b], "2026-12-18");
+    expect(gymDaysInARowBefore([a, b], "2026-12-18")).toBe(2);
+    expect(target(day, "A1").weight).toBe(70);
+    expect(target(day, "A1").reason).toContain("ayer");
+    expect(target(day, "A2").weight).toBe(60);
+    expect(target(day, "A3").reps).toEqual([11, 11, 11]);
+    expect(target(newSession("A", [a, b], "2026-12-19").day, "A1").weight).toBe(72.5);
+  });
+
+  it("after a jump that failed, goes to the step that was skipped (72,5 → 77,5 → 75)", () => {
+    const squat = (days: FreeTrainingDay[], date: string, weight: number, reps: number[]) => {
+      let day = startSession(newSession("A", days, date).day, NOW);
+      for (const count of reps) day = logSet(day, "A1", { weight, reps: count });
+      return finishSession(day, NOW);
+    };
+    const met = squat([], "2026-12-18", 72.5, [6, 6, 6]);
+    const failed = squat([met], "2026-12-22", 77.5, [4, 5, 4]);
+    expect(target(newSession("A", [met, failed], "2026-12-28").day, "A1")).toMatchObject({ weight: 75, reps: [6, 6, 6] });
+    // Missing at the right step keeps it.
+    const close = squat([met], "2026-12-22", 75, [6, 6, 5]);
+    expect(target(newSession("A", [met, close], "2026-12-28").day, "A1").weight).toBe(75);
+  });
+
+  it("tired legs: a leg set less and no more weight, the rest as usual, and it can be turned off", () => {
+    const a = doSession("A", [], "2026-12-07");
+    const { day } = newSession("A", [a], "2026-12-09");
+    const tired = setTiredLegs(day, true, [a]);
+    expect(target(tired, "A1")).toMatchObject({ weight: 70, reps: [6, 6], light: true });
+    expect(target(tired, "A3")).toMatchObject({ weight: 30, reps: [10, 10] });
+    expect(target(tired, "A2")).toEqual(target(day, "A2"));
+    expect(gymLogOf(setTiredLegs(tired, false, [a]))!.slots).toEqual(gymLogOf(day)!.slots);
+  });
+
+  it("a light day leaves the next target as it was", () => {
+    const a = doSession("A", [], "2026-12-07");
+    let light = startSession(setTiredLegs(newSession("A", [a], "2026-12-09").day, true, [a]), NOW);
+    for (let i = 0; i < 2; i++) light = logSet(light, "A1", { weight: 70, reps: 6 });
+    const next = newSession("A", [a, finishSession(light, NOW)], "2026-12-14").day;
+    expect(target(next, "A1").weight).toBe(72.5);
+    expect(target(next, "A3").reps).toEqual([11, 11, 11]);
+  });
+
+  it("the minimum session keeps exercises 1 and 2 and skips the rest", () => {
+    const gym = gymLogOf(startMinimumSession(newSession("B", [], "2026-12-23").day, NOW))!;
+    expect(gym.queue).toEqual(["B1", "B2"]);
+    expect(gym.slots.B4.status).toBe("skipped");
+    expect(gym.startedAt).toBe(NOW);
+  });
+
+  it("shows the last two times of an exercise, from A and B", () => {
+    const a = doSession("A", [], "2026-12-18");
+    const b = doSession("B", [a], "2026-12-21");
+    const { day } = newSession("A", [a, b], "2026-12-22");
+    const recent = recentSetsForExercise(gymLogOf(day)!.slots.A5.exerciseId, [a, b], day.id, 2);
+    expect(recent.map((session) => `${session.date} ${session.letter}`)).toEqual(["2026-12-21 B", "2026-12-18 A"]);
+  });
+
+  it("more reps than the time before keeps the weight instead of −10 %", () => {
+    const press = (days: FreeTrainingDay[], date: string, reps: number[]) => {
+      let day = startSession(newSession("B", days, date).day, NOW);
+      for (const count of reps) day = logSet(day, "B2", { weight: 40, reps: count });
+      return finishSession(day, NOW);
+    };
+    const first = press([], "2026-12-09", [4, 4, 4]);
+    const better = press([first], "2026-12-17", [6, 6, 5]);
+    expect(target(newSession("B", [first, better], "2026-12-23").day, "B2").weight).toBe(40);
+  });
+
+  it("the pull-up ladder goes on from the reps really done", () => {
+    const extra = doSession("B", [], "2026-12-21", (slotId, reps) => (slotId === "B5" ? [5, 3, 5, 3, 5] : reps));
+    expect(target(newSession("B", [extra], "2026-12-23").day, "B5").reps).toEqual([5, 4, 5, 3, 5]);
   });
 });

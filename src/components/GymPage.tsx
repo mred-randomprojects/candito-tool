@@ -37,10 +37,12 @@ import {
   doLater,
   doNow,
   finishSession,
+  gymDaysInARowBefore,
   gymLogOf,
   logSet,
   nextLetter,
   openGymDay,
+  recentSetsForExercise,
   removeSet,
   reopenSession,
   restText,
@@ -57,11 +59,14 @@ import {
   setsForSlot,
   slotOutcome,
   skipSlot,
+  setTiredLegs,
+  startMinimumSession,
   startSession,
   targetText,
   updateSet,
   loggedSetCount,
 } from "../gym/gymSession";
+import { setsSummary } from "../gym/gymProgress";
 import { rememberOpenSession } from "../gym/openSession";
 import { startRest, stopRest, useRestRemaining } from "../gym/restTimer";
 import { sameContent } from "../canonicalJson";
@@ -486,10 +491,44 @@ function DeleteButton({ day, onDelete }: { day: FreeTrainingDay; onDelete: (dayI
   );
 }
 
-function Overview({ day, gym, act, onDelete, onBack }: ScreenProps) {
+function Overview({ day, gym, freeTrainingDays, act, onDelete, onBack }: ScreenProps) {
+  const inARow = gymDaysInARowBefore(freeTrainingDays, day.date) + 1;
+  const tired = gym.tiredLegs === true;
+  const now = () => new Date().toISOString();
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 pb-24 pt-6">
       <Header gym={gym} onBack={onBack} />
+      {inARow >= 2 && (
+        <div className="space-y-2 rounded-xl border-2 border-primary p-3 text-sm">
+          <p>
+            <strong>{inARow} días de gym seguidos.</strong>{" "}
+            {inARow === 2
+              ? "Los ejercicios 1 y 2 van sin subir de peso."
+              : inARow === 3
+                ? "Conviene la sesión mínima: calentamiento y ejercicios 1 y 2. Cuenta como sesión."
+                : "Conviene descansar hoy."}
+          </p>
+          {inARow >= 3 && (
+            <Button variant="outline" className="h-11 w-full"
+              onClick={() => act(startMinimumSession(day, now()), "Empezaste la sesión mínima")}>
+              Empezar la mínima (1 y 2)
+            </Button>
+          )}
+        </div>
+      )}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={tired}
+        onClick={() => act(setTiredLegs(day, !tired, freeTrainingDays), tired ? "Piernas normales" : "Piernas cargadas")}
+        className={cn("flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border-2 p-3 text-left text-sm", tired ? "border-primary bg-primary/10" : "border-input")}
+      >
+        <span>
+          <strong className="block">Piernas cargadas o fútbol cerca</strong>
+          <span className="text-muted-foreground">Una serie menos de piernas y sin subir. No cambia la próxima.</span>
+        </span>
+        <strong>{tired ? "Sí" : "No"}</strong>
+      </button>
       <div className="rounded-xl bg-muted/60 p-3 text-sm">
         <strong>Calentamiento (5').</strong> {WARM_UP_TEXT} Aproximación del 1 y del 2: te la calculo en kg en cada uno.
       </div>
@@ -521,7 +560,7 @@ function Overview({ day, gym, act, onDelete, onBack }: ScreenProps) {
           <li key={rule}>{rule}</li>
         ))}
       </ul>
-      <Button size="lg" className="w-full" onClick={() => act(startSession(day, new Date().toISOString()), "Empezaste el entrenamiento")}>
+      <Button size="lg" className="w-full" onClick={() => act(startSession(day, now()), "Empezaste el entrenamiento")}>
         Empezar
       </Button>
       <DeleteButton day={day} onDelete={onDelete} />
@@ -814,6 +853,7 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
   const slotId = gym.queue[0];
   const planSlot = slotById(gym.letter, slotId);
   const log = gym.slots[slotId];
+  const recent = log == null ? [] : recentSetsForExercise(log.exerciseId, freeTrainingDays, day.id, 2);
   const lastNotes = log == null ? null : lastNotesForExercise(log.exerciseId, freeTrainingDays, day.id);
   const rest = useRestRemaining(day.id, slotId);
   const [repsDraft, setRepsDraft] = useState<Record<number, number>>({});
@@ -918,6 +958,16 @@ function Step({ day, gym, freeTrainingDays, exercises, onUpdate, act, onAddExerc
           <strong>{targetText(log.target, movement)}</strong> · descanso {restText(movement.restSeconds)}
         </div>
         <p className="text-xs text-muted-foreground">{log.target.reason}</p>
+        {recent.length > 0 && (
+          <div className="text-sm">
+            <span className="text-xs text-muted-foreground">{recent.length === 1 ? "La última vez" : "Las últimas dos veces"}</span>
+            {recent.map((session) => (
+              <p key={session.date + session.letter} className="tabular-nums">
+                {shortDay(session.date)} ({session.letter}): {setsSummary(session.sets)}
+              </p>
+            ))}
+          </div>
+        )}
         {lastNotes != null && (
           <div className="rounded-lg bg-muted/60 px-3 py-2 text-xs">
             <span className="text-muted-foreground">Anotaste la vez pasada ({shortDay(lastNotes.date)}):</span>

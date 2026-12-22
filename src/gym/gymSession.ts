@@ -19,6 +19,7 @@ import {
   GYM_PLANS,
   GYM_PLAN_VERSION,
   movementFor,
+  movementOf,
   otherLetter,
   slotById,
   type GymMovement,
@@ -74,6 +75,31 @@ export function sessionsThisWeek(days: FreeTrainingDay[], today: string): number
   const from = format(monday, "yyyy-MM-dd");
   const to = format(addDays(monday, 6), "yyyy-MM-dd");
   return gymSessions(days).filter((day) => day.date >= from && day.date <= to).length;
+}
+
+/** Gym days in a row right before `date`: 0 when there was no gym the day before. */
+export function gymDaysInARowBefore(days: FreeTrainingDay[], date: string): number {
+  const trained = new Set(gymSessions(days).map((day) => day.date));
+  let count = 0;
+  while (trained.has(format(addDays(parseISO(date), -count - 1), "yyyy-MM-dd"))) count += 1;
+  return count;
+}
+
+/** The last times this exercise was done in the gym, in A or B, newest first. */
+export function recentSetsForExercise(
+  exerciseId: string,
+  days: FreeTrainingDay[],
+  excludeDayId: string | null,
+  limit: number,
+): { date: string; letter: GymLetter; sets: { weight: number; reps: number }[] }[] {
+  return gymSessions(days)
+    .filter((day) => day.id !== excludeDayId)
+    .flatMap((day) => {
+      const gym = gymLogOf(day);
+      const sets = day.exerciseLogs.filter((log) => log.exerciseId === exerciseId).flatMap(completeSets);
+      return gym == null || sets.length === 0 ? [] : [{ date: day.date, letter: gym.letter, sets }];
+    })
+    .slice(0, limit);
 }
 
 /** A gym day that was not finished, to resume instead of starting another. */
@@ -138,6 +164,10 @@ function setsAt(performance: Performance, weight: number): number[] {
   return performance.sets.filter((set) => set.weight === weight).map((set) => set.reps);
 }
 
+function total(reps: number[]): number {
+  return reps.reduce((sum, count) => sum + count, 0);
+}
+
 function met(performance: Performance, goal: number[]): boolean {
   const reps = setsAt(performance, workingWeight(performance));
   return reps.length >= goal.length && goal.every((goalReps, i) => reps[i] >= goalReps);
@@ -156,20 +186,54 @@ function kg(weight: number): string {
   return weight === 0 ? "peso corporal" : `${formatWeight(weight)} kg`;
 }
 
+/** How the lifter gets to the session: what holds the weights back that day. */
+export interface Readiness {
+  gymYesterday: boolean;
+  tiredLegs: boolean;
+}
+
+const FRESH: Readiness = { gymYesterday: false, tiredLegs: false };
+
+function readinessOf(days: FreeTrainingDay[], date: string, tiredLegs: boolean): Readiness {
+  return { gymYesterday: gymDaysInARowBefore(days, date) > 0, tiredLegs };
+}
+
+function isLegWork(movement: GymMovement): boolean {
+  return movement.category === "lower" || movement.legs === true;
+}
+
+/**
+ * Today's target. Tired legs: leg exercises lose a set and never go up, and
+ * that light target is left out of the history next time, so an easy day
+ * neither earns nor costs weight.
+ */
 export function computeTarget(
   movement: GymMovement,
   exerciseId: string,
   days: FreeTrainingDay[],
   excludeDayId: string | null,
   slot: { letter: GymLetter; slotId: string },
+  readiness: Readiness = FRESH,
 ): GymTarget {
-  const plan = movement.reps;
   const past = history(
     exerciseId,
     days,
     excludeDayId,
     movement.progression === "ladder" ? slot : undefined,
-  );
+  ).filter((performance) => performance.target?.light !== true);
+  const target = freshTarget(movement, past, readiness.gymYesterday);
+  if (!readiness.tiredLegs || !isLegWork(movement)) return target;
+  const last = past[0] == null ? null : workingWeight(past[0]);
+  return {
+    weight: target.weight == null || last == null ? target.weight : Math.min(target.weight, last),
+    reps: movement.reps.slice(0, Math.max(1, movement.reps.length - 1)),
+    reason: "Piernas cargadas: una serie menos y sin subir. No cambia lo que toca la próxima.",
+    light: true,
+  };
+}
+
+function freshTarget(movement: GymMovement, past: Performance[], gymYesterday: boolean): GymTarget {
+  const plan = movement.reps;
   const last = past[0];
   if (last == null) {
     return {
@@ -192,6 +256,13 @@ export function computeTarget(
     case "linear": {
       const goal = last.target?.reps ?? plan;
       if (met(last, goal)) {
+        if (gymYesterday) {
+          return {
+            weight,
+            reps: plan,
+            reason: `La vez pasada salió ${lastText}, pero ayer también entrenaste → hoy no se sube.`,
+          };
+        }
         const next = weight + movement.increment;
         return {
           weight: next,
@@ -199,11 +270,24 @@ export function computeTarget(
           reason: `La vez pasada salió ${lastText} → +${formatWeight(movement.increment)} kg.`,
         };
       }
+      // The weight jumped more than one step over the last one that came out
+      // (77,5 after 72,5, 22 Dec 2026): go to the step that was skipped.
+      const lastMet = past.find((performance) => met(performance, performance.target?.reps ?? plan));
+      const skipped = lastMet == null ? weight : workingWeight(lastMet) + movement.increment;
+      if (movement.increment > 0 && skipped < weight) {
+        return {
+          weight: skipped,
+          reps: plan,
+          reason: `La vez pasada no salió (${lastText}) y era un salto grande → ${kg(skipped)}.`,
+        };
+      }
       const before = past[1];
       if (
         before != null &&
         workingWeight(before) === weight &&
-        !met(before, before.target?.reps ?? plan)
+        !met(before, before.target?.reps ?? plan) &&
+        // More reps than the time before is progress, not a stall (militar 4-4-4 → 6-6-5 with 40).
+        total(lastReps) <= total(setsAt(before, weight))
       ) {
         const next = roundToStep(weight * 0.9, 2.5);
         return {
@@ -262,10 +346,12 @@ export function computeTarget(
     }
 
     case "ladder": {
-      const goal = last.target?.reps ?? plan;
-      if (!met(last, goal)) {
-        return { weight, reps: goal, reason: `La vez pasada no salió ${repsText(goal)} → repetí.` };
+      const asked = last.target?.reps ?? plan;
+      if (!met(last, asked)) {
+        return { weight, reps: asked, reason: `La vez pasada no salió ${repsText(asked)} → repetí.` };
       }
+      // From what really came out, not what was asked: extra reps count.
+      const goal = asked.map((_, index) => Math.min(5, lastReps[index]));
       if (goal.every((r) => r >= 5)) {
         return {
           weight: weight + movement.increment,
@@ -333,16 +419,14 @@ export function createGymDay(
   const catalog = { ...exercises };
   const newExercises: ExerciseDefinition[] = [];
   const slots: Record<string, GymSlotLog> = {};
+  const readiness = readinessOf(days, date, false);
   for (const slot of plan.slots) {
     const { exercise, created } = resolveMovementExercise(slot.primary, catalog, now);
     if (created) {
       catalog[exercise.id] = exercise;
       newExercises.push(exercise);
     }
-    const target = computeTarget(slot.primary, exercise.id, days, id, {
-      letter,
-      slotId: slot.id,
-    });
+    const target = computeTarget(slot.primary, exercise.id, days, id, { letter, slotId: slot.id }, readiness);
     slots[slot.id] = {
       slotId: slot.id,
       choice: "primary",
@@ -396,6 +480,36 @@ function setSlot(gym: GymSessionLog, slotId: string, patch: Partial<GymSlotLog>)
 
 export function startSession(day: FreeTrainingDay, now: string): FreeTrainingDay {
   return withGym(day, (gym) => ({ ...gym, startedAt: now, events: event(gym, "start", now) }));
+}
+
+/** Tired legs on or off, before starting: every target is worked out again. */
+export function setTiredLegs(day: FreeTrainingDay, tiredLegs: boolean, days: FreeTrainingDay[]): FreeTrainingDay {
+  return withGym(day, (gym) => {
+    const readiness = readinessOf(days, day.date, tiredLegs);
+    const slots = Object.fromEntries(
+      Object.entries(gym.slots).map(([slotId, log]) => {
+        const planSlot = slotById(gym.letter, slotId);
+        if (planSlot == null) return [slotId, log];
+        const target = computeTarget(
+          movementOf(planSlot, log),
+          log.exerciseId,
+          days,
+          day.id,
+          { letter: gym.letter, slotId },
+          readiness,
+        );
+        return [slotId, { ...log, target, weight: target.weight }];
+      }),
+    );
+    return { ...gym, tiredLegs, slots };
+  });
+}
+
+/** Starts the minimum session: exercises 1 and 2, the rest skipped (each can be brought back). */
+export function startMinimumSession(day: FreeTrainingDay, now: string): FreeTrainingDay {
+  const started = startSession(day, now);
+  const rest = gymLogOf(started)?.queue.slice(2) ?? [];
+  return rest.reduce((current, slotId) => skipSlot(current, slotId, now), started);
 }
 
 export function setWorkingWeight(
@@ -513,10 +627,14 @@ export function chooseMovement(
   }
   const movement = movementFor(planSlot, choice, customName);
   const { exercise, created } = resolveMovementExercise(movement, exercises, now);
-  const target = computeTarget(movement, exercise.id, days, day.id, {
-    letter: gym.letter,
-    slotId,
-  });
+  const target = computeTarget(
+    movement,
+    exercise.id,
+    days,
+    day.id,
+    { letter: gym.letter, slotId },
+    readinessOf(days, day.date, gym.tiredLegs === true),
+  );
 
   let exerciseLogs = day.exerciseLogs;
   let weight = target.weight;

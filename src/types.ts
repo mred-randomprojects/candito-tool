@@ -226,6 +226,8 @@ export interface GymTarget {
   reps: number[];
   /** Why this target, in words ("La vez pasada salió 3×6 con 70 → +5"). */
   reason: string;
+  /** A lighter target for tired legs: it never moves the progression, up or down. */
+  light?: boolean;
 }
 
 /** primary / alternative: the plan's movements. custom: anything else, named by the lifter. */
@@ -267,6 +269,8 @@ export interface GymEvent {
 
 export interface GymSessionLog {
   letter: GymLetter;
+  /** The lifter said the legs are tired (football, soreness): lighter leg targets today. */
+  tiredLegs?: boolean;
   /** Version of the plan in src/gym/gymPlan.ts this session followed. */
   planVersion: string;
   startedAt: string | null;

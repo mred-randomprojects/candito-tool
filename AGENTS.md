@@ -23,13 +23,20 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 - `gym.queue` is the order still to do (first = current). `gym.slots[slotId]` keeps the choice
   (primary/alternative/custom), the exercise id, the status and the target with its reason.
   `exerciseLogs` are appended in the order exercises were actually done.
+- **Days in a row and tired legs** (22 Dec 2026): the overview counts gym days in a row (`gymDaysInARowBefore`) and from
+  the third offers the minimum session (`startMinimumSession`: 1 and 2, the rest skipped). «Piernas cargadas o fútbol
+  cerca» (`gym.tiredLegs`, `setTiredLegs`) takes a set off leg work and holds its weight; those targets carry `light`
+  and `computeTarget` leaves them out of the history, so they never move the progression.
+- The step screen shows the last two sessions of the exercise, from A or B (`recentSetsForExercise`).
 - `gym.events` (start, alternative, primary, custom, later, now, skip, done, finish, reopen, with times)
   is the record of what was busy and what was reordered: read it to learn which stations
   are usually taken. It lives in Firestore under `freeTrainingDays[].gym.events`.
 - Progression (`computeTarget`) reads only earlier **gym** days, never older free-training
   days, so it starts from the plan's start weights. Rules per movement: linear (exercises 1–2),
   reps (+1 rep per set up to target + 2, then +increment), ladder (B pull-ups 5×3 → 5×5),
-  fixed. The original and its alternative keep separate histories (different exercise ids).
+  fixed. Exercises 1–2 hold their weight when there was gym the day before; a miss after a jump of more
+  than one step goes to the skipped step (72,5 → 77,5 failed → 75); two misses drop 10 % only without more reps
+  than the time before; the ladder goes on from the reps really done. The original and its alternative keep separate histories (different exercise ids).
 - Every decision in a session (set logged or corrected, alternative, later, skip, done, finish) goes through `act` in `GymSessionPage`, which keeps the previous day for the «Deshacer» bar (20 steps, kept until the app closes). Skipped and done exercises also stay in the list with «Hacer ahora», «Volver a la lista», «Corregir». Weight and reps are `NumberField`s: free text committed on blur or Enter, so «72,5» types fine.
 - **Another exercise** (choice `custom`, name in `customName`): `movementFor(slot, "custom", name)`
   builds a movement from the slot's primary (same reps, rest and progression; a ladder becomes reps;

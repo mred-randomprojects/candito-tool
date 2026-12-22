@@ -5,15 +5,17 @@ import type { ExerciseCategory, GymChoice, GymLetter } from "../types";
  * Personal/Training/plan-gym.md (section 5). Change both together, and bump
  * GYM_PLAN_VERSION so old sessions still say which plan they followed.
  */
-export const GYM_PLAN_VERSION = "2026-12-16";
+export const GYM_PLAN_VERSION = "2026-12-22";
 
 export const WEEKLY_TARGET = 3;
 
 export type Floor = "abajo" | "arriba";
 
 /**
- * - linear: exercises 1 and 2. Full target last time → +increment; missed →
- *   same weight; missed twice in a row at the same weight → −10 %.
+ * - linear: exercises 1 and 2. Full target last time → +increment (same
+ *   weight if there was gym yesterday); missed → same weight, or one increment
+ *   over the last weight that came out when the jump was bigger than that;
+ *   missed twice in a row at the same weight → −10 %.
  * - reps: one more rep per set than last time, up to target + 2; then
  *   +increment and back to the target.
  * - ladder: pull-ups in B. 5×3, +1 rep in one set per session up to 5×5,
@@ -28,6 +30,8 @@ export interface GymMovement {
   /** What the screen says. */
   label: string;
   category: ExerciseCategory;
+  /** Leg work the category does not say (Copenhagen is an accessory). "lower" always counts. */
+  legs?: boolean;
   floor: Floor;
   reps: number[];
   /** "por pierna", "por lado", "por mano"… */
@@ -88,7 +92,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
           reps: [6, 6, 6],
           restSeconds: 180,
           startWeight: 70,
-          increment: 5,
+          increment: 2.5,
           progression: "linear",
           barbell: true,
           cue: "Si hay otra barra en el rack, sacala antes de empezar.",
@@ -189,7 +193,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
           startWeight: 0,
           increment: 0,
           progression: "fixed",
-          cue: "Tranquilas, lejos del fallo: es práctica. Sirve la barra de un rack de sentadilla, abajo.",
+          cue: "Tranquilas, lejos del fallo: acá no se sube a propósito, las que progresan son las de B. Sirve la barra de un rack de sentadilla, abajo.",
         },
         alternative: null,
         ifBusy: "Zona llena: la barra de un rack de sentadilla, abajo. Si no hay, se saltea.",
@@ -283,6 +287,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
           name: "Copenhague",
           label: "Plancha Copenhague, palanca corta",
           category: "accessory",
+          legs: true,
           floor: "abajo",
           reps: [8, 8],
           repsNote: "por lado",
@@ -295,6 +300,7 @@ export const GYM_PLANS: Record<GymLetter, GymSessionPlan> = {
           name: "Aductores en máquina",
           label: "Máquina de aductores",
           category: "accessory",
+          legs: true,
           floor: "abajo",
           reps: [12, 12, 12],
           restSeconds: 90,

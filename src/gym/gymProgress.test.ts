@@ -32,9 +32,9 @@ describe("exerciseProgress", () => {
     const squat = progress[0];
     expect(squat.bodyweight).toBe(false);
     expect(squat.weeks.map((w) => w.monday)).toEqual(["2026-12-07", "2026-12-14"]);
-    expect(squat.weeks[0].sessions.map((s) => s.sets[0].weight)).toEqual([70, 75]);
-    expect(squat.weeks[0].value).toBeCloseTo(estimatedStrength({ weight: 75, reps: 6 }));
-    expect(squat.weeks[1].sessions[0].sets[0].weight).toBe(80);
+    expect(squat.weeks[0].sessions.map((s) => s.sets[0].weight)).toEqual([70, 72.5]);
+    expect(squat.weeks[0].value).toBeCloseTo(estimatedStrength({ weight: 72.5, reps: 6 }));
+    expect(squat.weeks[1].sessions[0].sets[0].weight).toBe(75);
   });
 
   it("counts total reps for body-weight exercises and ignores days without sets", () => {
