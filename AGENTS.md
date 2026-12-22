@@ -72,9 +72,10 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 - **Rest timer** (`gym/restTimer.ts`, key `candito-rest`): outside the screens and in localStorage, so it
   survives changing tabs and iPhone closing the app. Always start it from the tap (`startRest`), stop it with `stopRest`.
 - **Beep at the end of each rest** (`gym/restBeep.ts`): three 880 Hz beeps on the Web Audio clock, scheduled again
-  from the wall clock whenever iPhone interrupts the audio (call, Siri, lock). Audio session type «transient», which
-  WebKit maps to the iPhone's «ambient» category: music or podcasts keep playing at their own volume and the beep
-  sounds over them; silent mode mutes it. Nothing plays with the phone locked or another app in front.
+  from the wall clock whenever iPhone interrupts the audio (call, Siri, lock). Audio session type «ambient», set by the
+  first script in `index.html`, not at the first rest (22 Dec 2026: opening the app stopped ElevenReader): music or
+  podcasts keep playing at their own volume and the beep sounds over them; silent mode mutes it. The AudioContext is
+  open only while a beep is pending. Nothing plays with the phone locked or another app in front.
 - **Closed by iPhone mid-session:** `gym/openSession.ts` (key `candito-open-session`) reopens the app on today's
   unfinished session if it was on screen. Undo steps are kept in memory only (`leftSession` in `GymPage.tsx`).
 - **Text being typed** is saved after 0.8 s, on leaving the field and when the app is hidden (`useFlushOnHide`).

@@ -1,10 +1,14 @@
 /**
  * The beep at the end of a rest, on top of whatever is playing.
  *
- * The audio session type is "transient": iPhone files it under the "ambient"
- * category, so music or a podcast from another app keeps playing at its own
- * volume and the beep sounds over it. That same category is muted by silent
- * mode, and nothing sounds with the phone locked or another app in front.
+ * The audio session type is "ambient", set in index.html before anything else
+ * runs (setting it only at the first rest left the app on iPhone's default when
+ * it opened, which can stop other apps' audio): music or a podcast keeps playing
+ * at its own volume and the beep sounds over it. Silent mode mutes it, and
+ * nothing sounds with the phone locked or another app in front.
+ *
+ * The audio is open only while a beep is pending, and closed right after, so
+ * opening or coming back to the app between rests touches no audio at all.
  *
  * The beep is scheduled on the audio clock, so it plays on time even if the
  * page's timers are slowed down. But that clock stops while iPhone interrupts
@@ -34,6 +38,15 @@ function silence(): void {
   nodes = [];
 }
 
+/** Closes the page's audio: with no beep pending there is no reason to hold it. */
+function release(): void {
+  silence();
+  if (context == null) return;
+  context.onstatechange = null;
+  void context.close().catch(() => undefined);
+  context = null;
+}
+
 /** Puts the pending beep on the audio clock, replacing any earlier schedule. */
 function schedule(): void {
   if (context == null || context.state !== "running" || beepAt == null) return;
@@ -57,6 +70,9 @@ function schedule(): void {
     oscillator.stop(at + BEEP_SECONDS + 0.02);
     return oscillator;
   });
+  nodes[nodes.length - 1].onended = () => {
+    if (context === audio && !beepPending()) release();
+  };
 }
 
 /**
@@ -66,13 +82,7 @@ function schedule(): void {
  */
 function wakeAudio(): void {
   if (typeof AudioContext !== "function" || context?.state === "running") return;
-  silence();
-  if (context != null) {
-    context.onstatechange = null;
-    void context.close().catch(() => undefined);
-  }
-  const session: unknown = Reflect.get(navigator, "audioSession");
-  if (typeof session === "object" && session !== null) Reflect.set(session, "type", "transient");
+  release();
   const created = new AudioContext();
   context = created;
   created.onstatechange = () => {
@@ -96,7 +106,7 @@ export function expectBeepAt(time: number): void {
 
 export function cancelBeep(): void {
   beepAt = null;
-  silence();
+  release();
 }
 
 function beepPending(): boolean {
@@ -105,8 +115,9 @@ function beepPending(): boolean {
 
 if (typeof document !== "undefined") {
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState !== "visible" || context == null || !beepPending()) return;
-    if (context.state === "running") schedule();
+    if (document.visibilityState !== "visible" || context == null) return;
+    if (!beepPending()) release();
+    else if (context.state === "running") schedule();
     else void context.resume().catch(() => undefined);
   });
   document.addEventListener(

@@ -10,6 +10,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Candito" />
+    <script>
+      // First thing on the page: left on "auto", iPhone can stop another app's audio when this
+      // app opens. "ambient" mixes with it. The beep (src/gym/restBeep.ts) relies on this.
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = "ambient";
+      } catch {
+        // Older iOS: no such setting.
+      }
+    </script>
     <title>Candito Tracker</title>
     <meta name="description" content="Jonnie Candito training programs, tracked set by set." />
   </head>

@@ -4,17 +4,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 class FakeAudioContext {
   static all: FakeAudioContext[] = [];
   state = "running";
+  closed = false;
   currentTime = 0;
   destination = {};
   onstatechange: (() => void) | null = null;
   starts: { at: number; stopped: boolean }[] = [];
+  oscillators: { onended: (() => void) | null }[] = [];
   constructor() {
     FakeAudioContext.all.push(this);
   }
   createOscillator() {
     const entry = { at: -1, stopped: false };
     this.starts.push(entry);
-    return {
+    const oscillator = {
+      onended: null,
       frequency: { value: 0 },
       connect: (node: object) => node,
       disconnect: () => undefined,
@@ -25,6 +28,8 @@ class FakeAudioContext {
         if (at === undefined) entry.stopped = true;
       },
     };
+    this.oscillators.push(oscillator);
+    return oscillator;
   }
   createGain() {
     return {
@@ -36,6 +41,7 @@ class FakeAudioContext {
     return Promise.resolve();
   }
   close() {
+    this.closed = true;
     return Promise.resolve();
   }
   /** When the first beep still scheduled sounds, on the audio clock. */
@@ -88,5 +94,23 @@ describe("the beep at the end of a rest", () => {
     expect(FakeAudioContext.all[1].next()).toBeCloseTo(90);
     cancelBeep();
     expect(FakeAudioContext.all[1].next()).toBeUndefined();
+  });
+
+  it("lets go of the audio after the beep and when the rest is cancelled, not before", async () => {
+    const { beepAtTime, cancelBeep } = await import("./restBeep");
+    beepAtTime(Date.now() + 90_000);
+    const first = FakeAudioContext.all[0];
+    // A longer rest replaces the schedule: the old one ending must not close the audio.
+    const replaced = first.oscillators[2];
+    beepAtTime(Date.now() + 120_000);
+    replaced.onended?.();
+    expect(first.closed).toBe(false);
+    vi.setSystemTime(Date.now() + 121_000);
+    first.oscillators[5].onended?.();
+    expect(first.closed).toBe(true);
+    beepAtTime(Date.now() + 90_000);
+    expect(FakeAudioContext.all).toHaveLength(2);
+    cancelBeep();
+    expect(FakeAudioContext.all[1].closed).toBe(true);
   });
 });
