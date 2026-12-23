@@ -190,12 +190,21 @@ function kg(weight: number): string {
 export interface Readiness {
   gymYesterday: boolean;
   tiredLegs: boolean;
+  lightWeek: boolean;
 }
 
-const FRESH: Readiness = { gymYesterday: false, tiredLegs: false };
+const FRESH: Readiness = { gymYesterday: false, tiredLegs: false, lightWeek: false };
 
-function readinessOf(days: FreeTrainingDay[], date: string, tiredLegs: boolean): Readiness {
-  return { gymYesterday: gymDaysInARowBefore(days, date) > 0, tiredLegs };
+function readinessOf(
+  days: FreeTrainingDay[],
+  date: string,
+  gym: { tiredLegs?: boolean; lightWeek?: boolean },
+): Readiness {
+  return {
+    gymYesterday: gymDaysInARowBefore(days, date) > 0,
+    tiredLegs: gym.tiredLegs === true,
+    lightWeek: gym.lightWeek === true,
+  };
 }
 
 function isLegWork(movement: GymMovement): boolean {
@@ -205,7 +214,8 @@ function isLegWork(movement: GymMovement): boolean {
 /**
  * Today's target. Tired legs: leg exercises lose a set and never go up, and
  * that light target is left out of the history next time, so an easy day
- * neither earns nor costs weight.
+ * neither earns nor costs weight. A light week does the same to every
+ * exercise: 2 sets instead of 3, the reps and weight of last time.
  */
 export function computeTarget(
   movement: GymMovement,
@@ -222,14 +232,33 @@ export function computeTarget(
     movement.progression === "ladder" ? slot : undefined,
   ).filter((performance) => performance.target?.light !== true);
   const target = freshTarget(movement, past, readiness.gymYesterday);
-  if (!readiness.tiredLegs || !isLegWork(movement)) return target;
+  const tired = readiness.tiredLegs && isLegWork(movement);
+  if (!tired && !readiness.lightWeek) return target;
   const last = past[0] == null ? null : workingWeight(past[0]);
+  const weight = target.weight == null || last == null ? target.weight : Math.min(target.weight, last);
+  if (readiness.lightWeek) {
+    const sets = tired || movement.reps.length === 3 ? Math.max(1, movement.reps.length - 1) : movement.reps.length;
+    return {
+      weight,
+      reps: heldReps(movement, past[0]).slice(0, sets),
+      reason: "Semana liviana: menos series y sin subir. No cambia lo que toca después.",
+      light: true,
+    };
+  }
   return {
-    weight: target.weight == null || last == null ? target.weight : Math.min(target.weight, last),
+    weight,
     reps: movement.reps.slice(0, Math.max(1, movement.reps.length - 1)),
     reason: "Piernas cargadas: una serie menos y sin subir. No cambia lo que toca la próxima.",
     light: true,
   };
+}
+
+/** The reps of last time without going up: the goal for linear and fixed, what came out for the rest. */
+function heldReps(movement: GymMovement, last: Performance | undefined): number[] {
+  if (last == null || movement.progression === "linear" || movement.progression === "fixed") return movement.reps;
+  const top = movement.progression === "ladder" ? 5 : (movement.topReps ?? movement.reps[0] + 2);
+  const done = setsAt(last, workingWeight(last));
+  return movement.reps.map((goal, index) => Math.min(top, done[index] ?? goal));
 }
 
 function freshTarget(movement: GymMovement, past: Performance[], gymYesterday: boolean): GymTarget {
@@ -414,12 +443,14 @@ export function createGymDay(
   date: string,
   now: string,
   id: string,
+  /** From lightWeekChoice (lightWeek.ts); undefined outside a light week. */
+  lightWeek?: boolean,
 ): { day: FreeTrainingDay; newExercises: ExerciseDefinition[] } {
   const plan = GYM_PLANS[letter];
   const catalog = { ...exercises };
   const newExercises: ExerciseDefinition[] = [];
   const slots: Record<string, GymSlotLog> = {};
-  const readiness = readinessOf(days, date, false);
+  const readiness = readinessOf(days, date, { lightWeek });
   for (const slot of plan.slots) {
     const { exercise, created } = resolveMovementExercise(slot.primary, catalog, now);
     if (created) {
@@ -446,6 +477,7 @@ export function createGymDay(
       planVersion: GYM_PLAN_VERSION,
       startedAt: null,
       finishedAt: null,
+      ...(lightWeek != null ? { lightWeek } : {}),
       queue: plan.slots.map((slot) => slot.id),
       slots,
       events: [],
@@ -484,8 +516,21 @@ export function startSession(day: FreeTrainingDay, now: string): FreeTrainingDay
 
 /** Tired legs on or off, before starting: every target is worked out again. */
 export function setTiredLegs(day: FreeTrainingDay, tiredLegs: boolean, days: FreeTrainingDay[]): FreeTrainingDay {
+  return withReadiness(day, { tiredLegs }, days);
+}
+
+/** Takes the light week or turns it down (a normal session), before starting. */
+export function setLightWeek(day: FreeTrainingDay, lightWeek: boolean, days: FreeTrainingDay[]): FreeTrainingDay {
+  return withReadiness(day, { lightWeek }, days);
+}
+
+function withReadiness(
+  day: FreeTrainingDay,
+  change: Pick<GymSessionLog, "tiredLegs" | "lightWeek">,
+  days: FreeTrainingDay[],
+): FreeTrainingDay {
   return withGym(day, (gym) => {
-    const readiness = readinessOf(days, day.date, tiredLegs);
+    const readiness = readinessOf(days, day.date, { ...gym, ...change });
     const slots = Object.fromEntries(
       Object.entries(gym.slots).map(([slotId, log]) => {
         const planSlot = slotById(gym.letter, slotId);
@@ -501,7 +546,7 @@ export function setTiredLegs(day: FreeTrainingDay, tiredLegs: boolean, days: Fre
         return [slotId, { ...log, target, weight: target.weight }];
       }),
     );
-    return { ...gym, tiredLegs, slots };
+    return { ...gym, ...change, slots };
   });
 }
 
@@ -638,7 +683,7 @@ export function chooseMovement(
     days,
     day.id,
     { letter: gym.letter, slotId },
-    readinessOf(days, day.date, gym.tiredLegs === true),
+    readinessOf(days, day.date, gym),
   );
 
   let exerciseLogs = day.exerciseLogs;

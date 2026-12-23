@@ -5,9 +5,15 @@ import type { ExerciseCategory, GymChoice, GymLetter } from "../types";
  * Personal/Training/plan-gym.md (section 5). Change both together, and bump
  * GYM_PLAN_VERSION so old sessions still say which plan they followed.
  */
-export const GYM_PLAN_VERSION = "2026-12-22";
+export const GYM_PLAN_VERSION = "2026-12-23";
 
 export const WEEKLY_TARGET = 3;
+
+/** Monday of week 1 of the plan. */
+export const PLAN_START = "2026-12-07";
+
+/** Weeks in a row at WEEKLY_TARGET or more that earn a light week. */
+export const WEEKS_FOR_LIGHT = 4;
 
 export type Floor = "abajo" | "arriba";
 

@@ -76,6 +76,7 @@ import { GymHome } from "./components/GymPage";
 import { pruneTrash, restoredDay, trashedDays, TRASH_DAYS, type TrashedDay } from "./trash";
 import { HistoryPage } from "./components/HistoryPage";
 import { createGymDay, gymLogOf, loggedSetCount } from "./gym/gymSession";
+import { lightWeekChoice } from "./gym/lightWeek";
 import { launchPath } from "./gym/openSession";
 import { stopRestOf } from "./gym/restTimer";
 import type { GymLetter } from "./types";
@@ -931,6 +932,7 @@ function AuthenticatedApp() {
         localDateString(),
         now,
         crypto.randomUUID(),
+        lightWeekChoice(freeTrainingDays, localDateString()),
       );
       withQuotaGuard(() => {
         if (newExercises.length > 0) {

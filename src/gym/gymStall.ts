@@ -125,6 +125,8 @@ function liftStall(
     const sets = setsForSlot(day, lift.slotId).filter((set) => set.weight > 0 && set.reps > 0);
     if (sets.length === 0) continue;
     exerciseId = slot.exerciseId;
+    // Light week or tired legs: the progression leaves it out, and so does the mark.
+    if (slot.target.light === true) continue;
 
     const lastComeback = comebacks.filter((date) => date <= day.date).pop() ?? null;
     if (lastComeback !== comeback) {
@@ -142,7 +144,6 @@ function liftStall(
     const target = slot.target;
     const goalMet = sets.every((set, index) => set.reps >= (target.reps[index] ?? 0));
     const heldBack =
-      target.light === true ||
       gymDaysInARowBefore(sessions, day.date) > 0 ||
       isMinimumSession(gym) ||
       // Deload or cut short: fewer sets, and the ones done came out.

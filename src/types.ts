@@ -271,6 +271,11 @@ export interface GymSessionLog {
   letter: GymLetter;
   /** The lifter said the legs are tired (football, soreness): lighter leg targets today. */
   tiredLegs?: boolean;
+  /**
+   * Light week (gym/lightWeek.ts): true, this session is light; false, the
+   * lifter turned the light week down. Absent in every other week.
+   */
+  lightWeek?: boolean;
   /** Version of the plan in src/gym/gymPlan.ts this session followed. */
   planVersion: string;
   startedAt: string | null;
