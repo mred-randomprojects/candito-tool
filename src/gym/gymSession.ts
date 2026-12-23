@@ -512,6 +512,11 @@ export function startMinimumSession(day: FreeTrainingDay, now: string): FreeTrai
   return rest.reduce((current, slotId) => skipSlot(current, slotId, now), started);
 }
 
+/** Started with «sesión mínima»: the rest was skipped in the same tap that started it. */
+export function isMinimumSession(gym: GymSessionLog): boolean {
+  return gym.events.some((entry) => entry.kind === "skip" && entry.at === gym.startedAt);
+}
+
 export function setWorkingWeight(
   day: FreeTrainingDay,
   slotId: string,
