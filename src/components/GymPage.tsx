@@ -67,6 +67,7 @@ import {
   loggedSetCount,
 } from "../gym/gymSession";
 import { setsSummary } from "../gym/gymProgress";
+import { STALLED_LIFTS_FOR_REVIEW, stalledLifts } from "../gym/gymStall";
 import { rememberOpenSession } from "../gym/openSession";
 import { startRest, stopRest, useRestRemaining } from "../gym/restTimer";
 import { sameContent } from "../canonicalJson";
@@ -223,6 +224,24 @@ interface GymHomeProps {
   onHistory: () => void;
 }
 
+/** Main lifts that stopped progressing; from two on, the one notice to review the scheme. Nothing changes on its own. */
+function StallNotice({ freeTrainingDays }: { freeTrainingDays: FreeTrainingDay[] }) {
+  const stalls = useMemo(() => stalledLifts(freeTrainingDays), [freeTrainingDays]);
+  if (stalls.length === 0) return null;
+  return (
+    <div className={cn("space-y-1 rounded-xl border p-3 text-sm", UNDER.border, UNDER.fill)}>
+      {stalls.length >= STALLED_LIFTS_FOR_REVIEW && (
+        <p className="font-semibold">
+          {stalls.length} ejercicios principales frenados: es momento de revisar el esquema con Claude.
+        </p>
+      )}
+      {stalls.map((stall) => (
+        <p key={stall.exerciseId}>{stall.text}</p>
+      ))}
+    </div>
+  );
+}
+
 export function GymHome({ freeTrainingDays, onStart, onOpen, onDelete, onHistory }: GymHomeProps) {
   const today = localDateString();
   const next = nextLetter(freeTrainingDays);
@@ -293,6 +312,8 @@ export function GymHome({ freeTrainingDays, onStart, onOpen, onDelete, onHistory
           ))}
         </div>
       </div>
+
+      <StallNotice freeTrainingDays={freeTrainingDays} />
     </div>
   );
 }

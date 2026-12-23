@@ -10,6 +10,7 @@ import {
   type ExerciseProgress,
   type ProgressWeek,
 } from "../gym/gymProgress";
+import { stalledLifts } from "../gym/gymStall";
 import { formatWeight } from "../trainingText";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +70,7 @@ function Sparkline({ weeks }: { weeks: ProgressWeek[] }) {
   );
 }
 
-function ExerciseCard({ progress }: { progress: ExerciseProgress }) {
+function ExerciseCard({ progress, stall }: { progress: ExerciseProgress; stall: string | null }) {
   const [open, setOpen] = useState(false);
   const first = progress.weeks[0];
   const last = progress.weeks[progress.weeks.length - 1];
@@ -99,6 +100,7 @@ function ExerciseCard({ progress }: { progress: ExerciseProgress }) {
             <span className={cn(change > 0 && "font-semibold")}>{setsSummary(lastSession.sets)}</span>
           </div>
         </div>
+        {stall != null && <p className="text-sm font-medium text-rose-400">{stall}</p>}
         <Sparkline weeks={progress.weeks} />
         <div className="flex justify-center">
           <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
@@ -129,6 +131,7 @@ function ExerciseCard({ progress }: { progress: ExerciseProgress }) {
 
 export function ProgressView({ freeTrainingDays }: { freeTrainingDays: FreeTrainingDay[] }) {
   const progress = exerciseProgress(freeTrainingDays);
+  const stalls = new Map(stalledLifts(freeTrainingDays).map((stall) => [stall.exerciseId, stall.text]));
   if (progress.length === 0) {
     return <p className="text-muted-foreground">Cuando anotes series en un entrenamiento A o B, acá vas a ver cómo sube cada ejercicio semana a semana.</p>;
   }
@@ -140,7 +143,7 @@ export function ProgressView({ freeTrainingDays }: { freeTrainingDays: FreeTrain
       </p>
       <ul className="space-y-2">
         {progress.map((item) => (
-          <ExerciseCard key={item.exerciseId} progress={item} />
+          <ExerciseCard key={item.exerciseId} progress={item} stall={stalls.get(item.exerciseId) ?? null} />
         ))}
       </ul>
     </div>

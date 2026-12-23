@@ -88,6 +88,13 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 - **Text being typed** is saved after 0.8 s, on leaving the field and when the app is hidden (`useFlushOnHide`).
 - **Big miss:** on a linear movement, 2 or more reps short in the best set lowers the next target
   to the weight Epley says gives the goal reps (militar 40×4 → 37,5); a smaller miss keeps it.
+- **Stalled lifts** (`gym/gymStall.ts`, 23 Dec 2026): read-only, never touches targets. Squat, bench, hip thrust, military press.
+  Mark = best weight × average reps over the planned sets (Epley); a short session = no new mark and under what was asked.
+  Stalled = 2 short sessions in the climb after a drop, or 4 with no drop. A new mark clears it. Not counted: gym the day
+  before, light target, minimum session, fewer sets that came out (deload), first week after a 10-day break (which also restarts the
+  count). Shown on Gym home (`StallNotice`; from 2 lifts, «revisar el esquema con Claude») and in History → «Por ejercicio».
+  `progressionInsights.ts` is not shared: it reads missed sets of Candito program weeks and has no marks or exemptions.
+  With gym three days in a row every week almost nothing counts, so it hardly ever warns.
 - **Screen stays on** during a session (`useWakeLock`, Screen Wake Lock API; iPhone home-screen
   apps need iOS 18.4+). `navigator.vibrate` does nothing on iPhone: the timer's end only shows.
 - Exercises are matched to the catalog by normalized name (`resolveMovementExercise`), and
