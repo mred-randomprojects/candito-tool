@@ -518,10 +518,22 @@ function mergeFreeTrainingDays(
   return [...merged.values()].sort(compareFreeTrainingDaysDesc);
 }
 
+/** `edited` came from outside the app and `other` changed after the version it was made on. */
+function missedByEdit(edited: FreeTrainingDay, other: FreeTrainingDay): boolean {
+  const mark = edited.edited;
+  if (mark == null || mark.at !== edited.updatedAt || other.updatedAt === edited.updatedAt) return false;
+  if (mark.over.includes(other.updatedAt)) return false;
+  return new Date(other.updatedAt).getTime() > new Date(mark.base).getTime();
+}
+
 function latestFreeTrainingDay(
   preferred: FreeTrainingDay,
   fallback: FreeTrainingDay,
 ): FreeTrainingDay {
+  // An edit from outside the app never beats a version it did not know: a set
+  // logged on the phone, offline, after the version that edit started from.
+  if (missedByEdit(preferred, fallback)) return fallback;
+  if (missedByEdit(fallback, preferred)) return preferred;
   const preferredTime = new Date(preferred.updatedAt).getTime();
   const fallbackTime = new Date(fallback.updatedAt).getTime();
   if (Number.isFinite(preferredTime) && Number.isFinite(fallbackTime)) {

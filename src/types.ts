@@ -296,6 +296,13 @@ export interface FreeTrainingDay {
   text?: string;
   /** Present when the day is an A/B gym session (see src/gym/). */
   gym?: GymSessionLog;
+  /**
+   * Set by an edit made outside the app (gym/gymEdit.ts): `base` is the
+   * updatedAt of the last version the app wrote, `over` those of the outside
+   * edits made on top of it before this one, `at` its own. It only counts
+   * while `at` is the day's updatedAt, so any later edit in the app cancels it.
+   */
+  edited?: { base: string; over: string[]; at: string };
   notes: string;
   createdAt: string;
   updatedAt: string;
