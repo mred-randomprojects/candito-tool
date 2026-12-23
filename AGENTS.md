@@ -120,6 +120,7 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 - `scripts/mcp.sh call candito_status '{}'` makes one call from a terminal. It needs `.env.connector` (not in git: `CANDITO_DOC=users/<uid>/data/appData`).
 - Trying it without touching Max's log: `CANDITO_DOC` set to another `users/<test>/data/appData` seeded with a backup, and
   `HOME` to a temporary folder (plus `CLOUDSDK_CONFIG=~/.config/gcloud`); delete the document afterwards.
+- One correction, one call: `fix_sets` (single sets), `sets` (all), `add_sets`, `skip_rest`.
 - Not covered: cycles, free training as text, maxes, body weight, machine setup (exercises carry no time, so a merge could undo it).
 
 ## Commands

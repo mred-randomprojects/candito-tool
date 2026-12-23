@@ -102,6 +102,20 @@ describe("applySessionEdit, a correction", () => {
     expect(before).toEqual(logged.day);
   });
 
+  it("corrects a single set and leaves the rest of it alone", () => {
+    const { day } = save(logged.days, logged.catalog, { exercises: [{ exercise: "sentadilla", fixSets: [{ set: 1, reps: 7 }] }] }, later);
+    expect(setsForSlot(day, "A1").map((set) => set.reps)).toEqual([7, 6, 5]);
+    expect(day.exerciseLogs[0].setLogs[0]).toMatchObject({ notes: "fría", actualWeight: 70 });
+    expect(() => save(logged.days, logged.catalog, { exercises: [{ exercise: "A1", fixSets: [{ set: 4, reps: 7 }] }] }, later)).toThrow(GymEditError);
+  });
+
+  it("skips what was not named", () => {
+    const { day } = save(logged.days, logged.catalog, { skipRest: true }, later);
+    expect(gymLogOf(day)?.queue).toEqual([]);
+    expect(gymLogOf(day)?.slots.A2.status).toBe("done");
+    expect(gymLogOf(day)?.slots.A6.status).toBe("skipped");
+  });
+
   it("moves the sets when they were of another exercise, or keeps both", () => {
     const moved = save(logged.days, logged.catalog, { exercises: [{ exercise: "press de pecho en máquina" }] }, later);
     expect(setsForSlot(moved.day, "A2").map((set) => set.reps)).toEqual([8, 8, 7]);

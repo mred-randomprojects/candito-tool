@@ -51,6 +51,8 @@ export interface ExerciseEdit {
   slot?: string;
   /** Every set of the exercise, replacing what was logged. [] removes them. */
   sets?: SetInput[];
+  /** Single sets to correct, counted from 1; what is left out stays. */
+  fixSets?: { set: number; weight?: number; reps?: number; note?: string }[];
   /** Sets on top of the ones logged. */
   addSets?: SetInput[];
   /**
@@ -69,6 +71,8 @@ export interface SessionEdit {
   letter?: GymLetter;
   exercises: ExerciseEdit[];
   note?: string;
+  /** Everything still to do that `exercises` does not name was skipped. */
+  skipRest?: boolean;
   /** Default: a session of an earlier date, or with nothing left to do, gets finished. */
   finish?: boolean;
   minimum?: boolean;
@@ -300,6 +304,11 @@ export function applySessionEdit(
     day = applyExercise(day, item, candidate, { days, catalog, learn, at, finish });
   }
 
+  if (edit.skipRest === true) {
+    for (const slotId of gymLogOf(day)?.queue ?? []) {
+      if (setsForSlot(day, slotId).length === 0) day = skipSlot(day, slotId, at);
+    }
+  }
   if (edit.note != null) day = setSessionNote(day, edit.note);
   const gym = gymLogOf(day);
   if (gym != null && gym.finishedAt == null && (finish || (edit.finish == null && gym.queue.length === 0))) {
@@ -338,6 +347,12 @@ function applyExercise(start: FreeTrainingDay, item: ExerciseEdit, candidate: Ca
   const bodyWeight = slotOf().target.weight === 0;
   const checked = (sets: SetInput[]) => sets.map((set) => checkedSet(set, bodyWeight, name));
   if (item.sets != null) day = replaceSets(day, slotId, checked(item.sets));
+  for (const fix of item.fixSets ?? []) {
+    const had = setsForSlot(day, slotId)[fix.set - 1];
+    if (had == null) return fail(`${name} no tiene serie ${fix.set}: hay ${setsForSlot(day, slotId).length}.`);
+    day = updateSet(day, slotId, fix.set - 1, checkedSet({ weight: fix.weight ?? had.weight, reps: fix.reps ?? had.reps }, bodyWeight, name));
+    if (fix.note != null) day = setSetNote(day, slotId, fix.set - 1, fix.note);
+  }
   const firstAdded = setsForSlot(day, slotId).length;
   for (const set of checked(item.addSets ?? [])) day = logSet(day, slotId, set);
   const noted = [
