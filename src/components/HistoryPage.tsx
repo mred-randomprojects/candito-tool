@@ -1,9 +1,11 @@
-import { addDays, format, parseISO, startOfWeek } from "date-fns";
+import { addDays, format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import { ChevronRight, RotateCcw, Trash2 } from "lucide-react";
 import type { ExerciseDefinition, FreeTrainingDay } from "../types";
 import { GYM_PLANS, WEEKLY_TARGET } from "../gym/gymPlan";
 import { gymLogOf, loggedSetCount } from "../gym/gymSession";
+import { mondayOf, planWeeks } from "../gym/lightWeek";
+import { localDateString } from "../trainingDate";
 import { setsSummary } from "../gym/gymProgress";
 import { useSearchParams } from "react-router-dom";
 import { ProgressView } from "./ProgressView";
@@ -33,10 +35,6 @@ function shown(day: FreeTrainingDay): boolean {
   return loggedSetCount(day) > 0 || (gym != null && gym.startedAt != null);
 }
 
-function weekKey(date: string): string {
-  return format(startOfWeek(parseISO(date), { weekStartsOn: 1 }), "yyyy-MM-dd");
-}
-
 function weekTitle(monday: string): string {
   const start = parseISO(monday);
   const end = addDays(start, 6);
@@ -60,13 +58,14 @@ export function HistoryPage({ freeTrainingDays, exercises, onOpen, onDelete, tra
   const days = freeTrainingDays
     .filter(shown)
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
-  const weeks: { monday: string; days: FreeTrainingDay[] }[] = [];
-  for (const day of days) {
-    const monday = weekKey(day.date);
-    const last = weeks[weeks.length - 1];
-    if (last?.monday === monday) last.days.push(day);
-    else weeks.push({ monday, days: [day] });
-  }
+  // Every week of the plan, also the empty ones (they set the count back), and the earlier ones with trainings.
+  const plan = days.length === 0 ? [] : planWeeks(freeTrainingDays, localDateString());
+  const mondays = new Set([...plan.map((week) => week.monday), ...days.map((day) => mondayOf(day.date))]);
+  const weeks = [...mondays].sort((a, b) => b.localeCompare(a)).map((monday) => ({
+    monday,
+    days: days.filter((day) => mondayOf(day.date) === monday),
+    plan: plan.find((week) => week.monday === monday),
+  }));
 
   return (
     <div className="mx-auto max-w-lg space-y-6 px-4 pb-28 pt-6">
@@ -97,7 +96,9 @@ export function HistoryPage({ freeTrainingDays, exercises, onOpen, onDelete, tra
           <section key={week.monday} className="space-y-2">
             <div className="flex items-baseline justify-between">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                Semana del {weekTitle(week.monday)}
+                {week.plan != null
+                  ? `Semana ${week.plan.number} · ${weekTitle(week.monday)}${week.plan.light ? " · liviana" : ""}`
+                  : `Semana del ${weekTitle(week.monday)}`}
               </h2>
               <span
                 className={cn(

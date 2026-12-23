@@ -24,6 +24,7 @@ import {
   SESSION_RULES,
   WARM_UP_TEXT,
   WEEKLY_TARGET,
+  WEEKS_FOR_LIGHT,
   movementFor,
   movementOf,
   slotById,
@@ -59,6 +60,7 @@ import {
   setsForSlot,
   slotOutcome,
   skipSlot,
+  setLightWeek,
   setTiredLegs,
   startMinimumSession,
   startSession,
@@ -68,6 +70,7 @@ import {
 } from "../gym/gymSession";
 import { setsSummary } from "../gym/gymProgress";
 import { STALLED_LIFTS_FOR_REVIEW, stalledLifts } from "../gym/gymStall";
+import { lightWeekText } from "../gym/lightWeek";
 import { rememberOpenSession } from "../gym/openSession";
 import { startRest, stopRest, useRestRemaining } from "../gym/restTimer";
 import { sameContent } from "../canonicalJson";
@@ -246,16 +249,20 @@ export function GymHome({ freeTrainingDays, onStart, onOpen, onDelete, onHistory
   const today = localDateString();
   const next = nextLetter(freeTrainingDays);
   const weekCount = sessionsThisWeek(freeTrainingDays, today);
+  const lightWeek = lightWeekText(freeTrainingDays, today);
   const open = openGymDay(freeTrainingDays, today);
   const openGym = open == null ? null : gymLogOf(open);
 
   return (
     <div className="mx-auto max-w-lg space-y-5 px-4 pb-28 pt-6">
-      <div className="flex items-baseline justify-between">
-        <h1 className="text-2xl font-bold">Gym</h1>
-        <button type="button" onClick={onHistory} className="-my-3 min-h-11 text-sm text-muted-foreground">
-          Semana: <strong className="text-foreground">{weekCount} de {WEEKLY_TARGET}</strong>
-        </button>
+      <div>
+        <div className="flex items-baseline justify-between">
+          <h1 className="text-2xl font-bold">Gym</h1>
+          <button type="button" onClick={onHistory} className="-my-3 min-h-11 text-sm text-muted-foreground">
+            Semana: <strong className="text-foreground">{weekCount} de {WEEKLY_TARGET}</strong>
+          </button>
+        </div>
+        {lightWeek != null && <p className="text-right text-sm text-muted-foreground">{lightWeek}</p>}
       </div>
 
       {open != null && openGym != null && (
@@ -536,6 +543,23 @@ function Overview({ day, gym, freeTrainingDays, act, onDelete, onBack }: ScreenP
             </Button>
           )}
         </div>
+      )}
+      {gym.lightWeek != null && (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={gym.lightWeek}
+          onClick={() => act(setLightWeek(day, !gym.lightWeek, freeTrainingDays), gym.lightWeek ? "Entrenamiento normal" : "Semana liviana")}
+          className={cn("flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border-2 p-3 text-left text-sm", gym.lightWeek ? "border-primary bg-primary/10" : "border-input")}
+        >
+          <span>
+            <strong className="block">Semana liviana</strong>
+            <span className="text-muted-foreground">
+              Te la ganaste con {WEEKS_FOR_LIGHT} semanas seguidas: 2 series en vez de 3 y sin subir. Tocá para entrenar normal.
+            </span>
+          </span>
+          <strong>{gym.lightWeek ? "Sí" : "No"}</strong>
+        </button>
       )}
       <button
         type="button"

@@ -10,7 +10,7 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 | Subsystem | What it does | Where |
 |---|---|---|
 | A/B gym mode (home screen, tabs Gym · Historial · Cuenta) | Max's current plan: «Nuevo entrenamiento» → A or B → overview → one exercise at a time with today's target, approach sets in kg, rest timer, «Ocupado: alternativa», «Más tarde», «Saltear», «Hacer ahora». | `src/gym/gymPlan.ts` (the plan), `src/gym/gymSession.ts` (progression, actions), `src/components/GymPage.tsx` (screens), routes `/gym`, `/gym/:dayId` |
-| History | Two views. «Entrenamientos»: every training (gym and free) by week, with sets and a delete (the app's undo banner brings it back). «Por ejercicio» (`?vista=ejercicios`): one card per A/B exercise with top weight, first and last session, a line of the weekly best estimated strength (Epley, so a rep more also counts) and, tapped, every session by week. The «Archivo» links at the bottom lead to cycles, program, free training and exercises, which no longer have tabs. | `src/components/HistoryPage.tsx`, `src/components/ProgressView.tsx`, `src/gym/gymProgress.ts` (`exerciseProgress`, `setsSummary`), route `/historial` |
+| History | Two views. «Entrenamientos»: every training (gym and free) by week, numbered from 7 Dec 2026 with its count («Semana 2 · 14 al 20 dic · 3 de 3»), with sets and a delete (the app's undo banner brings it back). «Por ejercicio» (`?vista=ejercicios`): one card per A/B exercise with top weight, first and last session, a line of the weekly best estimated strength (Epley, so a rep more also counts) and, tapped, every session by week. The «Archivo» links at the bottom lead to cycles, program, free training and exercises, which no longer have tabs. | `src/components/HistoryPage.tsx`, `src/components/ProgressView.tsx`, `src/gym/gymProgress.ts` (`exerciseProgress`, `setsSummary`), route `/historial` |
 | Candito programs (cycles, archived) | 6-week and linear programs generated from 1RMs. | `programEngine.ts`, `linearProgram.ts`, `components/WorkoutView.tsx`, `ActiveWorkout.tsx` |
 | Free training | Days logged as text or set by set. | `components/FreeTrainingPage.tsx`, `trainingText.ts`, `routineTemplates.ts` (October Mon/Wed/Fri templates, superseded by the A/B mode) |
 | Storage and sync | localStorage keys, cloud merge, deletions, safety copy. | `storage.ts`, `useCloudSync.ts`, `mergeAppData.ts`, `cloudPayload.ts`, `firestore.rules` |
@@ -88,6 +88,12 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 - **Text being typed** is saved after 0.8 s, on leaving the field and when the app is hidden (`useFlushOnHide`).
 - **Big miss:** on a linear movement, 2 or more reps short in the best set lowers the next target
   to the weight Epley says gives the goal reps (militar 40×4 → 37,5); a smaller miss keeps it.
+- **Light week** (`gym/lightWeek.ts`, 23 Dec 2026): 4 weeks in a row (Monday to Sunday) with `WEEKLY_TARGET` sessions earn a light
+  one; a week below, or a light week, sets the count to zero; the week in progress never breaks it. Everything is worked out from the
+  sessions (`planWeeks`, week 1 = `PLAN_START`), nothing extra is stored but `gym.lightWeek` on each session of that week (true; false =
+  turned down, and then the week counts as the first of the next 4). 3-set exercises do 2, all keep last time's weight and
+  reps, and the targets carry `light`, so progression, marks and stalls skip them. The switch is on the overview. Light weeks for
+  travel or illness are not in the app: 2 sets logged against a 3-set target still count as a miss for `computeTarget`.
 - **Stalled lifts** (`gym/gymStall.ts`, 23 Dec 2026): read-only, never touches targets. Squat, bench, hip thrust, military press.
   Mark = best weight × average reps over the planned sets (Epley); a short session = no new mark and under what was asked.
   Stalled = 2 short sessions in the climb after a drop, or 4 with no drop. A new mark clears it. Not counted: gym the day
