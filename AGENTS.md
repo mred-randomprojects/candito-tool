@@ -14,7 +14,7 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 | Candito programs (cycles, archived) | 6-week and linear programs generated from 1RMs. | `programEngine.ts`, `linearProgram.ts`, `components/WorkoutView.tsx`, `ActiveWorkout.tsx` |
 | Free training | Days logged as text or set by set. | `components/FreeTrainingPage.tsx`, `trainingText.ts`, `routineTemplates.ts` (October Mon/Wed/Fri templates, superseded by the A/B mode) |
 | Storage and sync | localStorage keys, cloud merge, deletions, safety copy. | `storage.ts`, `useCloudSync.ts`, `mergeAppData.ts`, `cloudPayload.ts`, `firestore.rules` |
-| Claude's connector | Local MCP server: `candito_status` (week, next session, history), `candito_save_session` (logs or corrects a training), `candito_trash`. | `cli/mcp.ts` (arguments, protocol), `cli/ops.ts` (backup, write, check), `cli/view.ts` (answers), `cli/firestore.ts` (REST), `src/gym/gymEdit.ts` (`applySessionEdit`), `scripts/mcp.sh` |
+| Claude's connector | Local MCP server: `candito_status` (week, next session, history), `candito_save_session` (logs or corrects a training), `candito_trash`. | `cli/mcp.ts` (arguments, protocol), `cli/ops.ts` (what each write changes), `cli/view.ts` (answers), `cli/kit.ts` (shared by every program: arguments, protocol, backup and safe writes; edit it in `../conector`, not here), `src/gym/gymEdit.ts` (`applySessionEdit`), `scripts/mcp.sh` |
 | Exercise catalog | Exercise ids and names, maxes. | `exerciseCatalog.ts`, `components/ExerciseLibrary.tsx` |
 
 ## A/B gym mode: how it works
