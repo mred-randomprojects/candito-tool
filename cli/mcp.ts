@@ -143,7 +143,7 @@ const TOOLS: Tool[] = [
       },
       additionalProperties: false,
     },
-    readOnly: true,
+    annotations: { readOnlyHint: true },
     run: status,
   },
   {
