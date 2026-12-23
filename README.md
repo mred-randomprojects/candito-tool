@@ -49,3 +49,15 @@ gh auth login
 ```bash
 ./deploy.sh
 ```
+
+## Asking Claude
+
+A local connector lets Claude Code read the gym log and write to it, with the app's own rules:
+
+```bash
+claude mcp add --scope user candito -- "$PWD/scripts/mcp.sh"
+```
+
+It signs in with this computer's `gcloud` login and needs `.env.connector` with `CANDITO_DOC=users/<uid>/data/appData`.
+Then: «¿qué me toca hoy en el gym?», «hice 3 de 8 con 62,5 en banca», «la segunda serie de sentadilla fue de 7».
+Every write is backed up first in `~/.candito/backups/`.

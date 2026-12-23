@@ -14,6 +14,7 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
 | Candito programs (cycles, archived) | 6-week and linear programs generated from 1RMs. | `programEngine.ts`, `linearProgram.ts`, `components/WorkoutView.tsx`, `ActiveWorkout.tsx` |
 | Free training | Days logged as text or set by set. | `components/FreeTrainingPage.tsx`, `trainingText.ts`, `routineTemplates.ts` (October Mon/Wed/Fri templates, superseded by the A/B mode) |
 | Storage and sync | localStorage keys, cloud merge, deletions, safety copy. | `storage.ts`, `useCloudSync.ts`, `mergeAppData.ts`, `cloudPayload.ts`, `firestore.rules` |
+| Claude's connector | Local MCP server: `candito_status` (week, next session, history), `candito_save_session` (logs or corrects a training), `candito_trash`. | `cli/mcp.ts` (arguments, protocol), `cli/ops.ts` (backup, write, check), `cli/view.ts` (answers), `cli/firestore.ts` (REST), `src/gym/gymEdit.ts` (`applySessionEdit`), `scripts/mcp.sh` |
 | Exercise catalog | Exercise ids and names, maxes. | `exerciseCatalog.ts`, `components/ExerciseLibrary.tsx` |
 
 ## A/B gym mode: how it works
@@ -107,6 +108,19 @@ Recent work: `tail -n 20 bitacora.md`. Shared-origin rules and other gotchas: `C
   created when missing.
 - The plan mirrors Max's Diary `Personal/Training/plan-gym.md` section 5: change both
   together and bump `GYM_PLAN_VERSION`.
+
+## Claude's connector
+
+- `applySessionEdit` only chains the actions of `gymSession.ts`: a new rule for the screens reaches Claude by itself. A new
+  action for the screens needs its field in `SessionEdit` and in `cli/mcp.ts`.
+- One write: the whole document backed up to `~/.candito/backups/`, only the changed fields sent, the update time as a
+  precondition (the app saved in between: starts over from a fresh read), the other days sent back untouched, the answer compared.
+- `FreeTrainingDay.edited` marks an outside edit with the version it was made on. In a merge it never beats a version it did
+  not know, so a set logged on the phone without signal stays (`missedByEdit` in `mergeAppData.ts`) and Claude's edit is the one lost.
+- `scripts/mcp.sh call candito_status '{}'` makes one call from a terminal. It needs `.env.connector` (not in git: `CANDITO_DOC=users/<uid>/data/appData`).
+- Trying it without touching Max's log: `CANDITO_DOC` set to another `users/<test>/data/appData` seeded with a backup, and
+  `HOME` to a temporary folder (plus `CLOUDSDK_CONFIG=~/.config/gcloud`); delete the document afterwards.
+- Not covered: cycles, free training as text, maxes, body weight, machine setup (exercises carry no time, so a merge could undo it).
 
 ## Commands
 
